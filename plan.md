@@ -1,4 +1,4 @@
-# Plan: gym research assistant (RAG)
+# Plan: Liftature (gym research RAG)
 
 ## Goal
 

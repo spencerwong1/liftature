@@ -25,8 +25,9 @@ def link_citations(answer: str, numbers: set[int]) -> str:
     return re.sub(r"\[\d+(?:\s*,\s*\d+)*\]", link, answer)
 
 
-st.set_page_config(page_title="Gym research assistant", page_icon="🏋️")
-st.title("🏋️ Gym research assistant")
+st.set_page_config(page_title="Liftature", page_icon="🏋️")
+st.title("🏋️ Liftature")
+st.markdown("**Lifting, according to the literature.**")
 st.caption(
     "Answers beginner lifting questions from open-access research, with links. "
     "General information, not medical advice: see a professional about pain, injury or drugs. "

@@ -1,4 +1,6 @@
-# rag-llm
+# Liftature
+
+*Lifting, according to the literature.*
 
 A research tool for gym beginners. Enter your details and goals, ask about training, diet or
 recovery, and get a summary of open-access research with links, then suggestions tailored to you.

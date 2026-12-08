@@ -18,6 +18,11 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1200, "height": 300})  # short, so the jump has to scroll under the bar
     page.goto(URL)
 
+    for label, value in (("Weight (kg)", "70"), ("Height (cm)", "175"), ("Age", "21")):
+        page.get_by_label(label).fill(value)
+        page.get_by_label(label).press("Tab")
+    page.get_by_role("button", name="Continue").click()
+
     page.get_by_label("Your question").fill("How long should I rest between sets?")
     page.get_by_role("button", name="Ask").click()
 

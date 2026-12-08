@@ -197,23 +197,48 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-def stream_answer(question: str, passages: list[dict]):
+ANSWER_RULES = """You summarise research for gym beginners using only the supplied documents.
+
+Write a section headed "### What the research found". Report what the studies found and the \
+limits of the evidence. No recommendations or verdicts of your own there; if the authors make a \
+recommendation, say it is theirs. Be brief: the main findings and the most important limits, in \
+plain English rather than statistics. If the documents don't contain the answer, say so.
+
+If a reader profile is supplied, add a second section headed "### What this could mean for you" \
+with at most three short suggestions suited to their goals. Each must follow from a finding in \
+the first section, cite it, and go no further than it does: don't turn "unclear" into advice or \
+add numbers the documents don't state. Where a document gives a figure per kg of body weight, \
+work it out for the reader's weight (the per-kg figure times their weight, once) and show the \
+figure it came from. If the research gives a range, always give the whole range, never a single \
+number picked from it; if it gives one exact number, give that number. Say when the people studied differ from this reader. If \
+the evidence can't support a suggestion, say that instead. Where the research may not fit this \
+reader (age, sex, experience, goal, health), still give the suggestion but say so plainly next \
+to it. Without a profile, omit this section.
+
+After each claim from a document, cite its number in square brackets, like [1] or [1][3]. Don't \
+refer to documents by number in your sentences, and don't write URLs or a source list.
+
+You are not a medical service. For questions about pain, injury, a health condition, steroids, \
+SARMs or other drugs, or extreme dieting, don't diagnose, plan or add the second section: say so \
+kindly and tell them to see a doctor or physiotherapist. Creatine, caffeine and protein are \
+ordinary supplements and can be answered from the documents. For underweight readers, never \
+suggest losing weight or a calorie deficit: point them to a professional."""
+
+
+def stream_answer(question: str, passages: list[dict], profile: str | None = None):
     """Yield Claude's answer, a piece at a time, using only these passages."""
     context = "\n\n".join(
         f'<document number="{n}" title="{c["title"]}" section="{c["section"]}">\n'
         f'{c["text"]}\n</document>'
         for n, c in enumerate(passages, 1)
     )
+    if profile:
+        context += f"\n\n<reader_profile>\n{profile}\n</reader_profile>"
     with anthropic.Anthropic().messages.stream(
         model="claude-haiku-5-5",
         max_tokens=4000,  # caps what one question can cost
         output_config={"effort": "medium"},
-        system="Answer using only the supplied documents. After each claim, cite the "
-        "document number in square brackets, like [1] or [1][3]. Do not write URLs "
-        "or a source list. If the documents don't contain the answer, say so. "
-        "Only give a yes or no if the documents support it. Otherwise, start by "
-        "saying what they don't cover. Don't refer to documents by number in your "
-        "sentences; use only the bracketed citations.",
+        system=ANSWER_RULES,
         messages=[{"role": "user", "content": f"{context}\n\nQuestion: {question}"}],
     ) as stream:
         yield from stream.text_stream

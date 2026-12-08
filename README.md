@@ -1,7 +1,7 @@
 # rag-llm
 
-A research assistant for gym beginners. Ask about training, diet or recovery and get an answer
-from open-access research, with a link to each study it cites.
+A research tool for gym beginners. Enter your details and goals, ask about training, diet or
+recovery, and get a summary of open-access research with links, then suggestions tailored to you.
 
 ## How it works
 
@@ -63,6 +63,7 @@ then download and ingest again.
     src/download.py     fetch full text
     src/rag.py          parse, chunk, store, search, answer
     src/app.py          web page
+    src/reader.py       onboarding details and safety limits
     src/evaluate.py     score retrieval
     src/glossary.py     gym phrases -> research terms
     schema.sql          database tables

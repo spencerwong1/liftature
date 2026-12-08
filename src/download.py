@@ -6,7 +6,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).resolve().parent.parent / "data"
 RAW = DATA / "raw"
 URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/{}/fullTextXML"
 

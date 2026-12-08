@@ -1,4 +1,4 @@
-"""Minimal RAG: `python rag.py ingest`, then `python rag.py ask "question"`."""
+"""RAG over research papers: `python src/rag.py ingest`, then `python src/rag.py ask "question"`."""
 
 import csv
 import os
@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from fastembed import TextEmbedding
 from pgvector.psycopg import register_vector
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 load_dotenv(ROOT / ".env.local")
 
@@ -114,7 +114,7 @@ def ingest() -> None:
     for paper in papers:
         path = DATA / "raw" / f"{paper['id']}.xml"
         if not path.exists():
-            sys.exit(f"{path.name} is missing. Run: python download.py")
+            sys.exit(f"{path.name} is missing. Run: python src/download.py")
         for section, text in sections(path):
             chunks.extend(
                 {
@@ -127,7 +127,7 @@ def ingest() -> None:
                 if piece.strip()
             )
     if not chunks:
-        sys.exit("No text to index. Mark papers keep=y and run: python download.py")
+        sys.exit("No text to index. Mark papers keep=y and run: python src/download.py")
 
     # embed the title and section with the text, so each passage keeps its context
     passages = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
@@ -155,14 +155,14 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     with connect() as db, db.cursor(row_factory=psycopg.rows.dict_row) as cursor:
         # <=> is cosine distance: the smaller it is, the closer the meaning
         cursor.execute(
-            "SELECT p.title, p.year, p.url, c.section, c.content AS text "
+            "SELECT p.id, p.title, p.year, p.url, c.section, c.content AS text "
             "FROM chunks c JOIN papers p ON p.id = c.paper_id "
             "ORDER BY c.embedding <=> %s LIMIT %s",
             (query, k),
         )
         results = cursor.fetchall()
     if not results:
-        sys.exit("The database is empty. Run: python rag.py ingest")
+        sys.exit("The database is empty. Run: python src/rag.py ingest")
     return results
 
 

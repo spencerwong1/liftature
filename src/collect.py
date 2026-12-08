@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-CSV = Path(__file__).parent / "data" / "papers.csv"
+CSV = Path(__file__).resolve().parent.parent / "data" / "papers.csv"
 FIELDS = ["keep", "topic", "id", "year", "study_type", "title", "authors", "license", "url"]
 
 TRAINING = '(TITLE:"resistance training" OR TITLE:"strength training")'

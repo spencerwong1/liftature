@@ -1,10 +1,13 @@
+# Python
 .venv/
 __pycache__/
+
+# secrets and local Neon settings
 .env
-.DS_Store
-index/
-docs/*
-!docs/example.md
-data/raw/
-.neon
 .env.local
+.neon
+
+# downloaded papers (rebuild with src/download.py)
+data/raw/
+
+.DS_Store

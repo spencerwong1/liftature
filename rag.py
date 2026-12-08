@@ -1,6 +1,7 @@
 """Minimal RAG: `python rag.py ingest`, then `python rag.py ask "question"`."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,9 +14,24 @@ DOCS = ROOT / "docs"
 INDEX = ROOT / "index"
 
 
-def chunk(text: str, size: int = 1000, overlap: int = 200) -> list[str]:
-    step = size - overlap
-    return [text[i : i + size] for i in range(0, max(len(text) - overlap, 1), step)]
+def chunk(text: str, size: int = 1200) -> list[str]:
+    """Group whole paragraphs; split only oversized ones, at sentence ends."""
+    pieces = []
+    for paragraph in text.split("\n\n"):
+        if len(paragraph) <= size:
+            pieces.append(paragraph)
+        else:
+            pieces.extend(re.split(r"(?<=[.!?])\s+", paragraph))
+
+    chunks, current = [], ""
+    for piece in pieces:
+        if current and len(current) + len(piece) + 2 > size:
+            chunks.append(current)
+            current = ""
+        current = f"{current}\n\n{piece}" if current else piece
+    if current:
+        chunks.append(current)
+    return chunks
 
 
 def embedder() -> TextEmbedding:
@@ -54,12 +70,10 @@ def ask(question: str) -> None:
         f'<document source="{c["source"]}">\n{c["text"]}\n</document>'
         for c in retrieve(question)
     )
-    with anthropic.Anthropic().beta.messages.stream(
-        model="claude-opus-5-5",
+    with anthropic.Anthropic().messages.stream(
+        model="claude-haiku-5-5",
         max_tokens=16000,
         output_config={"effort": "medium"},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
         system="Answer using only the supplied documents and name the sources you used. "
         "If the documents don't contain the answer, say so.",
         messages=[{"role": "user", "content": f"{context}\n\nQuestion: {question}"}],

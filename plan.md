@@ -61,14 +61,16 @@ Steps 1-7 work on 16 papers. Scale towards about 100 as gaps show up.
 - [ ] Send injury, pain and drug questions to a professional
 
 ### 10. Web app
-- [ ] Onboarding form: body weight, height, sex, age, activity level, training experience and goal (bulk, cut, maintain)
+- [ ] Onboarding when a user first joins, before they can ask: body weight, height, sex, age, activity level and training experience
+- [ ] Onboarding also asks for goals: training goal (muscle size, strength, general fitness) and diet goal (bulk, cut, maintain)
+- [ ] Tailor every answer to those goals, without asking again (e.g. rest times for muscle size if that is the goal), and say so when the research doesn't cover that goal
 - [ ] Show BMI, noting it can't tell muscle from fat
 - [ ] Calculate targets in code, not in the LLM: protein = body weight x g/kg range from the cited research; estimated maintenance calories (Mifflin-St Jeor) adjusted for goal
 - [ ] Pass the profile and calculated targets to Claude so answers use them (e.g. 1.6-2.2 g/kg at 70 kg = 112-154 g a day)
 - [ ] Keep the profile only for the visit; don't store or log it; tell users it is sent to Claude
 - [ ] No calorie-deficit targets for under-18s or underweight users; refer them to a professional
-- [ ] `src/app.py`: question box, answer, sources with links
-- [ ] Limit question length and questions per visitor
+- [x] `src/app.py`: question box, answer, sources with links
+- [x] Limit question length (300), questions per visit (10) and per day for everyone (100)
 
 ### 11. Ship
 - [ ] Deploy to Streamlit Community Cloud, with keys in its secrets

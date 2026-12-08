@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from pathlib import Path
 
 import anthropic
@@ -94,6 +95,7 @@ def chunk(text: str, size: int = 1200) -> list[str]:
     return chunks
 
 
+@lru_cache(maxsize=1)  # load the model once, not on every question
 def embedder() -> TextEmbedding:
     return TextEmbedding("BAAI/bge-small-en-v1.5")
 
@@ -152,6 +154,19 @@ def ingest() -> None:
     print(f"Indexed {len(chunks)} chunks from {len(papers)} papers")
 
 
+def claim_question(daily_limit: int) -> bool:
+    """Count one question towards today's total. False once the limit is reached."""
+    # a single statement, so visitors arriving together can't slip past the limit
+    with connect() as db:
+        row = db.execute(
+            "INSERT INTO daily_usage (day, questions) VALUES (current_date, 1) "
+            "ON CONFLICT (day) DO UPDATE SET questions = daily_usage.questions + 1 "
+            "WHERE daily_usage.questions < %s RETURNING questions",
+            (daily_limit,),
+        ).fetchone()
+    return row is not None
+
+
 def rewrite(question: str) -> str:
     """Reword a beginner's question in the language research papers use."""
     response = anthropic.Anthropic().messages.create(
@@ -182,18 +197,16 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-def ask(question: str) -> None:
-    # only the search sees the added research terms; Claude gets the question as typed
-    passages = retrieve(expand(question))
+def stream_answer(question: str, passages: list[dict]):
+    """Yield Claude's answer, a piece at a time, using only these passages."""
     context = "\n\n".join(
         f'<document number="{n}" title="{c["title"]}" section="{c["section"]}">\n'
         f'{c["text"]}\n</document>'
         for n, c in enumerate(passages, 1)
     )
-    answer = ""
     with anthropic.Anthropic().messages.stream(
         model="claude-haiku-5-5",
-        max_tokens=16000,
+        max_tokens=4000,  # caps what one question can cost
         output_config={"effort": "medium"},
         system="Answer using only the supplied documents. After each claim, cite the "
         "document number in square brackets, like [1] or [1][3]. Do not write URLs "
@@ -203,17 +216,29 @@ def ask(question: str) -> None:
         "sentences; use only the bracketed citations.",
         messages=[{"role": "user", "content": f"{context}\n\nQuestion: {question}"}],
     ) as stream:
-        for text in stream.text_stream:
-            print(text, end="", flush=True)
-            answer += text
+        yield from stream.text_stream
         reason = stream.get_final_message().stop_reason
-    print()
     if reason != "end_turn":
-        print(f"[stopped early: {reason}]", file=sys.stderr)
+        yield f"\n\n[stopped early: {reason}]"
 
-    # the links come from our own data, so the model can't invent one
-    cited = {int(n) for group in re.findall(r"\[([\d,\s]+)\]", answer) for n in re.findall(r"\d+", group)}
-    sources = [(n, c) for n, c in enumerate(passages, 1) if n in cited]
+
+def cited_sources(answer: str, passages: list[dict]) -> list[tuple[int, dict]]:
+    """The passages the answer cites. Links come from our data, so none are invented."""
+    groups = re.findall(r"\[([\d,\s]+)\]", answer)
+    cited = {int(n) for group in groups for n in re.findall(r"\d+", group)}
+    return [(n, c) for n, c in enumerate(passages, 1) if n in cited]
+
+
+def ask(question: str) -> None:
+    # only the search sees the added research terms; Claude gets the question as typed
+    passages = retrieve(expand(question))
+    answer = ""
+    for text in stream_answer(question, passages):
+        print(text, end="", flush=True)
+        answer += text
+    print()
+
+    sources = cited_sources(answer, passages)
     if sources:
         print("\nSources")
         for n, c in sources:

@@ -45,6 +45,7 @@ Put `DATABASE_URL=...` in `.env.local`, then run `schema.sql` once (for example 
     python src/download.py   # fetch the papers marked keep=y
     python src/rag.py ingest # parse, embed and store them (replaces what's there)
     python src/rag.py ask "How long should I rest between sets?"
+    streamlit run src/app.py # web page
     python src/evaluate.py --glossary   # score retrieval as the app does it
 
 To add papers, run `python src/collect.py`, mark new rows `y` or `n` in `data/papers.csv`,
@@ -55,6 +56,7 @@ then download and ingest again.
     src/collect.py      search Europe PMC
     src/download.py     fetch full text
     src/rag.py          parse, chunk, store, search, answer
+    src/app.py          web page
     src/evaluate.py     score retrieval
     src/glossary.py     gym phrases -> research terms
     schema.sql          database tables

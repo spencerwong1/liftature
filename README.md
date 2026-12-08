@@ -51,6 +51,12 @@ Put `DATABASE_URL=...` in `.env.local`, then run `schema.sql` once (for example 
 To add papers, run `python src/collect.py`, mark new rows `y` or `n` in `data/papers.csv`,
 then download and ingest again.
 
+## Browser test
+
+    pip install -r requirements-dev.txt
+    playwright install chromium
+    python tests/ui_check.py --headed   # with the app already running
+
 ## Layout
 
     src/collect.py      search Europe PMC

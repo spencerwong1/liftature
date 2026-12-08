@@ -1,6 +1,7 @@
 """Web page for the gym research assistant: streamlit run src/app.py"""
 
 import logging
+import re
 
 import streamlit as st
 
@@ -10,6 +11,18 @@ from glossary import expand
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per visit
 DAILY_LIMIT = 100  # all visitors together; resets at midnight UTC
+
+def link_citations(answer: str, numbers: set[int]) -> str:
+    """Turn [1] or [1, 3] into links that jump to that entry under Sources."""
+
+    def link(match: re.Match) -> str:
+        found = [int(n) for n in re.findall(r"\d+", match.group())]
+        return "".join(
+            f"[\\[{n}\\]](#source-{n})" if n in numbers else f"[{n}]" for n in found
+        )
+
+    return re.sub(r"\[\d+(?:\s*,\s*\d+)*\]", link, answer)
+
 
 st.set_page_config(page_title="Gym research assistant", page_icon="🏋️")
 st.title("🏋️ Gym research assistant")
@@ -40,20 +53,29 @@ if submitted and question.strip():
         with st.spinner("Searching the research..."):
             query = expand(question)
             passages = rag.retrieve(query)
-        answer = st.write_stream(rag.stream_answer(question, passages))
+        area = st.empty()
+        answer = area.write_stream(rag.stream_answer(question, passages))
     except Exception:
         logging.exception("question failed")  # details go to the server log only
         st.error("Something went wrong. Please try again in a moment.")
         st.stop()
 
     sources = rag.cited_sources(answer, passages)
+    # once the answer has finished streaming, redraw it with clickable citations
+    area.markdown(link_citations(answer, {n for n, _ in sources}))
     if sources:
         st.subheader("Sources")
         for n, c in sources:
+            # the target a citation scrolls to (only a number goes into the HTML)
+            st.markdown(
+                # scroll-margin stops Streamlit's top bar covering the source
+                f'<div id="source-{n}" style="scroll-margin-top: 5rem"></div>',
+                unsafe_allow_html=True,
+            )
             st.markdown(f"**[{n}]** [{c['title']}]({c['url']}) ({c['year']}), {c['section']}")
 
-    with st.expander("How this was found"):
-        st.write("Searched for:", query)
-        for n, c in enumerate(passages, 1):
-            st.markdown(f"**[{n}] {c['title']}**: {c['section']}")
-            st.text(c["text"])
+    st.subheader("How this was found")  # always shown
+    st.write("Searched for:", query)
+    for n, c in enumerate(passages, 1):
+        st.markdown(f"**[{n}] {c['title']}**: {c['section']}")
+        st.text(c["text"])

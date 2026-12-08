@@ -75,6 +75,7 @@ then download and ingest again.
 
 ## Credits
 
-The papers marked `y` in [data/papers.csv](data/papers.csv) are CC BY; authors and links are listed there.
+The papers marked `y` in [data/papers.csv](data/papers.csv) are used, with authors, licence and link listed there.
+Most are CC BY; a few carry NoDerivatives or NonCommercial terms (see the `license` column).
 
 This is general information, not medical advice.

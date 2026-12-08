@@ -76,6 +76,41 @@ Steps 1-7 work on 16 papers. Scale towards about 100 as gaps show up.
 - [ ] Credit every paper and its license
 - [ ] README with architecture diagram, scores and a demo link
 
+## Next, in order
+
+### A. Shorter answers
+- [ ] "What this could mean for you" first (2-3 bullets), then research (3 bullets and one line on limits), about 150 words
+- [ ] Keep ranges, mismatch warnings and safety rules; retest rest, cardio and creatine for overclaiming
+- [ ] Consider collapsing the passages under "How this was found" (currently always open by choice)
+
+### B. UI revamp
+- [ ] Chat-style layout, with onboarding as a clean first screen
+- [ ] Don't over-polish Streamlit if moving to step F soon
+
+### C. Share and get feedback
+- [ ] Finish loading the new papers and spot-check answers against them
+- [ ] Confirm API spend limit and auto-reload off; make the app public
+- [ ] Share with gym friends; collect questions it answers badly
+
+### D. Semantic chunking experiment
+- [ ] Compare with paragraph chunking on the same questions, using a Neon branch so the live app isn't touched
+
+### E. Accounts and paywall
+- [ ] First test demand (free accounts or a "would you pay?" button)
+- [ ] Logins; save user stats and goals
+- [ ] Free users get 1-2 questions, then pay (e.g. Stripe)
+- [ ] Privacy policy and handling of personal and health data, including under-18s
+- [ ] Check hosting terms for commercial use; credit every paper
+- [ ] Before charging: remove NonCommercial papers (PMC12927080, cc by-nc-nd) and recheck NoDerivatives ones (PMC11970409)
+
+### F. Make it an app
+- [ ] Try "Add to Home Screen" with the current site
+- [ ] FastAPI service around `rag.py`, with a new web front end (e.g. Next.js)
+- [ ] Native app later if people use it; check app store rules on payments and health advice
+
+### Also
+- [ ] README: architecture diagram, scores, live link; add Liftature to my website
+
 ## Later ideas
 - Short practical guides I write myself (starter program, exercise cues, food examples), labelled separately from research
 - Rank meta-analyses above weaker studies

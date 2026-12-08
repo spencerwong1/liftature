@@ -28,7 +28,37 @@ TOPICS = {
     "sleep and recovery": 'TITLE:sleep AND (TITLE:muscle OR TITLE:strength)',
     "cardio": 'TITLE:"concurrent training" AND (TITLE:hypertrophy OR TITLE:strength)',
 }
-FILTERS = 'OPEN_ACCESS:y AND LICENSE:"cc by" AND IN_EPMC:y AND (PUB_TYPE:"review" OR PUB_TYPE:"systematic review" OR PUB_TYPE:"meta-analysis")'
+# topics the first searches covered poorly: wider wording, and trials as well as reviews
+EXERCISE = '(TITLE:"resistance training" OR TITLE:"resistance exercise" OR TITLE:"strength training" OR TITLE:"weight training")'
+GAPS = {
+    "weekly sets": '(TITLE:"weekly sets" OR TITLE:"training volume" OR TITLE:"set volume" OR TITLE:"dose-response") AND (TITLE:hypertrophy OR TITLE:"muscle size" OR TITLE:"muscle mass")',
+    "frequency and splits": f'(TITLE:"training frequency" OR TITLE:"split routine" OR TITLE:"split body" OR TITLE:"full-body") AND (TITLE:hypertrophy OR TITLE:strength OR TITLE:muscle)',
+    "progression": f'(TITLE:"progressive overload" OR TITLE:"load progression" OR TITLE:"repetition progression" OR TITLE:deload) AND (TITLE:muscle OR TITLE:strength OR TITLE:hypertrophy OR {EXERCISE})',
+    "creatine safety": 'TITLE:creatine AND (TITLE:safety OR TITLE:kidney OR TITLE:renal OR TITLE:"side effects" OR TITLE:"hair loss" OR TITLE:misconceptions)',
+    "strength": f'{EXERCISE} AND (TITLE:"maximal strength" OR TITLE:"strength gains" OR TITLE:"one-repetition maximum")',
+}
+
+# words a gym-goer would use; reviews and meta-analyses only, without clinical or animal studies
+LIFT = '(TITLE:resistance OR TITLE:"strength training" OR TITLE:hypertrophy OR TITLE:muscle OR TITLE:strength)'
+GYM_WORDS = {
+    "weekly sets": ['"volume" AND TITLE:hypertrophy', '"sets"', '"dose-response"'],
+    "progression": ['"periodization"', '"autoregulation"', '"repetitions in reserve"', '"detraining"', '"tapering"'],
+    "set methods": ['"drop set"', '"drop sets"', '"superset"', '"supersets"', '"rest-pause"', '"cluster sets"'],
+    "exercise choice": ['"exercise selection"', '"exercise order"', '"single-joint"', '"multi-joint"', '"squat"', '"bench press"', '"deadlift"', '"unilateral"'],
+    "warm-up and stretching": ['"warm-up"', '"stretching"', '"foam rolling"'],
+    "soreness and recovery": ['"muscle soreness"', '"cold water immersion"', '"muscle damage" AND TITLE:recovery', '"massage"'],
+    "supplements": ['"whey"', '"casein"', '"beta-alanine"', '"citrulline"', '"branched-chain amino acids"', '"HMB"', '"pre-workout"', '"nitrate"'],
+    "diet": ['"intermittent fasting"', '"time-restricted"', '"body recomposition"', '"ketogenic"', '"vegan"', '"alcohol"', '"before sleep"', '"protein timing"'],
+    "who it's for": ['"women"', '"menstrual cycle"', '"sex differences"', '"untrained"'],
+}
+EXCLUDE = " ".join(
+    f"NOT TITLE:{word}"
+    for word in ["patients", "older", "elderly", "sarcopenia", "cancer", "disease", "stroke",
+                 "diabetes", "rats", "mice", "rehabilitation", "surgery", "arthroplasty"]
+)
+
+BASE = 'OPEN_ACCESS:y AND LICENSE:"cc by" AND IN_EPMC:y'
+FILTERS = BASE + ' AND (PUB_TYPE:"review" OR PUB_TYPE:"systematic review" OR PUB_TYPE:"meta-analysis")'
 
 
 def search(query: str, size: int = 10) -> list[dict]:
@@ -60,8 +90,12 @@ def main() -> None:
         with CSV.open(newline="", encoding="utf-8") as f:
             rows = {row["id"]: row for row in csv.DictReader(f)}
 
-    for topic, query in TOPICS.items():
-        results = search(f"{query} AND {FILTERS}")
+    searches = [(topic, f"{query} AND {FILTERS}", 10) for topic, query in TOPICS.items()]
+    searches += [(topic, f"{query} AND {BASE}", 20) for topic, query in GAPS.items()]
+    for topic, words in GYM_WORDS.items():
+        searches += [(topic, f"TITLE:{w} AND {LIFT} {EXCLUDE} AND {FILTERS}", 6) for w in words]
+    for topic, query, size in searches:
+        results = search(query, size)
         print(f"{topic}: {len(results)}")
         for paper in results:
             pmcid = paper.get("pmcid")

@@ -6,3 +6,5 @@ index/
 docs/*
 !docs/example.md
 data/raw/
+.neon
+.env.local

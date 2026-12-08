@@ -107,6 +107,12 @@ LIMIT 4;
 - [ ] Send injury, pain and drug questions to a professional
 
 ### 10. Web app
+- [ ] Onboarding form: body weight, height, sex, age, activity level, training experience and goal (bulk, cut, maintain)
+- [ ] Show BMI, noting it can't tell muscle from fat
+- [ ] Calculate targets in code, not in the LLM: protein = body weight x g/kg range from the cited research; estimated maintenance calories (Mifflin-St Jeor) adjusted for goal
+- [ ] Pass the profile and calculated targets to Claude so answers use them (e.g. 1.6-2.2 g/kg at 70 kg = 112-154 g a day)
+- [ ] Keep the profile only for the visit; don't store or log it; tell users it is sent to Claude
+- [ ] No calorie-deficit targets for under-18s or underweight users; refer them to a professional
 - [ ] `app.py`: question box, answer, sources with links
 - [ ] Limit question length and questions per visitor
 

@@ -1,0 +1,19 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS papers (
+  id text PRIMARY KEY,          -- e.g. PMC10801605
+  title text NOT NULL,
+  authors text,
+  year int,
+  study_type text,
+  license text,
+  url text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chunks (
+  id bigserial PRIMARY KEY,
+  paper_id text NOT NULL REFERENCES papers(id) ON DELETE CASCADE,
+  section text,
+  content text NOT NULL,
+  embedding vector(384) NOT NULL  -- size of bge-small vectors
+);

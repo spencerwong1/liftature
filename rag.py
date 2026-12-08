@@ -1,7 +1,7 @@
 """Minimal RAG: `python rag.py ingest`, then `python rag.py ask "question"`."""
 
 import csv
-import json
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -9,11 +9,14 @@ from pathlib import Path
 
 import anthropic
 import numpy as np
+import psycopg
+from dotenv import load_dotenv
 from fastembed import TextEmbedding
+from pgvector.psycopg import register_vector
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
-INDEX = ROOT / "index"
+load_dotenv(ROOT / ".env.local")
 
 # parts of a paper that would only add noise to the search
 SKIP_TAGS = {"table-wrap", "fig", "disp-formula", "supplementary-material"}
@@ -93,6 +96,16 @@ def embedder() -> TextEmbedding:
     return TextEmbedding("BAAI/bge-small-en-v1.5")
 
 
+def connect() -> psycopg.Connection:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        sys.exit("DATABASE_URL is not set. Run: neon env pull")
+    # prepare_threshold=None because Neon's pooled connections are shared
+    db = psycopg.connect(url, prepare_threshold=None)
+    register_vector(db)
+    return db
+
+
 def ingest() -> None:
     with (DATA / "papers.csv").open(newline="", encoding="utf-8-sig") as f:
         papers = [row for row in csv.DictReader(f) if row["keep"].strip().lower() == "y"]
@@ -107,8 +120,6 @@ def ingest() -> None:
                 {
                     "id": paper["id"],
                     "title": paper["title"],
-                    "year": paper["year"],
-                    "url": paper["url"],
                     "section": section,
                     "text": piece,
                 }
@@ -121,20 +132,38 @@ def ingest() -> None:
     # embed the title and section with the text, so each passage keeps its context
     passages = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
     vectors = np.array(list(embedder().passage_embed(passages)))
-    INDEX.mkdir(exist_ok=True)
-    np.save(INDEX / "vectors.npy", vectors)
-    (INDEX / "chunks.json").write_text(json.dumps(chunks))
+
+    # one transaction: if anything fails, the old data stays as it was
+    with connect() as db, db.cursor() as cursor:
+        cursor.execute("DELETE FROM papers")  # also deletes their chunks
+        cursor.executemany(
+            "INSERT INTO papers (id, title, authors, year, study_type, license, url) "
+            "VALUES (%(id)s, %(title)s, %(authors)s, %(year)s, %(study_type)s, "
+            "%(license)s, %(url)s)",
+            [{**paper, "year": int(paper["year"])} for paper in papers],
+        )
+        cursor.executemany(
+            "INSERT INTO chunks (paper_id, section, content, embedding) "
+            "VALUES (%s, %s, %s, %s)",
+            [(c["id"], c["section"], c["text"], v) for c, v in zip(chunks, vectors)],
+        )
     print(f"Indexed {len(chunks)} chunks from {len(papers)} papers")
 
 
 def retrieve(question: str, k: int = 4) -> list[dict]:
-    if not (INDEX / "chunks.json").exists():
-        sys.exit("No index yet. Run: python rag.py ingest")
-    chunks = json.loads((INDEX / "chunks.json").read_text())
-    vectors = np.load(INDEX / "vectors.npy")
-    query = next(iter(embedder().query_embed(question)))
-    scores = vectors @ query / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(query))
-    return [chunks[i] for i in np.argsort(scores)[::-1][:k]]
+    query = np.array(next(iter(embedder().query_embed(question))))
+    with connect() as db, db.cursor(row_factory=psycopg.rows.dict_row) as cursor:
+        # <=> is cosine distance: the smaller it is, the closer the meaning
+        cursor.execute(
+            "SELECT p.title, p.year, p.url, c.section, c.content AS text "
+            "FROM chunks c JOIN papers p ON p.id = c.paper_id "
+            "ORDER BY c.embedding <=> %s LIMIT %s",
+            (query, k),
+        )
+        results = cursor.fetchall()
+    if not results:
+        sys.exit("The database is empty. Run: python rag.py ingest")
+    return results
 
 
 def ask(question: str) -> None:

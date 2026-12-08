@@ -11,7 +11,8 @@ Ask questions about your own documents. Embeddings run locally; Claude writes th
 
 ## Use
 
-Put `.md` or `.txt` files in `docs/` (git ignores them, except the example), then:
-
+    python collect.py     # find candidate papers (data/papers.csv)
+    # mark the ones you want with y in the keep column
+    python download.py    # fetch their full text
     python rag.py ingest
-    python rag.py ask "What is rag-llm?"
+    python rag.py ask "How long should I rest between sets?"

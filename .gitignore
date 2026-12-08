@@ -12,3 +12,6 @@ data/raw/
 
 .DS_Store
 tests/*.png
+
+# local copy of the deployed secrets
+.streamlit/secrets.toml

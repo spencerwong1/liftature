@@ -45,7 +45,8 @@ Steps 1-7 work on 16 papers. Scale towards about 100 as gaps show up.
 - [ ] Check the labels myself (drafted from titles)
 
 ### 8. Improve
-- [ ] Query rewriting: turn gym slang into research terms before searching
+- [x] Query rewriting: tried, no clear gain (Hit@4 81% -> 78%, one run), so not used
+- [x] Glossary query expansion: Hit@4 81% -> 86% on new questions, switched on
 - [ ] Hybrid (keyword + vector) search
 - [ ] Limit passages per paper
 - [ ] Revisit semantic chunking: compare with paragraph chunking on the same questions

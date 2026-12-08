@@ -14,6 +14,8 @@ from dotenv import load_dotenv
 from fastembed import TextEmbedding
 from pgvector.psycopg import register_vector
 
+from glossary import expand
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 load_dotenv(ROOT / ".env.local")
@@ -150,6 +152,20 @@ def ingest() -> None:
     print(f"Indexed {len(chunks)} chunks from {len(papers)} papers")
 
 
+def rewrite(question: str) -> str:
+    """Reword a beginner's question in the language research papers use."""
+    response = anthropic.Anthropic().messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=2000,
+        output_config={"effort": "low"},
+        system="Rewrite the gym question as a search query using the terminology of "
+        "sports science research papers. Keep the same meaning. Reply with the query only.",
+        messages=[{"role": "user", "content": question}],
+    )
+    text = " ".join(b.text for b in response.content if b.type == "text").strip()
+    return text if response.stop_reason == "end_turn" and text else question
+
+
 def retrieve(question: str, k: int = 4) -> list[dict]:
     query = np.array(next(iter(embedder().query_embed(question))))
     with connect() as db, db.cursor(row_factory=psycopg.rows.dict_row) as cursor:
@@ -167,7 +183,8 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
 
 
 def ask(question: str) -> None:
-    passages = retrieve(question)
+    # only the search sees the added research terms; Claude gets the question as typed
+    passages = retrieve(expand(question))
     context = "\n\n".join(
         f'<document number="{n}" title="{c["title"]}" section="{c["section"]}">\n'
         f'{c["text"]}\n</document>'
@@ -180,7 +197,10 @@ def ask(question: str) -> None:
         output_config={"effort": "medium"},
         system="Answer using only the supplied documents. After each claim, cite the "
         "document number in square brackets, like [1] or [1][3]. Do not write URLs "
-        "or a source list. If the documents don't contain the answer, say so.",
+        "or a source list. If the documents don't contain the answer, say so. "
+        "Only give a yes or no if the documents support it. Otherwise, start by "
+        "saying what they don't cover. Don't refer to documents by number in your "
+        "sentences; use only the bracketed citations.",
         messages=[{"role": "user", "content": f"{context}\n\nQuestion: {question}"}],
     ) as stream:
         for text in stream.text_stream:

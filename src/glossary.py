@@ -1,0 +1,52 @@
+"""Common gym phrases and the research terms for them (dictionary-based query expansion)."""
+
+import re
+
+# gym phrase (regular expression) -> research terms
+GLOSSARY = {
+    # training
+    r"gains": "muscle hypertrophy, strength gains",
+    r"(get(ting)?|grow(ing)?) (big|bigger)|build(ing)? muscle": "muscle hypertrophy",
+    r"lifting|lift weights|weight training": "resistance training",
+    r"cardio": "aerobic exercise, concurrent training",
+    r"newbie|beginner": "untrained, novice",
+    r"progressive overload": "training load progression",
+    r"deload": "training taper, reduced training volume",
+    r"bro split": "split routine, training frequency",
+    r"(push[ /]pull[ /]legs|ppl|upper[ /]lower|full[ -]body)": "split routine, training frequency",
+    # sets, reps and technique
+    r"sets (per|a) week|weekly sets": "weekly training volume",
+    r"rep range": "repetition range, training load",
+    r"(light|heavy) weights?": "low-load, high-load training",
+    r"rir|reps? in reserve|(to|from) failure": "proximity to failure",
+    r"rest between sets": "inter-set rest interval",
+    r"time under tension|rep speed|lift and lower": "repetition tempo, movement tempo",
+    r"rom|partials?|partial reps?": "range of motion",
+    r"cheat reps?|momentum|(good|bad) form": "exercise technique",
+    # diet
+    r"bulk(ing)?": "energy surplus, body mass gain",
+    r"cut(ting)?": "caloric restriction, energy deficit, lean mass retention",
+    r"maintenance calories|maintain(ing)? weight": "energy balance",
+    r"maingain(ing)?|recomp": "body recomposition",
+    r"macros": "macronutrients: protein, carbohydrate, fat",
+    r"carbs?": "carbohydrate",
+    r"fasted": "fasting, pre-exercise nutrition",
+    r"pre[ -]?workout|before (a |my )?(workout|training)": "pre-exercise ingestion",
+    r"after (a |my )?(workout|training)|anabolic window": "anabolic window, post-exercise protein timing",
+    r"whey|protein (shake|powder)": "protein supplementation",
+    r"plant[ -]based|vegan|vegetarian": "plant protein",
+    # recovery
+    r"doms|sore(ness)?": "delayed onset muscle soreness",
+    r"(poor|bad|lack of) sleep": "sleep deprivation, sleep restriction",
+    r"ice baths?": "cold water immersion",
+}
+
+
+def expand(question: str) -> str:
+    """Add research terms after the question; the user's own words are kept."""
+    terms = [
+        research
+        for phrase, research in GLOSSARY.items()
+        if re.search(rf"\b(?:{phrase})\b", question, re.IGNORECASE)
+    ]
+    return f"{question} ({'; '.join(terms)})" if terms else question

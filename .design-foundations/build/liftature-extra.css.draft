@@ -19,6 +19,7 @@
     --lf-accent-hover: light-dark(#084F4F, #7AD4CB);   /* --accent-hover */
     --lf-on-accent:    light-dark(#FAF8F4, #0B1220);   /* --on-accent */
     --lf-wash:         light-dark(#e0f6f5, #142625);   /* --accent-bg-subtle (accent-3) */
+    --lf-calc:         light-dark(#8C1F2F, #E8929C);   /* --calc: numbers worked out for the reader */
   }
 }
 /* tokens-end */
@@ -51,17 +52,23 @@
 .lf-wordmark .lf-bar   { fill: currentColor; }
 .lf-wordmark .lf-plate { fill: var(--lf-accent); }
 .lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
-  line-height: 1.32; letter-spacing: -0.005em; text-wrap: pretty; }
+  line-height: 1.45; letter-spacing: -0.005em; text-wrap: pretty; }   /* owner review: 1.45 (was 1.32) so citation marks clear the line above */
+/* Owner review: in the 30px short answer the mark was raised twice (the sup and the link inside it) and reached into the
+   line above. Raise it once there. The smaller body text is unchanged. */
+.lf-short-answer sup:has(> a[href^="#source-"]) { vertical-align: baseline; }
 
 /* LF-2: label roles (not links, never underlined). The accent label above the short answer, and the quiet field
    labels inside an opened source block (use a dl: dt label, dd value; escape the dd text in code). */
 .lf-label { font-family: var(--lf-font-sans); font-size: 12px; font-weight: 700; line-height: 1.4;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--lf-accent); margin: 0; }
 .lf-fields { margin: 0; }
-.lf-fields dt:first-of-type { margin-top: 0; }   /* Phase 6: no extra gap before the first field (the row padding already spaces it) */
-.lf-fields dt { margin: 16px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--lf-quiet); }
-.lf-fields dd { margin: 4px 0 0; font-size: 18px; line-height: 1.6; max-width: var(--lf-measure); }
+[data-testid="stHtml"] dl.lf-fields { padding: 0; }   /* Streamlit pads dl by 32px (outranks a bare class), which pushed the fields right of the Read link */
+.lf-fields dt:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }   /* no rule or gap before the first field */
+/* Owner review: the 12px labels beside 18px text read as one heavy block. Each field now has a hairline above it, more
+   space, and a 14px bolder label, so the labels read as headings of their field. Contrast is unchanged (--lf-quiet). */
+.lf-fields dt { margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--lf-hair); font-size: 14px; font-weight: 700;
+  line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lf-quiet); }
+.lf-fields dd { margin: 6px 0 0; font-size: 18px; line-height: 1.6; max-width: var(--lf-measure); }
 
 /* LF-3: reading measure on prose. Streamlit has no max-width option for text. */
 [data-testid="stMarkdownContainer"] :is(p, li),
@@ -79,6 +86,10 @@
   margin-inline: -8px; padding-inline: 8px; width: calc(100% + 16px); isolation: isolate;
   font-variant-numeric: tabular-nums; }            /* hover and pressed fills: LF-19 */
 [data-testid="stExpanderDetails"] { border-top: 0; padding: 8px 0 24px; }
+/* Owner review: an opened source ran straight on from its title. The body now has more space above it and a quiet rule
+   down its left edge, so the title reads as the heading and the fields as its contents. Source blocks only. */
+[class*="st-key-source-"] [data-testid="stExpanderDetails"] { margin: 6px 0 0 10px; padding: 18px 0 28px 20px;
+  border-left: 2px solid var(--lf-hair); }
 .st-key-sources { gap: 0; border-bottom: 1px solid var(--lf-hair); }
 [class*="st-key-source-"] { gap: 0; }               /* the zero-height anchor must not add a flex gap above its row */
 
@@ -188,6 +199,10 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
    inherits, so the closed-row cue reads as secondary to the title; hover and focus still go to the accent (LF-18,
    which has the higher specificity). Same icon hook as LF-18, so the status icons (spinner, tick, error) are untouched. */
 [data-testid="stExpander"] summary [data-testid="stIconMaterial"] { color: var(--lf-quiet); }
+
+/* LF-24: numbers worked out for the reader ("= 112-154 g") in oxblood. Bold as well as coloured, so the meaning
+   never rests on colour alone. Outside a browser with light-dark() the colour falls back to the text colour. */
+.lf-calc { color: var(--lf-calc, currentColor); font-weight: 600; white-space: nowrap; }
 
 /* LF-23: example pills at a 44px touch target (Phase 6 revision 1). Streamlit's pill is about 35px tall at the 18px
    base; the interaction doctrine asks for 44px. st.pills renders its options as buttons in a stButtonGroup (verified in the

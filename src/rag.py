@@ -116,7 +116,7 @@ def rerank(question: str, passages: list[dict], report=lambda step, line=True: N
     scores = []
     for score in reranker().rerank(question, texts, batch_size=4):
         scores.append(score)
-        report(f"Checked {len(scores)} of {len(texts)} passages", line=False)
+        report(f"Reranked {len(scores)} of {len(texts)} passages", line=False)
     return [c for _, c in sorted(zip(scores, passages), key=lambda pair: -pair[0])]
 
 
@@ -236,13 +236,13 @@ def _find_papers(query: str, limit: int, use_reranker: bool, report) -> list[dic
     """The best papers for a query, each with its abstract and its matching passages."""
     papers = {}
     # look wide so one paper can't fill every place; closest first keeps papers in order
-    report("Searching the research for the closest passages")
+    report("Running a semantic search of the literature")
     candidates = retrieve(query, k=30)
-    report(f"Found {len(candidates)} passages that might help")
+    report(f"Retrieved {len(candidates)} candidate passages")
     if use_reranker:
-        report("Checking which passages best answer your question")
+        report("Reranking passages with a cross-encoder")
         candidates = rerank(query, candidates, report)
-    report("Choosing the most relevant papers")
+    report("Selecting the most relevant papers")
     for c in candidates:
         if c["id"] not in papers:
             if len(papers) == limit:
@@ -252,7 +252,7 @@ def _find_papers(query: str, limit: int, use_reranker: bool, report) -> list[dic
         # the whole abstract is added below, plus a few of the paper's best passages
         if c["section"].lower() != "abstract" and len(papers[c["id"]]["passages"]) < 3:
             papers[c["id"]]["passages"].append(c)
-    report("Getting each paper's summary of findings")
+    report("Retrieving abstracts")
     with connect() as db:
         for paper in papers.values():
             rows = db.execute(
@@ -398,12 +398,12 @@ def summarise(
             written, announced = "", 0
             for piece in stream.text_stream:
                 if not written:
-                    report("Writing the short answer")
+                    report("Drafting the short answer")
                 written += piece
                 numbers = re.findall(r'"number"\s*:\s*(\d+)\s*[,}]', written)
                 for number in numbers[announced:]:
                     if 1 <= int(number) <= len(papers):
-                        report(f"Noting what was found in: {papers[int(number) - 1]['title']}")
+                        report(f"Extracting findings from: {papers[int(number) - 1]['title']}", line=False)
                 announced = len(numbers)
             response = stream.get_final_message()
         used = response.usage
@@ -479,7 +479,7 @@ def study_label(paper: dict) -> str:
             return "systematic review"
         if "review" in text:
             return "review"
-        if "randomi" in text:
+        if "randomi" in text.replace("non-randomi", "").replace("nonrandomi", ""):
             return "randomised trial"
     return "study"
 

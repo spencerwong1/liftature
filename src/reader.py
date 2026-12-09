@@ -5,7 +5,7 @@ from dataclasses import dataclass
 SEXES = ["Male", "Female", "Prefer not to say"]
 ACTIVITY = ["Mostly sitting", "Lightly active", "Moderately active", "Very active"]
 EXPERIENCE = ["Never lifted", "Under 1 year", "1 year or more"]
-TRAINING_GOALS = ["Muscle size", "Strength", "General fitness"]
+TRAINING_GOALS = ["Hypertrophy", "Strength", "General fitness"]
 DIET_GOALS = ["Bulk", "Cut", "Maintain"]
 
 

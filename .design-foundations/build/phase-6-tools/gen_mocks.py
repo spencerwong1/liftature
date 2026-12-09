@@ -181,7 +181,7 @@ FOOTER = " ".join([
  "Your details are saved in this browser, not in our database."])
 
 DETAILS = [("Weight", "82 kg"), ("Height", "178 cm"), ("Age", "29"), ("Sex", "Male"), ("Activity level", "Moderately active"),
-           ("Lifting experience", "1 year or more"), ("Training goal", "Muscle size"), ("Diet goal", "Maintain")]
+           ("Lifting experience", "1 year or more"), ("Training goal", "Hypertrophy"), ("Diet goal", "Maintain")]
 
 def popover(state, edit_disabled=False):
     """state: None (closed), 'open', 'confirm'. Trigger is the tertiary popover button; body follows Phase 4 component 9."""
@@ -298,7 +298,7 @@ def onboarding(warning=False):
             + num("Height (cm)", "f-h", "Between 120 and 230 cm.", invalid=warning)
             + num("Age (years)", "f-a", "A whole number.", invalid=warning)
             + sel("Sex", "Male", "f-sex") + sel("Activity level", "Mostly sitting", "f-act") + sel("Lifting experience", "Never lifted", "f-exp")
-            + sel("Training goal", "Muscle size", "f-tr")
+            + sel("Training goal", "Hypertrophy", "f-tr")
             + '<div><label class="lf-wlabel" for="f-diet" data-map="C10 form input (label)">Diet goal</label><div class="lf-field lf-select" data-testid="stSelectbox" data-map="C10 form input (select)">'
               '<span class="lf-val" id="f-diet" tabindex="0" role="combobox" aria-expanded="false" aria-describedby="f-diet-help">Maintain</span>' + icon("down") + '</div></div>'
             + '<div class="lf-span" id="f-diet-help">' + cap("Bulk means eating to gain weight. Cut means eating to lose weight. Maintain means staying the same.", "lf-help", "C3 caption (help line)") + '</div>'

@@ -173,11 +173,11 @@ check(not sec_nohex, f"DW-4.4 Phase 4 section of DESIGN.md has no hex values: {s
 tb, te = css.index("/* tokens-begin */"), css.index("/* tokens-end */")
 css_rest = css[:tb] + css[te:]
 # the token region is only the four light-dark pairs
-check(len(re.findall(r"#[0-9a-fA-F]{6}", css[tb:te])) == 8, "DW-4.4 the token markers hold exactly the 8 hex values (4 pairs)")
+check(len(re.findall(r"#[0-9a-fA-F]{6}", css[tb:te])) == 10, "DW-4.4 the token markers hold exactly the 10 hex values (5 pairs)")
 css_hex = hexre.findall(css_rest)
 check(not css_hex, f"DW-4.4 CSS draft: hex only inside the :root token block: {css_hex}")
 # CSS token pairs equal DESIGN.md
-pairs = {"--lf-accent": "--accent", "--lf-accent-hover": "--accent-hover", "--lf-on-accent": "--on-accent", "--lf-wash": "--accent-bg-subtle"}
+pairs = {"--lf-accent": "--accent", "--lf-accent-hover": "--accent-hover", "--lf-on-accent": "--on-accent", "--lf-wash": "--accent-bg-subtle", "--lf-calc": "--calc"}
 bad_pairs = []
 for lf, tok in pairs.items():
     m = re.search(rf"{lf}:\s*light-dark\((#[0-9a-fA-F]{{6}}),\s*(#[0-9a-fA-F]{{6}})\)", css)
@@ -197,7 +197,7 @@ check(all("currentColor" in x for x in cm), f"DW-4.5 every color-mix() is on cur
 used = set(re.findall(r"var\((--lf-[a-z-]+)\)", nocomment)); defined = set(re.findall(r"(--lf-[a-z-]+):", nocomment))
 check(used <= defined, f"DW-4.5 every var(--lf-*) is defined: undefined={sorted(used - defined)}")
 ld = re.findall(r"light-dark\(", nocomment)
-check(len(ld) == 4 + 3, f"DW-4.5 light-dark() appears only in the four token pairs (plus the three @supports tests: token gate, fallback, LF-8 gate): {len(ld)} uses")
+check(len(ld) == 5 + 3, f"DW-4.5 light-dark() appears only in the five token pairs (plus the three @supports tests: token gate, fallback, LF-8 gate): {len(ld)} uses")
 check("@supports not (color: light-dark" in css, "DW-4.5 neutral @supports fallback present")
 # ---- fallback (no light-dark()): neutral values only, and nothing that needs the missing tokens ----
 fb = re.search(r"@supports not \(color: light-dark\(red, blue\)\) \{(.*?)\n\}", nocomment, re.S).group(1)

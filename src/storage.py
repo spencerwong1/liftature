@@ -41,11 +41,12 @@ def parse(text: str) -> Profile | None:
     return p if valid else None
 
 
-def sync(profile: Profile | None, forget: bool) -> Profile | None:
-    """Save or clear the browser's copy, and return what it holds (None until it has loaded)."""
+def sync(profile: Profile | None, forget: bool) -> tuple[Profile | None, bool]:
+    """Save or clear the browser's copy. Returns what it holds and whether the browser has answered yet."""
     result = _component(
         key="browser_storage",
         data={"save": json.dumps(asdict(profile)) if profile else None, "forget": forget},
         on_saved_change=lambda: None,
     )
-    return None if forget else parse(result.get("saved") or "")
+    saved = result.get("saved")
+    return (None if forget else parse(saved or "")), saved is not None

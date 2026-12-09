@@ -154,6 +154,7 @@ Use this block. **This block is the single source of truth for every colour in t
   --text-secondary: var(--neutral-11);    /* ink-hued; captions, evidence line, "might not fit you" */
   --accent: #0A6464;        /* pin: user-approved teal, hue 194.8 (darker than accent-11) */
   --accent-hover: #084F4F;  /* pin: user-approved, same hue */
+  --calc: #8C1F2F;          /* pin: owner request, oxblood; the numbers worked out for the reader (bold as well as coloured) */
   --on-accent: #FAF8F4;     /* paper, never #FFFFFF */
   --accent-text: var(--accent);
   --accent-bg-subtle: var(--accent-3);
@@ -206,6 +207,7 @@ Use this block. **This block is the single source of truth for every colour in t
   --text-secondary: var(--neutral-11);
   --accent: #5CC4BA;        /* pin: user-approved teal, hue 186.9 (greener than generated #59cccc, further from cyan) */
   --accent-hover: #7AD4CB;  /* pin: user-approved */
+  --calc: #E8929C;          /* pin: owner request, oxblood tint for dark */
   --on-accent: #0B1220;
   --accent-text: var(--accent);
   --accent-bg-subtle: var(--accent-3);
@@ -598,6 +600,7 @@ Option names verified against `streamlit/config.py` in 1.68.0. An alias resolves
 | `--accent` | `primaryColor` | buttons, selected pill, `:primary[]`; CSS-only copy in LF-0 for non-Streamlit elements |
 | `--accent-hover` | CSS-only (LF-0, LF-8, LF-11) | Streamlit darkens the primary by a fixed amount in both themes; the pin is lighter in dark |
 | `--on-accent` | CSS-only (LF-0, LF-8) | Streamlit hard-codes a pure-white label (2.09:1 on the dark accent) |
+| `--calc` | CSS-only (LF-0, LF-24) | no theme option colours a span inside model text; oxblood 8.42:1 light on paper (7.92 on surface), 8.04:1 dark on ground (7.38 on surface) |
 | `--accent-text` | `linkColor` | links in Streamlit markdown |
 | `--accent-bg-subtle` | CSS-only (LF-0, LF-13) | the landing wash; the selected-pill tint is Streamlit's own 10% |
 | `--focus` | CSS-only (LF-7, LF-8, LF-17) | Streamlit's ring is the primary at 50% (2.30:1 in light, 3.09:1 in dark); LF-17 covers the form inputs |
@@ -622,15 +625,15 @@ Each is a rule in `liftature-extra.css.draft`. "Neutral" = only `currentColor`, 
 |----|------|----------------------------|-------------|
 | LF-0 | token block (generated from this file by `gen_tokens.py`), plus neutral `@supports not` fallback (LF-0b: `currentColor` and tints of it only, no hex, no `Canvas`; the fallback leaves the primary button to Streamlit because LF-8 sits inside the `light-dark()` gate). **Degradation without `light-dark()`: the accent becomes ink-tinted (no teal hue) but stays legible, 10.43:1 light and 11.30:1 dark on the page** | CSS needs the accent, hover, on-accent and wash colours for elements Streamlit does not colour | token (only place with hex) |
 | LF-1 | serif on wordmark text and short answer | `headingFont` only reaches h1 to h6; the short answer is not a heading | neutral |
-| LF-2 | label roles: "Short answer" label, field-list labels. Phase 6 addition: the first `dt` of a field list has `margin-top: 0` | no option for a small uppercase label style. The addition: the 16px `dt` margin put a second gap above the first field, on top of the row padding | token and neutral |
+| LF-2 | label roles: "Short answer" label, field-list labels. Phase 6 addition: the first `dt` of a field list has `margin-top: 0` | no option for a small uppercase label style. The addition: the 16px `dt` margin put a second gap above the first field, on top of the row padding. Owner review change: field labels are 14px bold (were 12px), with a hairline and 20px of space above each field after the first, because 12px labels beside 18px text read as one dense block | token and neutral |
 | LF-3 | 32em measure on prose and captions | no max-width option for text | none |
 | LF-4 | caption full opacity, 14px, quiet colour | captions are dimmed by opacity 0.6 (4.49:1 in light) and sized in rem (15.75px); neither is an option | neutral |
-| LF-5 | flat hairline rows for expanders and status | Streamlit draws a full border, radius and tinted open fill; no option removes them | neutral |
+| LF-5 | flat hairline rows for expanders and status. Owner review: an opened source body gets 18px of space above and a 2px quiet rule down its left edge, so the title reads apart from its contents | Streamlit draws a full border, radius and tinted open fill; no option removes them, and none separates an open body from its title | neutral |
 | LF-6 | underline on row-title hover | Streamlit's only hover cue on a row is the derived fill (a faint tint), and the Phase 3 rule is that hover never relies on a faint tint alone; the theme has no option for a title style on hover | none |
 | LF-7 | one 2px focus ring in the text colour | ring is `primaryColor` at 50%, fixed | neutral |
 | LF-8 | primary button label, hover, pressed, inside focus ring | label is hard-coded white; hover is a fixed darken; pins differ | token and neutral |
 | LF-9 | question box text at 18px | input text size follows rem steps (0.875rem); no option | none |
-| LF-10 | citation marks: raised, sans 600, size rule, 24px hit area. Phase 6 additions (all additive, no colour): `sup` font-size `inherit` and `line-height: 0`; hit-area inset `-9px -7px`; `.3em` left margin between adjacent marks | no option for superscript links. Additions: the browser sets `sup` to 0.83em, which shrinks the `max(0.6em, 12px)` rule below the specced 18px on the short answer; at `-6px` a one-digit mark had a 23.2px hit area, under 24px, and `-7px` gives 25.2px; without a gap, "1 2 3" read as one number (Phase 4 review) | token |
+| LF-10 | citation marks: raised, sans 600, size rule, 24px hit area. Phase 6 additions (all additive, no colour): `sup` font-size `inherit` and `line-height: 0`; hit-area inset `-9px -7px`; `.3em` left margin between adjacent marks | no option for superscript links. Additions: the browser sets `sup` to 0.83em, which shrinks the `max(0.6em, 12px)` rule below the specced 18px on the short answer; at `-6px` a one-digit mark had a 23.2px hit area, under 24px, and `-7px` gives 25.2px; without a gap, "1 2 3" read as one number (Phase 4 review) | token. Owner review: in the 30px short answer the mark is raised once (the `sup` is set to baseline there), and the short answer line height is 1.45 (was 1.32) | token |
 | LF-11 | link underline and hover in `st.html` blocks | Streamlit styles only markdown links | token |
 | LF-12 | block-level zero-height anchor, `scroll-margin-top` and smooth scroll | no option; must clear the 3.75rem fixed header | none |
 | LF-13 | citation landing wash on the targeted source row | no option; `:target` plus `:has()` | token |
@@ -643,6 +646,7 @@ Each is a rule in `liftature-extra.css.draft`. "Neutral" = only `currentColor`, 
 | LF-20 | placeholder colour (`--placeholder`) | no theme option for placeholder text; Streamlit's own is a 70% alpha it computes, which the design cannot name or pin | neutral |
 | LF-21 | chevron colour at rest (`--chevron`) | no theme option for icon colour; the icon inherits the full text colour | neutral |
 | LF-23 | example pills at a 44px touch target: `min-height: 44px` on the buttons in `stButtonGroup` (added in Phase 6 revision 1) | Streamlit's pill is about 35px tall at the 18px base; the interaction doctrine asks for 44px, and the theme has no pill size option | none |
+| LF-24 | numbers worked out for the reader, such as "1.6-2.2 g/kg x 82 kg = 131-180 g": the result after the equals sign is shown in oxblood (`--calc`) and semi-bold (`.lf-calc`). Owner request. Not colour alone: the weight changes too | no theme option colours a span inside model text, and the accent teal is reserved for links and marks | token |
 | LF-22 | visually hidden "Source " text inside a citation mark (accessible name "Source N") | no theme option or Streamlit element gives a link an accessible name beyond its visible text; hidden text needs a rule | none |
 
 ### Interaction spec (DW-4.6 and the eight-state rules)
@@ -716,9 +720,10 @@ No emotion-generated class names are used anywhere. If a Streamlit upgrade break
 - **D7** Popover shadow in light is Streamlit's built-in; it cannot be themed. Answer to the old open question: no.
 - **D8** Disabled text is Streamlit's faded text (40% alpha), not `--text-secondary`. Disabled controls are exempt from contrast, and each one is explained by adjacent text.
 - **D9** Citation marks are underlined at rest, which the approved draft did not show (Link rules).
-- **D10** The 12px label uppercase style for source field labels is kept through a small `dl` in `st.html` (LF-2) rather than Streamlit markdown.
+- **D10** The uppercase label style (now 14px, bold, with a hairline above each field after the first) for source field labels is kept through a small `dl` in `st.html` (LF-2) rather than Streamlit markdown.
 - **D11** Row hover, pressed, placeholder and chevron-at-rest colours are text-colour tints (LF-19, LF-20, LF-21), not the locked neutral hexes: close to them (a few 8-bit units for the fills) and verified for contrast, but not identical. Reason: no Streamlit option exists, and a tint of `currentColor` needs no theme selector.
 - **D12** Without `light-dark()` support the accent becomes ink-tinted (LF-0b), legible but without the teal hue (10.43:1 light, 11.30:1 dark).
+- **D13** (owner review, built) The live-steps box is no longer a Streamlit `st.status` expander (C8). It is a plain `st.html` block: the current step on top with a CSS spinner, finished steps below, newest first, nothing to open or close. The newest line and the new step text fade in over 300ms; a counter update does not. LF-16 stops the animations under reduced motion, so the spinner is then a still ring. The status widget at the top right (`stStatusWidget`) is hidden, which also hides Stop.
 
 ### Implementation hooks the code pass must add (not done here)
 `type="primary"` on Ask and Continue; `st.popover(..., type="tertiary")`; the wordmark and short answer through `st.html` with `.lf-*` classes and `html.escape` on model text; `<sup><a href="#source-N">` marks inserted after the escape; one keyed container per source (`source-N`) inside `st.container(key="sources")` with the anchor `div`; `st.container(key="for-you")`; the style file loaded once per run with `st.html(Path(...))`; `disabled=` on Ask and Edit while a question runs; the citation script (approved, user decision 2; `st.html(SCRIPT, unsafe_allow_javascript=True)` once per page load, `SCRIPT` a constant string that is a complete `<script>...</script>` element, copied from `citation-script.html.draft`; never bare JavaScript); citation marks written as `<sup><a href="#source-N"><span class="lf-sr">Source </span>N</a></sup>`; run `phase-4-tools/gen_tokens.py` to produce `.streamlit/config.toml` and the CSS token pairs from this file. **Gate in the code pass, before any commit:** `gen_tokens.py --verify` and `check4.py` must both pass, and the installed `.streamlit/config.toml` (and the installed CSS) must be re-verified against the drafts with `gen_tokens.py --verify --config .streamlit/config.toml --css <installed css path>` (exit 1 if a hex drifted from this file or the installed copy differs from its draft). Page title "Liftature" and an image file for `page_icon`.

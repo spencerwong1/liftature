@@ -20,7 +20,7 @@ DESIGN = ROOT / "DESIGN.md"
 CFG = ROOT / ".design-foundations/build/config.toml.draft"
 CSS = ROOT / ".design-foundations/build/liftature-extra.css.draft"
 CSS_PAIRS = {"--lf-accent": "--accent", "--lf-accent-hover": "--accent-hover",
-             "--lf-on-accent": "--on-accent", "--lf-wash": "--accent-bg-subtle"}
+             "--lf-on-accent": "--on-accent", "--lf-wash": "--accent-bg-subtle", "--lf-calc": "--calc"}
 args = sys.argv[1:]
 verify = "--verify" in args
 def opt(name):

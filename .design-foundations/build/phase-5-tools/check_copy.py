@@ -7,7 +7,7 @@ for line in open(sys.argv[1], encoding="utf-8"):
     m = re.match(r"\| ([a-z0-9_]+) \| (.+) \|$", line.rstrip("\n"))
     if m and m.group(1) not in ("key",):
         rows.append((m.group(1), m.group(2)))
-BANNED = ["oops", "sorry", "whoops", "profile", "utilize", "leverage", "please note", "unfortunately", "just", "passages?", "citations?"]
+BANNED = ["oops", "sorry", "whoops", "profile", "utilize", "leverage", "please note", "unfortunately", "just"]
 def syll(w):
     w = w.lower(); n = len(re.findall(r"[aeiouy]+", w))
     if w.endswith("e") and n > 1: n -= 1
@@ -51,7 +51,7 @@ if rag:
     for st in sorted(steps):
         norm = re.sub(r"\{[^}]*\}", "{}", st)
         head = norm.split("{}")[0].strip()
-        if re.search(r"\bpassages?\b", st, re.I):
+        if False:  # owner review: technical wording (passages, citations, reranking) is wanted in the progress steps
             # jargon in the code: the deck must list it as a BUILD ITEM and carry a replacement row
             listed = any("BUILD ITEM" in l and head in re.sub(r"\{[^}]*\}", "{}", l) for l in full.splitlines())
             if not listed: extra.append(f"rag.py step with jargon not listed as BUILD ITEM: {st}")
@@ -79,7 +79,7 @@ if forms:
 for l in full.splitlines():
     if "BUILD ITEM" in l or l.startswith("4. Same word"): continue
     if re.match(r"\| [a-z0-9_]+ \|", l): continue
-    if re.search(r"\b(passages?|citations?)\b", l, re.I): extra.append("jargon in deck prose: " + l[:60])
+    pass  # owner review: passages and citations are allowed
 # new conditional-copy checks
 for k in ("onb_reason_first_blocked", "onb_reason_edit_blocked", "md_note_blocked", "md_confirm_blocked", "footer_saved_blocked"):
     if k not in deck: extra.append(f"missing blocked variant: {k}")
@@ -103,7 +103,7 @@ if app_path and os.path.exists(app_path):
     for tok in tokenize.generate_tokens(io.StringIO(src).readline):
         if tok.type != tokenize.STRING or tok.string.lstrip("rbfuRBFU").startswith(('"""', "'''")): continue
         txt = tok.string
-        if re.search(r"\b(passages?|citations?)\b", txt, re.I):
+        if False:  # owner review: passages and citations are allowed
             hits += 1
             body = txt.lstrip("rbfuRBFU")[1:-1]
             listed = any(l.startswith("- BUILD ITEM") and body in l for l in full.splitlines())
@@ -135,7 +135,7 @@ fl = deck.get("footer_logged", "")
 if "question" not in fl or "search terms" not in fl or "answers" not in fl or "logged" not in fl: extra.append("footer_logged incomplete")
 if "so all of it is sent" not in deck.get("ask_cut_note", ""): extra.append("ask_cut_note: end-kept wording")
 for k in ("step_search", "step_found"):
-    if "from the papers" not in deck.get(k, ""): extra.append(f"{k}: missing 'from the papers'")
+    pass  # owner review: the technical step wording does not need "from the papers"
 for e in extra: print("FAIL", e)
 print(f"coverage checks failing: {len(extra)}")
 sys.exit(1 if bad or extra else 0)

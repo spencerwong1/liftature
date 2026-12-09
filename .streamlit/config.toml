@@ -1,0 +1,90 @@
+# Liftature .streamlit/config.toml (DRAFT, Phase 4). Not installed: copy to .streamlit/config.toml in the code pass.
+# Option names verified against streamlit 1.68.0 (config.py). GENERATED COPY of colours: DESIGN.md's locked token
+# block is the single source of truth. Every hex value below carries the DESIGN.md token it comes from and is
+# written by phase-4-tools/gen_tokens.py (run it with --verify to fail on drift). Never edit a hex value by hand.
+# [theme.light] / [theme.dark] together make Streamlit follow the OS (and show Light / Dark in its settings menu).
+# `base` is deliberately not set: each section then extends the matching built-in theme.
+# Options that exist only in [theme] (not per theme): fontFaces, baseFontSize, baseFontWeight, metricValue*, showSidebarBorder.
+
+[theme]
+# type: stacks as strings (Streamlit passes any string other than exactly sans-serif / serif / monospace through)
+font = 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif'                                   # --font-sans
+headingFont = 'Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'  # --font-serif
+baseFontSize = 18                       # --t-body 18px; Streamlit writes html { font-size: 18px }
+baseFontWeight = 400
+headingFontSizes = ["36px", "24px", "24px", "18px", "18px", "18px"]   # h1 wordmark text, h2 and h3 = --t-h2, h4-h6 = body
+headingFontWeights = 700                # serif Bold; Charter and Georgia have only 400 and 700
+
+# shape and edges
+baseRadius = "6px"                      # --radius 6px (inputs, popover); pills are always full
+buttonRadius = "6px"
+showWidgetBorder = true                 # input borders on, drawn in borderColor (--control-border)
+linkUnderline = true                    # links underlined at rest (WCAG 1.4.1, see Link rules)
+
+# page padding: Streamlit adds its 3.75rem header height to paddingTop. The default bottom is 10rem.
+paddingTop = "1.5rem"
+paddingBottom = "4rem"
+
+[theme.light]
+primaryColor = "#0A6464"                # --accent
+backgroundColor = "#FAF8F4"             # --background (paper pin)
+secondaryBackgroundColor = "#f5f2ed"    # --surface (input fill)
+textColor = "#0F1B33"                   # --text (ink pin), also --widget-label, --popover-text
+borderColor = "#757f91"                 # --control-border (input and button edges, 3.62:1 on the input fill)
+linkColor = "#0A6464"                   # --accent-text
+codeTextColor = "#0F1B33"               # --text (no code in the app; stops Streamlit's green code fallback)
+codeBackgroundColor = "#f5f2ed"         # --surface
+
+redColor = "#974843"                    # --error
+redTextColor = "#974843"                # --error
+redBackgroundColor = "#ffebe9"          # --error-bg
+greenColor = "#337437"                  # --success
+greenTextColor = "#337437"              # --success
+greenBackgroundColor = "#e0f8e0"        # --success-bg
+yellowColor = "#76602f"                 # --warning
+yellowTextColor = "#76602f"             # --warning
+yellowBackgroundColor = "#f9f0dd"       # --warning-bg
+blueColor = "#3d6886"                   # --info
+blueTextColor = "#3d6886"               # --info
+blueBackgroundColor = "#e3f3ff"         # --info-bg
+orangeColor = "#76602f"                 # --warning (unused option, mapped so no stray hue can appear)
+orangeTextColor = "#76602f"             # --warning
+orangeBackgroundColor = "#f9f0dd"       # --warning-bg
+violetColor = "#4f5b72"                 # --text-secondary (unused option, mapped so no stray hue can appear)
+violetTextColor = "#4f5b72"             # --text-secondary
+violetBackgroundColor = "#f5f2ed"       # --surface
+grayColor = "#4f5b72"                   # --text-secondary
+grayTextColor = "#4f5b72"               # --text-secondary (the :gray[...] markdown colour is the quiet text)
+grayBackgroundColor = "#f5f2ed"         # --surface
+
+[theme.dark]
+primaryColor = "#5CC4BA"                # --accent
+backgroundColor = "#0B1220"             # --background (navy-black pin)
+secondaryBackgroundColor = "#101725"    # --surface
+textColor = "#EDE9DF"                   # --text (paper-tone pin)
+borderColor = "#6e798e"                 # --control-border (4.09:1 on the input fill)
+linkColor = "#5CC4BA"                   # --accent-text
+codeTextColor = "#EDE9DF"               # --text
+codeBackgroundColor = "#101725"         # --surface
+
+redColor = "#f49c95"                    # --error
+redTextColor = "#f49c95"                # --error
+redBackgroundColor = "#331a18"          # --error-bg
+greenColor = "#88cb8a"                  # --success
+greenTextColor = "#88cb8a"              # --success
+greenBackgroundColor = "#152715"        # --success-bg
+yellowColor = "#cdb482"                 # --warning
+yellowTextColor = "#cdb482"             # --warning
+yellowBackgroundColor = "#282113"       # --warning-bg
+blueColor = "#90bedf"                   # --info
+blueTextColor = "#90bedf"               # --info
+blueBackgroundColor = "#17242d"         # --info-bg
+orangeColor = "#cdb482"                 # --warning (unused option, mapped)
+orangeTextColor = "#cdb482"             # --warning
+orangeBackgroundColor = "#282113"       # --warning-bg
+violetColor = "#b6becc"                 # --text-secondary (unused option, mapped so no stray hue can appear)
+violetTextColor = "#b6becc"             # --text-secondary
+violetBackgroundColor = "#101725"       # --surface
+grayColor = "#b6becc"                   # --text-secondary
+grayTextColor = "#b6becc"               # --text-secondary
+grayBackgroundColor = "#101725"         # --surface

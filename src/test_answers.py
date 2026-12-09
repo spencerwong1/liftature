@@ -12,7 +12,7 @@ import rag
 from glossary import expand
 from reader import Profile
 
-READER = Profile(70, 175, 21, "Male", "Moderately active", "Under 1 year", "Muscle size", "Maintain")
+READER = Profile(70, 175, 21, "Male", "Moderately active", "Under 1 year", "Hypertrophy", "Maintain")
 
 EVAL = Path(__file__).resolve().parent.parent / "eval"
 

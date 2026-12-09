@@ -68,7 +68,7 @@ def onboarding(current: Profile | None) -> None:
 
         weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg")
         height = number(right, "Height (cm)", 120.0, 230.0, "height_cm")
-        age = number(left, "Age", 13, 100, "age", step=1)
+        age = number(left, "Age", None, None, "age", step=1)
         sex = choice(right, "Sex", SEXES, "sex")
         activity = choice(left, "Activity level", ACTIVITY, "activity")
         experience = choice(right, "Lifting experience", EXPERIENCE, "experience")
@@ -173,11 +173,6 @@ if submitted:
     st.markdown(
         f"**{link_citations(summary['short_answer'], numbers)}**", unsafe_allow_html=True
     )
-    if profile.age < 18 and entries:  # set by code, so it can't be left out
-        st.warning(
-            "You're under 18 and research like this is mostly in adults. Take it with a grain "
-            "of salt and check with a parent and doctor, especially about supplements."
-        )
     if entries:
         st.caption(f"Evidence: {rag.evidence_line(summary, papers)}")
     for e in entries:

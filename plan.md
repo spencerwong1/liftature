@@ -67,7 +67,7 @@ explain in interviews.
 - [ ] First test demand (free accounts or a "would you pay?" button)
 - [ ] Logins; save details and goals
 - [ ] Free users get 1-2 questions, then pay (e.g. Stripe)
-- [ ] Privacy policy and handling of personal and health data, including under-18s
+- [ ] Privacy policy and handling of personal and health data
 - [ ] Check hosting terms for commercial use; credit every paper
 - [ ] Before charging: remove NonCommercial papers (PMC12927080) and recheck NoDerivatives ones (PMC11970409)
 

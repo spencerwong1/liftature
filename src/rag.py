@@ -290,6 +290,10 @@ from its introduction.
 - limits: the most important limits, at most 35 words.
 Write "Not stated" if the text doesn't say. Never guess.
 
+Citations: put them only at the end of the sentence they support, like "... [1]" or "... [1][3]". \
+Never name a paper by its number inside a sentence: not "Paper 1 states that", "Paper [2] found" \
+or "Papers 1 and 3". Just state the finding, or say "one review", "a meta-analysis" or "a trial".
+
 Use plain English. Never include effect sizes, confidence or credible intervals, p-values or \
 other statistics; doses, durations and numbers of people are fine. Name results directly rather \
 than writing "Paper [1] found". If no paper answers the question, say so in short_answer \
@@ -388,6 +392,16 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
     return summary
 
 
+def drop_named_papers(text: str) -> str:
+    """Safety net: "Paper [3] says..." or "Papers 1 and 2..." becomes "One paper says...".
+
+    Claude is told not to name papers by number, and the numbers would be wrong after renumbering.
+    """
+    number = r"\[?\d+\]?"
+    text = re.sub(rf"\b[Pp]apers? {number}(?:\s*(?:,|and|&)\s*{number})*", "\x00", text)
+    return re.sub(r"(^|[.!?]\s+)\x00", lambda m: m.group(1) + "One paper", text).replace("\x00", "one paper")
+
+
 def renumber(summary: dict, papers: list[dict]) -> None:
     """Number the papers used 1, 2, 3..., so skipped ones don't leave gaps.
 
@@ -402,12 +416,10 @@ def renumber(summary: dict, papers: list[dict]) -> None:
 
     cite = r"\[\d+(?:\s*,\s*\d+)*\]"
 
-    def swap_named(match: re.Match) -> str:  # "Paper 3 found..." written out in words
-        number = int(match.group(2))
-        return f"{match.group(1)} {new[number]}" if number in new else match.group()
-
     def update(text: str) -> str:
-        return re.sub(r"\b([Pp]aper) (\d+)\b", swap_named, re.sub(cite, swap, text))
+        text = drop_named_papers(text)
+        text = re.sub(cite, swap, text)
+        return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"  +", " ", text)).strip()
 
     summary["short_answer"] = update(summary["short_answer"])
     for entry in summary["papers"]:

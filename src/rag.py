@@ -109,11 +109,14 @@ def reranker() -> TextCrossEncoder:
     return TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2")
 
 
-def rerank(question: str, passages: list[dict]) -> list[dict]:
+def rerank(question: str, passages: list[dict], report=lambda step, line=True: None) -> list[dict]:
     """Reorder passages by reading the question and each one together."""
     texts = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in passages]
     # small batches: scoring all at once more than doubled the app's memory
-    scores = reranker().rerank(question, texts, batch_size=4)
+    scores = []
+    for score in reranker().rerank(question, texts, batch_size=4):
+        scores.append(score)
+        report(f"Checked {len(scores)} of {len(texts)} passages", line=False)
     return [c for _, c in sorted(zip(scores, passages), key=lambda pair: -pair[0])]
 
 
@@ -214,10 +217,12 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-def find_papers(query: str, limit: int = 5, use_reranker: bool = True) -> list[dict]:
+def find_papers(
+    query: str, limit: int = 5, use_reranker: bool = True, report=lambda step, line=True: None
+) -> list[dict]:
     """The best papers for a query, recorded as one step."""
     with observe("search", as_type="retriever", input=query) as step:
-        papers = _find_papers(query, limit, use_reranker)
+        papers = _find_papers(query, limit, use_reranker, report)
         step.update(
             output=[
                 {"id": p["id"], "title": p["title"], "sections": [c["section"] for c in p["passages"]]}
@@ -227,13 +232,17 @@ def find_papers(query: str, limit: int = 5, use_reranker: bool = True) -> list[d
     return papers
 
 
-def _find_papers(query: str, limit: int, use_reranker: bool) -> list[dict]:
+def _find_papers(query: str, limit: int, use_reranker: bool, report) -> list[dict]:
     """The best papers for a query, each with its abstract and its matching passages."""
     papers = {}
     # look wide so one paper can't fill every place; closest first keeps papers in order
+    report("Searching the research for the closest passages")
     candidates = retrieve(query, k=30)
+    report(f"Found {len(candidates)} passages that might help")
     if use_reranker:
-        candidates = rerank(query, candidates)
+        report("Checking which passages best answer your question")
+        candidates = rerank(query, candidates, report)
+    report("Choosing the most relevant papers")
     for c in candidates:
         if c["id"] not in papers:
             if len(papers) == limit:
@@ -243,6 +252,7 @@ def _find_papers(query: str, limit: int, use_reranker: bool) -> list[dict]:
         # the whole abstract is added below, plus a few of the paper's best passages
         if c["section"].lower() != "abstract" and len(papers[c["id"]]["passages"]) < 3:
             papers[c["id"]]["passages"].append(c)
+    report("Getting each paper's summary of findings")
     with connect() as db:
         for paper in papers.values():
             rows = db.execute(
@@ -326,7 +336,7 @@ FIELDS = [
 ]
 
 
-def summarise(question: str, papers: list[dict]) -> dict:
+def summarise(question: str, papers: list[dict], report=lambda step, line=True: None) -> dict:
     """Claude's summary in a fixed shape. Titles and links come from our data, not Claude."""
     context = "\n\n".join(
         f'<paper number="{n}" title="{p["title"]}">\n<abstract>\n{p["abstract"]}\n</abstract>\n'
@@ -340,7 +350,7 @@ def summarise(question: str, papers: list[dict]) -> dict:
     with observe(
         "summarise", as_type="generation", model="claude-haiku-5-5", input=prompt
     ) as step:
-        response = anthropic.Anthropic().messages.create(
+        with anthropic.Anthropic().messages.stream(
             model="claude-haiku-5-5",
             max_tokens=6000,  # caps what one question can cost
             output_config={
@@ -349,7 +359,18 @@ def summarise(question: str, papers: list[dict]) -> dict:
             },
             system=SUMMARY_RULES,
             messages=[{"role": "user", "content": prompt}],
-        )
+        ) as stream:
+            written, announced = "", 0
+            for piece in stream.text_stream:
+                if not written:
+                    report("Writing the short answer")
+                written += piece
+                numbers = re.findall(r'"number"\s*:\s*(\d+)\s*[,}]', written)
+                for number in numbers[announced:]:
+                    if 1 <= int(number) <= len(papers):
+                        report(f"Noting what was found in: {papers[int(number) - 1]['title']}")
+                announced = len(numbers)
+            response = stream.get_final_message()
         used = response.usage
         step.update(
             output=next((b.text for b in response.content if b.type == "text"), None),
@@ -380,11 +401,19 @@ def renumber(summary: dict, papers: list[dict]) -> None:
         return "".join(f"[{new[n]}]" for n in found if n in new)
 
     cite = r"\[\d+(?:\s*,\s*\d+)*\]"
-    summary["short_answer"] = re.sub(cite, swap, summary["short_answer"])
+
+    def swap_named(match: re.Match) -> str:  # "Paper 3 found..." written out in words
+        number = int(match.group(2))
+        return f"{match.group(1)} {new[number]}" if number in new else match.group()
+
+    def update(text: str) -> str:
+        return re.sub(r"\b([Pp]aper) (\d+)\b", swap_named, re.sub(cite, swap, text))
+
+    summary["short_answer"] = update(summary["short_answer"])
     for entry in summary["papers"]:
         entry["number"] = new[entry["number"]]
         for _, field in FIELDS:
-            entry[field] = re.sub(cite, swap, entry[field])
+            entry[field] = update(entry[field])
     used = [papers[n - 1] for n in old]
     papers[:] = used + [p for i, p in enumerate(papers, 1) if i not in new]
 

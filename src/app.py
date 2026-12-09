@@ -40,13 +40,16 @@ def link_citations(answer: str, numbers: set[int]) -> str:
 st.set_page_config(page_title="Liftature", page_icon="🏋️")
 st.title("🏋️ Liftature")
 st.markdown("**Lifting, according to the literature.**")
-st.caption(
-    "Answers beginner lifting questions from open-access research, with links. "
-    "General information, not medical advice: see a professional about pain, injury or drugs. "
-    "Your question is sent to Claude, and questions and answers are logged to improve the app. Your details are saved in this browser, not in our database."
-)
-
 st.session_state.setdefault("asked", 0)
+
+
+def footer() -> None:
+    st.caption(
+        "Answers come from open-access research, with links. General information, not medical "
+        "advice: see a professional about pain, injury or drugs. Your question is sent to Claude, "
+        "and questions and answers are logged to improve the app. Your details are saved in this "
+        "browser, not in our database."
+    )
 
 
 def onboarding(current: Profile | None) -> None:
@@ -91,15 +94,18 @@ if "profile" not in st.session_state and saved:
 profile = st.session_state.get("profile")
 if profile is None or st.session_state.editing:
     onboarding(profile)
+    footer()
     st.stop()
-left, right = st.columns(2)
-if left.button("Edit my details"):
-    st.session_state.editing = True
-    st.rerun()
-if right.button("Forget my details"):
-    del st.session_state.profile
-    st.session_state.forget = True
-    st.rerun()
+with st.popover("My details"):
+    st.caption("Saved in this browser, not in our database.")
+    if st.button("Edit"):
+        st.session_state.editing = True
+        st.rerun()
+    if st.button("Forget"):
+        del st.session_state.profile
+        st.session_state.forget = True
+        st.rerun()
+
 
 def use_example() -> None:
     """Put the tapped example in the question box and send it."""
@@ -117,13 +123,16 @@ with st.form("ask"):
         placeholder="Ask anything about lifting",
     )
     submitted = st.form_submit_button("Ask")
+    st.caption("Questions and answers are logged to improve the app.")
 submitted = st.session_state.pop("send_example", False) or submitted
+submitted = submitted and bool(question.strip())  # Ask on an empty box does nothing
 
 # suggestions for a blank page; hidden while an answer is showing, to keep it near the top
 if not submitted:
     st.pills("Not sure what to ask? Try one:", EXAMPLES, key="example", on_change=use_example)
+    footer()
 
-if submitted and question.strip():
+if submitted:
     if st.session_state.asked >= MAX_QUESTIONS:
         st.warning("You've reached the question limit for this visit.")
         st.stop()
@@ -167,3 +176,5 @@ if submitted and question.strip():
             for label, field in rag.FIELDS:
                 st.markdown(f"**{label}:** {e[field]}")
             st.markdown(f"[Read the paper]({paper['url']})")
+
+    footer()

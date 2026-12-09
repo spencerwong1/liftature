@@ -260,7 +260,6 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 .st-key-bugreport [data-testid="stPopoverButton"] > div, .st-key-bugreport [data-testid="stPopoverButton"] > div > div:first-child { width: 100%; height: 100%; }
 .st-key-bugreport [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] { font-size: 24px !important; width: 24px; height: 24px; line-height: 24px; margin: 0; }
 .st-key-bugreport [data-testid="stPopoverButton"] p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-[data-testid="stPopoverBody"]:has(.st-key-report_send) { width: min(380px, calc(100vw - 32px)); max-height: 80vh; }
 /* Phone: fields in the report form are 16px so iPhones do not zoom in when one is tapped, and the page keeps 88px of space at
    the bottom so the floating button never covers the last line of the footer. */
 [data-testid="stPopoverBody"]:has(.st-key-report_send) :is(input, textarea) { font-size: 16px; }
@@ -274,3 +273,22 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 
 /* LF-30: the tagline is set in the wordmark's serif (owner request), a little larger than other captions. */
 .st-key-tagline [data-testid="stCaptionContainer"] { font-family: var(--lf-font-serif); font-size: 16px; max-width: none; }
+
+/* LF-31: popover panels (My details, Report a problem) share one format (owner request): a serif title, a one-line quiet
+   note, then the content; My details lists its values as label-and-value rows with hairlines. The panels are 380px wide at
+   most and never scroll: nothing is clipped (max-height off), and the report form is replaced by its confirmation. */
+.lf-pop-title { margin: 0; font-family: var(--lf-font-serif); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.lf-pop-note { margin: 6px 0 4px; font-size: 14px; line-height: 1.5; color: var(--lf-quiet); }
+.lf-rows { margin: 8px 0 4px; border-top: 1px solid var(--lf-hair); }
+.lf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0;
+  border-bottom: 1px solid var(--lf-hair); font-size: 15px; line-height: 1.4; }
+.lf-k { color: var(--lf-quiet); }
+.lf-v { font-weight: 600; text-align: right; }
+[data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { width: min(380px, calc(100vw - 32px)); max-height: none !important; overflow: visible; padding: 20px; }
+/* Streamlit's positioning code writes a height cap and a y offset inline; on a phone the panel is pinned under the header
+   instead, so its whole height is on screen at once (the cap would otherwise clip it or push it off the bottom). */
+@media (max-width: 640px) { [data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { transform: translate(8px, 48px) !important; } }
+[data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) [data-testid="stVerticalBlock"] { gap: 10px; }
+.lf-sent { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 0 8px; }
+.lf-tick { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 10px;
+  border-radius: 50%; background: var(--lf-wash); color: var(--lf-accent); font-size: 22px; font-weight: 700; }

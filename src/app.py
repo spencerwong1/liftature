@@ -164,8 +164,16 @@ def send_report() -> None:
             state.report_status = ("red", "Not sent: something went wrong while saving it. Try again in a moment.")
             return
         state.reports_sent = state.get("reports_sent", 0) + 1
-        state.update(report_kind=None, report_message="", report_contact="", report_attach=False)
-        state.report_status = ("green", "Sent: thank you. Your report was saved and will be read.")
+        state.update(report_kind=None, report_message="", report_contact="", report_attach=False, report_done=True)
+
+
+def report_another() -> None:
+    st.session_state.report_done = False
+
+
+def pop_head(title: str, note: str) -> None:
+    """The title and one-line note at the top of every popover, so they all look the same."""
+    st.html(f'<p class="lf-pop-title">{html.escape(title)}</p><p class="lf-pop-note">{html.escape(note)}</p>')
 
 
 def pick_report_kind() -> None:
@@ -182,17 +190,26 @@ def bug_report() -> None:
     state.setdefault("report_attach", False)
     with st.container(key="bugreport"):
         with st.popover("Report a problem", icon=":material/bug_report:", help="Report a problem"):
-            st.markdown("**Report a problem**")
-            st.caption(
-                "Tell us what went wrong or what you expected. Reports are saved for the developer to read. "
-                "Your weight, height and other details are never included."
+            if state.get("report_done"):
+                # the form is replaced, not extended, so the confirmation is always in view and nothing scrolls
+                st.html(
+                    '<div class="lf-sent" role="status"><span class="lf-tick" aria-hidden="true">&#10003;</span>'
+                    '<p class="lf-pop-title">Report sent</p>'
+                    '<p class="lf-pop-note">Thanks for telling us. It is saved and will be read. '
+                    "If you left an email, you may get a reply.</p></div>"
+                )
+                st.button("Send another report", type="tertiary", on_click=report_another, key="report_again")
+                return
+            pop_head(
+                "Report a problem",
+                "Your weight, height and other details are never included.",
             )
             st.selectbox(
                 "What kind of problem is it?", feedback.KINDS, index=None, key="report_kind",
                 placeholder="Choose one", on_change=pick_report_kind,
             )
             st.text_area(
-                "What happened?", key="report_message", max_chars=feedback.MAX_MESSAGE, height=120,
+                "What happened?", key="report_message", max_chars=feedback.MAX_MESSAGE, height=68,
                 placeholder="What you did, what you expected and what you got.",
             )
             last = state.get("last_question")
@@ -211,10 +228,11 @@ def bug_report() -> None:
                 "Email, only if you want a reply (optional)", key="report_contact",
                 max_chars=feedback.MAX_CONTACT, placeholder="you@example.com",
             )
-            st.button("Send report", type="primary", on_click=send_report, key="report_send")
             status = state.pop("report_status", None)
-            if status:
-                notice(status[1], status[0])
+            if status:  # above the button, so a problem is read before it is sent again
+                lead, rest = status[1].split(":", 1)
+                st.markdown(f":small[:{status[0]}[**{lead}:**]{rest}]")
+            st.button("Send report", type="primary", on_click=send_report, key="report_send")
 
 
 def footer() -> None:
@@ -239,20 +257,20 @@ def header(details: Profile | None = None, busy: bool = False) -> None:
 
 def my_details(profile: Profile, busy: bool) -> None:
     rows = [
-        f"Weight: {profile.weight_kg:g} kg",
-        f"Height: {profile.height_cm:g} cm",
-        f"Age: {profile.age}",
-        f"Sex: {profile.sex}",
-        f"Activity level: {profile.activity}",
-        f"Lifting experience: {profile.experience}",
-        f"Training goal: {profile.training_goal}",
-        f"Diet goal: {profile.diet_goal}",
+        ("Weight", f"{profile.weight_kg:g} kg"),
+        ("Height", f"{profile.height_cm:g} cm"),
+        ("Age", str(profile.age)),
+        ("Sex", profile.sex),
+        ("Activity level", profile.activity),
+        ("Lifting experience", profile.experience),
+        ("Training goal", profile.training_goal),
+        ("Diet goal", profile.diet_goal),
     ]
     with st.popover("My details", type="tertiary"):
         if st.session_state.confirm_forget:
-            st.markdown(
-                "Forget my details? This removes them from this browser. "
-                "You will need to enter them again to get answers that fit you."
+            pop_head(
+                "Forget my details?",
+                "This removes them from this browser. You will need to enter them again to get answers that fit you.",
             )
             with st.container(horizontal=True):
                 if st.button("Cancel", type="tertiary"):
@@ -263,8 +281,12 @@ def my_details(profile: Profile, busy: bool) -> None:
                     st.session_state.update(forget=True, confirm_forget=False, result=None)
                     st.rerun()
             return
-        st.caption("Saved in this browser, not in our database.")
-        st.markdown("  \n".join(f":small[{row}]" for row in rows))
+        pop_head("My details", "Saved in this browser, not in our database.")
+        lines = "".join(
+            f'<div class="lf-row"><span class="lf-k">{html.escape(k)}</span><span class="lf-v">{html.escape(v)}</span></div>'
+            for k, v in rows
+        )
+        st.html(f'<div class="lf-rows">{lines}</div>')
         with st.container(horizontal=True):
             # Edit waits for a running question to finish (nothing is queued)
             if st.button("Edit", disabled=busy):

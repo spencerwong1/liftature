@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (134 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (136 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -103,7 +103,7 @@ The code strings that still use the old jargon words, in `src/rag.py` and `src/a
 | about_button | About me |
 | report_button | Report a problem |
 | report_title | Report a problem |
-| report_intro | Tell us what went wrong or what you expected. Reports are saved for the developer to read. Your weight, height and other details are never included. |
+| report_intro | Your weight, height and other details are never included. |
 | report_kind_label | What kind of problem is it? |
 | report_kind_placeholder | Choose one |
 | report_kind_1 | Wrong or confusing answer |
@@ -123,7 +123,9 @@ The code strings that still use the old jargon words, in `src/rag.py` and `src/a
 | report_contact_label | Email, only if you want a reply (optional) |
 | report_contact_placeholder | you@example.com |
 | report_send | Send report |
-| report_sent | Sent: thank you. Your report was saved and will be read. |
+| report_sent_title | Report sent |
+| report_sent_note | Thanks for telling us. It is saved and will be read. If you left an email, you may get a reply. |
+| report_another | Send another report |
 | report_not_sent | Not sent: something went wrong while saving it. Try again in a moment. |
 | report_note_kind | Note: choose what kind of problem it is. |
 | report_note_more | Note: tell us a little more about what happened. |

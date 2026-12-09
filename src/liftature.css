@@ -271,3 +271,6 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 
 /* LF-29: the footer disclaimer runs the full width of the page (owner request); other captions keep the 32em line. */
 .st-key-footer [data-testid="stCaptionContainer"] { max-width: none; }
+
+/* LF-30: the tagline is set in the wordmark's serif (owner request), a little larger than other captions. */
+.st-key-tagline [data-testid="stCaptionContainer"] { font-family: var(--lf-font-serif); font-size: 16px; max-width: none; }

@@ -36,8 +36,8 @@ GLOSSES = {
 
 ABOUT_URL = "https://spencerwong1.github.io/"
 INTRO = (
-    "Got a lifting question? Ask it here and get an answer pulled from published research, "
-    "with links to the studies so you can check it for yourself."
+    "Lifting advice is full of baseless claims. Ask a question here and get an answer pulled from "
+    "published research, with links to the studies so you can fact-check it yourself."
 )
 
 FOOTER = (
@@ -231,7 +231,8 @@ def header(details: Profile | None = None, busy: bool = False) -> None:
         with st.container(gap=None):
             st.html(WORDMARK)
             st.space(8)
-            st.caption("Lifting, according to the literature.")
+            with st.container(key="tagline"):  # keyed so the stylesheet can set it in the wordmark's serif
+                st.caption("Lifting, according to the literature.")
         if details:
             my_details(details, busy)
 
@@ -279,7 +280,8 @@ def my_details(profile: Profile, busy: bool) -> None:
 def onboarding(current: Profile | None) -> None:
     header()
     if not current:
-        st.html(f'<p class="lf-intro">{INTRO}</p>')
+        keep = INTRO.replace("fact-check", '<span style="white-space: nowrap">fact-check</span>')  # never split at the hyphen
+        st.html(f'<p class="lf-intro">{keep}</p>')
         st.space(16)
         st.html(HAIRLINE)  # sets the welcome apart from the form below it
         st.space(8)

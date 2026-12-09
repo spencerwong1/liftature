@@ -27,7 +27,7 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 | key | text |
 |-----|------|
 | onb_intro | Got a lifting question? Ask it here and get an answer pulled from published research, with links to the studies so you can check it for yourself. |
-| onb_heading_first | A few details about you |
+| onb_heading_first | First, a few details about you |
 | onb_heading_edit | Edit your details |
 | onb_reason_first | Saved in this browser and sent to Claude, an AI model made by Anthropic, with each question. |
 | onb_reason_first_blocked | Sent to Claude, an AI model made by Anthropic, with each question. |

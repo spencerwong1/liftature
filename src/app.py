@@ -283,7 +283,7 @@ def onboarding(current: Profile | None) -> None:
         st.space(16)
         st.html(HAIRLINE)  # sets the welcome apart from the form below it
         st.space(8)
-    st.subheader("Edit your details" if current else "A few details about you")
+    st.subheader("Edit your details" if current else "First, a few details about you")
     st.caption(
         "Changes apply from your next question. They are saved in this browser, not in our database."
         if current

@@ -1,0 +1,154 @@
+PASS  [light] neutral ramp 1-12 monotonic in contrast vs ground: 1.00 1.05 1.11 1.17 1.27 1.42 1.65 2.18 3.81 4.99 6.44 16.16
+PASS  [light] text #0F1B33 on bg #FAF8F4: 16.16:1 (target 7:1)  body text
+PASS  [light] text #0F1B33 on surface #f5f2ed: 15.35:1 (target 7:1)  body on surface
+PASS  [light] text #0F1B33 on surfaceHover #efece7: 14.55:1 (target 4.5:1)
+PASS  [light] text #0F1B33 on surfaceActive #e9e6e0: 13.76:1 (target 4.5:1)
+PASS  [light] text #0F1B33 on accentSubtle #e0f6f5: 15.24:1 (target 4.5:1)  text in citation landing wash
+PASS  [light] text2 #4f5b72 on bg #FAF8F4: 6.44:1 (target 4.5:1)  muted caption, evidence line, might-not-fit
+PASS  [light] text2 #4f5b72 on surface #f5f2ed: 6.12:1 (target 4.5:1)
+PASS  [light] text2 #4f5b72 on surfaceHover #efece7: 5.80:1 (target 4.5:1)
+PASS  [light] text2 #4f5b72 on surfaceActive #e9e6e0: 5.49:1 (target 4.5:1)
+PASS  [light] text2 #4f5b72 on accentSubtle #e0f6f5: 6.08:1 (target 4.5:1)  muted text in landing wash
+PASS  [light] accent #0A6464 on bg #FAF8F4: 6.56:1 (target 4.5:1)  citation superscript, links, labels, numerals
+PASS  [light] accent #0A6464 on surface #f5f2ed: 6.23:1 (target 4.5:1)
+PASS  [light] accent #0A6464 on surfaceHover #efece7: 5.90:1 (target 4.5:1)  citation hover
+PASS  [light] accent #0A6464 on surfaceActive #e9e6e0: 5.58:1 (target 4.5:1)
+PASS  [light] accent #0A6464 on accentSubtle #e0f6f5: 6.18:1 (target 4.5:1)  citation numeral in landing wash
+PASS  [light] accentHover #084F4F on bg #FAF8F4: 8.83:1 (target 4.5:1)  link hover
+PASS  [light] onAccent #FAF8F4 on accent #0A6464: 6.56:1 (target 4.5:1)  Ask button label
+PASS  [light] onAccent #FAF8F4 on accentHover #084F4F: 8.83:1 (target 4.5:1)  Ask button hover label
+PASS  [light] ctrl #757f91 on bg #FAF8F4: 3.81:1 (target 3:1)  NON-TEXT input/pill/button border
+PASS  [light] ctrl #757f91 on surface #f5f2ed: 3.62:1 (target 3:1)  NON-TEXT control border on surface
+PASS  [light] ctrl #757f91 on surfaceHover #efece7: 3.43:1 (target 3:1)  NON-TEXT control border hover
+PASS  [light] accent #0A6464 on bg #FAF8F4: 6.56:1 (target 3:1)  NON-TEXT button fill, plates, 2px rule, focus
+PASS  [light] accent #0A6464 on surface #f5f2ed: 6.23:1 (target 3:1)  NON-TEXT accent on surface
+PASS  [light] accent #0A6464 on accentSubtle #e0f6f5: 6.18:1 (target 3:1)  NON-TEXT accent rule in wash
+PASS  [light] text #0F1B33 on bg #FAF8F4: 16.16:1 (target 3:1)  NON-TEXT focus ring (uses --text)
+PASS  [light] accentHover #084F4F on surface #f5f2ed: 8.39:1 (target 4.5:1)  link hover on surface
+PASS  [light] accentHover #084F4F on surfaceHover #efece7: 7.95:1 (target 4.5:1)  link hover on row hover
+PASS  [light] accentHover #084F4F on accentSubtle #e0f6f5: 8.33:1 (target 4.5:1)  link hover in landing wash
+PASS  [light] chevron #4f5b72 on bg #FAF8F4: 6.44:1 (target 3:1)  NON-TEXT expander chevron (--chevron = text-secondary) on bg
+PASS  [light] chevron #4f5b72 on surface #f5f2ed: 6.12:1 (target 3:1)  NON-TEXT chevron on surface
+PASS  [light] chevron #4f5b72 on surfaceHover #efece7: 5.80:1 (target 3:1)  NON-TEXT chevron on row hover bg
+PASS  [light] chevron #4f5b72 on surfaceActive #e9e6e0: 5.49:1 (target 3:1)  NON-TEXT chevron on row pressed bg
+PASS  [light] chevronHover #0A6464 on surfaceHover #efece7: 5.90:1 (target 3:1)  NON-TEXT chevron hover colour (accent) on row hover bg
+PASS  [light] chevronHover #0A6464 on bg #FAF8F4: 6.56:1 (target 3:1)  NON-TEXT chevron hover colour on bg
+PASS  [light] text #0F1B33 on surfaceHover #efece7: 14.55:1 (target 4.5:1)  row title text on row hover background
+PASS  [light] text #0F1B33 on bg #FAF8F4: 16.16:1 (target 4.5:1)  row title text on bg (rest)
+PASS  [light] text #0F1B33 on surfaceActive #e9e6e0: 13.76:1 (target 4.5:1)  row title on pressed row
+PASS  [light] accentHover #084F4F on surfaceHover #efece7: 7.95:1 (target 4.5:1)  row title if styled as link on row hover
+PASS  [light] focus #0F1B33 on bg #FAF8F4: 16.16:1 (target 3:1)  NON-TEXT focus-visible ring (2px --focus, 2px offset) on bg
+PASS  [light] focus #0F1B33 on surface #f5f2ed: 15.35:1 (target 3:1)  NON-TEXT focus ring on surface
+PASS  [light] focus #0F1B33 on surfaceHover #efece7: 14.55:1 (target 3:1)  NON-TEXT focus ring on hovered row
+PASS  [light] focus #0F1B33 on surfaceActive #e9e6e0: 13.76:1 (target 3:1)  NON-TEXT focus ring on pressed row
+PASS  [light] focus #0F1B33 on accentSubtle #e0f6f5: 15.24:1 (target 3:1)  NON-TEXT focus ring in landing wash
+PASS  [light] placeholder #4f5b72 on bg #FAF8F4: 6.44:1 (target 4.5:1)  input placeholder on bg-coloured input
+PASS  [light] placeholder #4f5b72 on surface #f5f2ed: 6.12:1 (target 4.5:1)  input placeholder on surface-coloured input
+PASS  [light] placeholder #4f5b72 on surfaceHover #efece7: 5.80:1 (target 4.5:1)  placeholder on hovered input
+PASS  [light] helper #4f5b72 on bg #FAF8F4: 6.44:1 (target 4.5:1)  Streamlit helper/caption text on bg
+PASS  [light] helper #4f5b72 on surface #f5f2ed: 6.12:1 (target 4.5:1)  helper text on surface
+PASS  [light] helper #4f5b72 on popoverBg #FAF8F4: 6.44:1 (target 4.5:1)  helper text inside popover
+PASS  [light] label #0F1B33 on bg #FAF8F4: 16.16:1 (target 4.5:1)  widget label on bg
+PASS  [light] label #0F1B33 on surface #f5f2ed: 15.35:1 (target 4.5:1)  widget label on surface
+PASS  [light] tooltipText #FAF8F4 on tooltipBg #0F1B33: 16.16:1 (target 4.5:1)  tooltip text on inverted tooltip bg
+PASS  [light] popoverText #0F1B33 on popoverBg #FAF8F4: 16.16:1 (target 4.5:1)  popover text on popover bg
+PASS  [light] popoverText #0F1B33 on surfaceHover #efece7: 14.55:1 (target 4.5:1)  popover item hover
+PASS  [light] ctrl #757f91 on popoverBg #FAF8F4: 3.81:1 (target 3:1)  NON-TEXT popover border
+PASS  [light] accent #0A6464 on bg #FAF8F4: 6.56:1 (target 4.5:1)  citation mark in short answer (30px serif, mark 18px, weight 600; below 18.66px bold so held to 4.5)
+PASS  [light] accent #0A6464 on bg #FAF8F4: 6.56:1 (target 4.5:1)  citation mark in 18px prose (mark 12.6px, weight 600, small text)
+PASS  [light] border #bec4d0 on bg #FAF8F4: 1.65:1 (target 1.2:1)  decorative divider (informational, no WCAG target)
+PASS  [light] hair #ced3dc on bg #FAF8F4: 1.42:1 (target 1.1:1)  decorative hairline (informational, no WCAG target)
+PASS  [light] err #974843 on bg #FAF8F4: 5.96:1 (target 4.5:1)  error text
+PASS  [light] err #974843 on surface #f5f2ed: 5.66:1 (target 4.5:1)
+PASS  [light] err #974843 on errBg #ffebe9: 5.51:1 (target 4.5:1)  error text on its tint
+PASS  [light] err #974843 on bg #FAF8F4: 5.96:1 (target 3:1)  NON-TEXT error icon/border
+PASS  [light] ok #337437 on bg #FAF8F4: 5.36:1 (target 4.5:1)  success text
+PASS  [light] ok #337437 on surface #f5f2ed: 5.09:1 (target 4.5:1)
+PASS  [light] ok #337437 on okBg #e0f8e0: 5.05:1 (target 4.5:1)
+PASS  [light] ok #337437 on bg #FAF8F4: 5.36:1 (target 3:1)  NON-TEXT success icon/border
+PASS  [light] warn #76602f on bg #FAF8F4: 5.68:1 (target 4.5:1)  warning text
+PASS  [light] warn #76602f on surface #f5f2ed: 5.40:1 (target 4.5:1)
+PASS  [light] warn #76602f on warnBg #f9f0dd: 5.32:1 (target 4.5:1)
+PASS  [light] warn #76602f on bg #FAF8F4: 5.68:1 (target 3:1)  NON-TEXT warning icon/border
+PASS  [light] info #3d6886 on bg #FAF8F4: 5.62:1 (target 4.5:1)  info text
+PASS  [light] info #3d6886 on surface #f5f2ed: 5.34:1 (target 4.5:1)
+PASS  [light] info #3d6886 on infoBg #e3f3ff: 5.26:1 (target 4.5:1)
+PASS  [light] info #3d6886 on bg #FAF8F4: 5.62:1 (target 3:1)  NON-TEXT info icon/border
+PASS  [dark] neutral ramp 1-12 monotonic in contrast vs ground: 1.00 1.04 1.12 1.22 1.37 1.62 2.03 3.13 4.27 5.81 10.01 15.44
+PASS  [dark] text #EDE9DF on bg #0B1220: 15.44:1 (target 7:1)  body text
+PASS  [dark] text #EDE9DF on surface #101725: 14.79:1 (target 7:1)  body on surface
+PASS  [dark] text #EDE9DF on surfaceHover #161e2d: 13.77:1 (target 4.5:1)
+PASS  [dark] text #EDE9DF on surfaceActive #1d2535: 12.66:1 (target 4.5:1)
+PASS  [dark] text #EDE9DF on accentSubtle #142625: 12.99:1 (target 4.5:1)  text in citation landing wash
+PASS  [dark] text2 #b6becc on bg #0B1220: 10.01:1 (target 4.5:1)  muted caption, evidence line, might-not-fit
+PASS  [dark] text2 #b6becc on surface #101725: 9.58:1 (target 4.5:1)
+PASS  [dark] text2 #b6becc on surfaceHover #161e2d: 8.93:1 (target 4.5:1)
+PASS  [dark] text2 #b6becc on surfaceActive #1d2535: 8.20:1 (target 4.5:1)
+PASS  [dark] text2 #b6becc on accentSubtle #142625: 8.42:1 (target 4.5:1)  muted text in landing wash
+PASS  [dark] accent #5CC4BA on bg #0B1220: 8.97:1 (target 4.5:1)  citation superscript, links, labels, numerals
+PASS  [dark] accent #5CC4BA on surface #101725: 8.59:1 (target 4.5:1)
+PASS  [dark] accent #5CC4BA on surfaceHover #161e2d: 8.00:1 (target 4.5:1)  citation hover
+PASS  [dark] accent #5CC4BA on surfaceActive #1d2535: 7.35:1 (target 4.5:1)
+PASS  [dark] accent #5CC4BA on accentSubtle #142625: 7.54:1 (target 4.5:1)  citation numeral in landing wash
+PASS  [dark] accentHover #7AD4CB on bg #0B1220: 10.79:1 (target 4.5:1)  link hover
+PASS  [dark] onAccent #0B1220 on accent #5CC4BA: 8.97:1 (target 4.5:1)  Ask button label
+PASS  [dark] onAccent #0B1220 on accentHover #7AD4CB: 10.79:1 (target 4.5:1)  Ask button hover label
+PASS  [dark] ctrl #6e798e on bg #0B1220: 4.27:1 (target 3:1)  NON-TEXT input/pill/button border
+PASS  [dark] ctrl #6e798e on surface #101725: 4.09:1 (target 3:1)  NON-TEXT control border on surface
+PASS  [dark] ctrl #6e798e on surfaceHover #161e2d: 3.81:1 (target 3:1)  NON-TEXT control border hover
+PASS  [dark] accent #5CC4BA on bg #0B1220: 8.97:1 (target 3:1)  NON-TEXT button fill, plates, 2px rule, focus
+PASS  [dark] accent #5CC4BA on surface #101725: 8.59:1 (target 3:1)  NON-TEXT accent on surface
+PASS  [dark] accent #5CC4BA on accentSubtle #142625: 7.54:1 (target 3:1)  NON-TEXT accent rule in wash
+PASS  [dark] text #EDE9DF on bg #0B1220: 15.44:1 (target 3:1)  NON-TEXT focus ring (uses --text)
+PASS  [dark] accentHover #7AD4CB on surface #101725: 10.34:1 (target 4.5:1)  link hover on surface
+PASS  [dark] accentHover #7AD4CB on surfaceHover #161e2d: 9.63:1 (target 4.5:1)  link hover on row hover
+PASS  [dark] accentHover #7AD4CB on accentSubtle #142625: 9.08:1 (target 4.5:1)  link hover in landing wash
+PASS  [dark] chevron #b6becc on bg #0B1220: 10.01:1 (target 3:1)  NON-TEXT expander chevron (--chevron = text-secondary) on bg
+PASS  [dark] chevron #b6becc on surface #101725: 9.58:1 (target 3:1)  NON-TEXT chevron on surface
+PASS  [dark] chevron #b6becc on surfaceHover #161e2d: 8.93:1 (target 3:1)  NON-TEXT chevron on row hover bg
+PASS  [dark] chevron #b6becc on surfaceActive #1d2535: 8.20:1 (target 3:1)  NON-TEXT chevron on row pressed bg
+PASS  [dark] chevronHover #5CC4BA on surfaceHover #161e2d: 8.00:1 (target 3:1)  NON-TEXT chevron hover colour (accent) on row hover bg
+PASS  [dark] chevronHover #5CC4BA on bg #0B1220: 8.97:1 (target 3:1)  NON-TEXT chevron hover colour on bg
+PASS  [dark] text #EDE9DF on surfaceHover #161e2d: 13.77:1 (target 4.5:1)  row title text on row hover background
+PASS  [dark] text #EDE9DF on bg #0B1220: 15.44:1 (target 4.5:1)  row title text on bg (rest)
+PASS  [dark] text #EDE9DF on surfaceActive #1d2535: 12.66:1 (target 4.5:1)  row title on pressed row
+PASS  [dark] accentHover #7AD4CB on surfaceHover #161e2d: 9.63:1 (target 4.5:1)  row title if styled as link on row hover
+PASS  [dark] focus #EDE9DF on bg #0B1220: 15.44:1 (target 3:1)  NON-TEXT focus-visible ring (2px --focus, 2px offset) on bg
+PASS  [dark] focus #EDE9DF on surface #101725: 14.79:1 (target 3:1)  NON-TEXT focus ring on surface
+PASS  [dark] focus #EDE9DF on surfaceHover #161e2d: 13.77:1 (target 3:1)  NON-TEXT focus ring on hovered row
+PASS  [dark] focus #EDE9DF on surfaceActive #1d2535: 12.66:1 (target 3:1)  NON-TEXT focus ring on pressed row
+PASS  [dark] focus #EDE9DF on accentSubtle #142625: 12.99:1 (target 3:1)  NON-TEXT focus ring in landing wash
+PASS  [dark] placeholder #b6becc on bg #0B1220: 10.01:1 (target 4.5:1)  input placeholder on bg-coloured input
+PASS  [dark] placeholder #b6becc on surface #101725: 9.58:1 (target 4.5:1)  input placeholder on surface-coloured input
+PASS  [dark] placeholder #b6becc on surfaceHover #161e2d: 8.93:1 (target 4.5:1)  placeholder on hovered input
+PASS  [dark] helper #b6becc on bg #0B1220: 10.01:1 (target 4.5:1)  Streamlit helper/caption text on bg
+PASS  [dark] helper #b6becc on surface #101725: 9.58:1 (target 4.5:1)  helper text on surface
+PASS  [dark] helper #b6becc on popoverBg #0B1220: 10.01:1 (target 4.5:1)  helper text inside popover
+PASS  [dark] label #EDE9DF on bg #0B1220: 15.44:1 (target 4.5:1)  widget label on bg
+PASS  [dark] label #EDE9DF on surface #101725: 14.79:1 (target 4.5:1)  widget label on surface
+PASS  [dark] tooltipText #0B1220 on tooltipBg #EDE9DF: 15.44:1 (target 4.5:1)  tooltip text on inverted tooltip bg
+PASS  [dark] popoverText #EDE9DF on popoverBg #0B1220: 15.44:1 (target 4.5:1)  popover text on popover bg
+PASS  [dark] popoverText #EDE9DF on surfaceHover #161e2d: 13.77:1 (target 4.5:1)  popover item hover
+PASS  [dark] ctrl #6e798e on popoverBg #0B1220: 4.27:1 (target 3:1)  NON-TEXT popover border
+PASS  [dark] accent #5CC4BA on bg #0B1220: 8.97:1 (target 4.5:1)  citation mark in short answer (30px serif, mark 18px, weight 600; below 18.66px bold so held to 4.5)
+PASS  [dark] accent #5CC4BA on bg #0B1220: 8.97:1 (target 4.5:1)  citation mark in 18px prose (mark 12.6px, weight 600, small text)
+PASS  [dark] border #3e485a on bg #0B1220: 2.03:1 (target 1.2:1)  decorative divider (informational, no WCAG target)
+PASS  [dark] hair #30394b on bg #0B1220: 1.62:1 (target 1.1:1)  decorative hairline (informational, no WCAG target)
+PASS  [dark] err #f49c95 on bg #0B1220: 8.95:1 (target 4.5:1)  error text
+PASS  [dark] err #f49c95 on surface #101725: 8.57:1 (target 4.5:1)
+PASS  [dark] err #f49c95 on errBg #331a18: 7.71:1 (target 4.5:1)  error text on its tint
+PASS  [dark] err #f49c95 on bg #0B1220: 8.95:1 (target 3:1)  NON-TEXT error icon/border
+PASS  [dark] ok #88cb8a on bg #0B1220: 9.77:1 (target 4.5:1)  success text
+PASS  [dark] ok #88cb8a on surface #101725: 9.35:1 (target 4.5:1)
+PASS  [dark] ok #88cb8a on okBg #152715: 8.22:1 (target 4.5:1)
+PASS  [dark] ok #88cb8a on bg #0B1220: 9.77:1 (target 3:1)  NON-TEXT success icon/border
+PASS  [dark] warn #cdb482 on bg #0B1220: 9.31:1 (target 4.5:1)  warning text
+PASS  [dark] warn #cdb482 on surface #101725: 8.92:1 (target 4.5:1)
+PASS  [dark] warn #cdb482 on warnBg #282113: 7.93:1 (target 4.5:1)
+PASS  [dark] warn #cdb482 on bg #0B1220: 9.31:1 (target 3:1)  NON-TEXT warning icon/border
+PASS  [dark] info #90bedf on bg #0B1220: 9.47:1 (target 4.5:1)  info text
+PASS  [dark] info #90bedf on surface #101725: 9.06:1 (target 4.5:1)
+PASS  [dark] info #90bedf on infoBg #17242d: 8.00:1 (target 4.5:1)
+PASS  [dark] info #90bedf on bg #0B1220: 9.47:1 (target 3:1)  NON-TEXT info icon/border
+
+152/152 PASS

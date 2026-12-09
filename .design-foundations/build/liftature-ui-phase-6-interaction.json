@@ -1,0 +1,30 @@
+{
+ "light": {
+  "mark_focus_outline": "solid 2px 2px",
+  "mark_hit_area_px": [
+   25.2,
+   39
+  ],
+  "click_mark2_opens_source2": true,
+  "wash_animation": "lf-wash",
+  "row_focus_outline": "SUMMARY solid 2px",
+  "row_hover": {
+   "bg": "color(srgb 0.0588235 0.105882 0.2 / 0.05)",
+   "title_decoration": "underline"
+  }
+ },
+ "dark": {
+  "mark_focus_outline": "solid 2px 2px",
+  "mark_hit_area_px": [
+   25.2,
+   39
+  ],
+  "click_mark2_opens_source2": true,
+  "wash_animation": "lf-wash",
+  "row_focus_outline": "SUMMARY solid 2px",
+  "row_hover": {
+   "bg": "color(srgb 0.929412 0.913725 0.87451 / 0.05)",
+   "title_decoration": "underline"
+  }
+ }
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liftature - answer screen wireframe</title>
+<!-- No DESIGN.md found - wireframe mode: greyscale defaults. Run /design-for-ai to establish tokens. -->
+<!-- No JOURNEY.md page specs - mocking generic structure. -->
+<style>
+:root, [data-theme="light"] {
+  --bg: #ffffff; --surface: #f3f3f3; --surface-hover: #e8e8e8;
+  --border-subtle: #e0e0e0; --border: #c4c4c4; --border-strong: #8a8a8a;
+  --text: #1a1a1a; --text-secondary: #5c5c5c; --text-muted: #767676;
+  --solid: #3d3d3d; --on-solid: #ffffff;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 8px; --col: 720px; --bar-h: 3.5rem;
+}
+[data-theme="dark"] {
+  --bg: #0e0e0e; --surface: #1c1c1c; --surface-hover: #2a2a2a;
+  --border-subtle: #2c2c2c; --border: #444444; --border-strong: #7a7a7a;
+  --text: #f0f0f0; --text-secondary: #b0b0b0; --text-muted: #8c8c8c;
+  --solid: #d6d6d6; --on-solid: #0e0e0e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); }
+.flag { background: var(--surface); border-bottom: 1px dashed var(--border-strong); color: var(--text-secondary);
+  font-size: .8rem; padding: .4rem 1rem; text-align: center; }
+.flag button { margin-left: .75rem; font: inherit; padding: .1rem .6rem; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); border-radius: var(--radius); cursor: pointer; }
+.topbar { position: sticky; top: 0; height: var(--bar-h); background: var(--bg); border-bottom: 1px solid var(--border-subtle); z-index: 2; }
+main { max-width: var(--col); margin: 0 auto; padding: 1rem 1rem 3rem; }
+header.brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.wordmark { display: inline-block; border: 1px dashed var(--border-strong); padding: .25rem 1rem;
+  font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+.tagline { margin: .4rem 0 0; color: var(--text-secondary); }
+.btn { font: inherit; font-size: .9rem; padding: .35rem .9rem; border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); border-radius: var(--radius); cursor: pointer; }
+.btn.primary { background: var(--solid); color: var(--on-solid); border-color: var(--solid); font-weight: 600; }
+.ask { display: flex; gap: .5rem; margin-top: 1.5rem; }
+.ask input { flex: 1; font: inherit; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--text); }
+.pills { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; font-size: .85rem; color: var(--text-secondary); }
+.pill { border: 1px solid var(--border); border-radius: 999px; padding: .2rem .8rem; background: var(--bg); color: var(--text); font-size: .85rem; }
+details { border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--bg); }
+summary { cursor: pointer; padding: .6rem .9rem; list-style: none; font-size: .95rem; }
+summary::before { content: "\25B8"; display: inline-block; width: 1.1rem; color: var(--text-muted); }
+details[open] > summary::before { content: "\25BE"; }
+summary::-webkit-details-marker { display: none; }
+.status { margin-top: 1.25rem; background: var(--surface); }
+.status summary::before { content: "\2713"; color: var(--text); }
+.short { margin-top: 1.5rem; }
+.label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-weight: 600; }
+.short p.answer { font-size: 1.5rem; line-height: 1.35; font-weight: 700; margin: .25rem 0 0; }
+sup a { color: var(--text); text-decoration: underline; padding: 0 .1rem; }
+.evidence { font-size: .8rem; color: var(--text-secondary); margin: .5rem 0 0; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+.suggest { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.suggest li { border-left: 3px solid var(--border); padding-left: .9rem; }
+.suggest small { display: block; color: var(--text-muted); font-size: .8rem; margin-top: .15rem; }
+.sources { display: grid; gap: .5rem; }
+.sources summary { font-weight: 600; }
+dl { margin: 0; padding: 0 .9rem .9rem 2rem; display: grid; grid-template-columns: 9rem 1fr; gap: .5rem .75rem; font-size: .9rem; }
+dt { color: var(--text-secondary); font-weight: 600; }
+dd { margin: 0; }
+dd a { color: var(--text); }
+.soon { padding: 0 .9rem .9rem 2rem; color: var(--text-muted); font-size: .9rem; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: .75rem; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="flag">Design isn't locked yet - wireframe checkpoint. No JOURNEY.md page specs - mocking generic structure.
+  <button class="btn" id="t" type="button">Toggle light / dark</button></div>
+<div class="topbar" role="presentation" aria-label="Streamlit top bar (fixed)"></div>
+<main>
+  <header class="brand">
+    <div>
+      <div class="wordmark">Liftature</div>
+      <p class="tagline">Lifting, according to the literature.</p>
+    </div>
+    <button class="btn" type="button">My details</button>
+  </header>
+
+  <form class="ask" onsubmit="return false">
+    <input type="text" maxlength="300" placeholder="Ask a lifting question" aria-label="Your question">
+    <button class="btn primary" type="button">Ask</button>
+  </form>
+  <div class="pills"><span>Not sure what to ask? Try one:</span>
+    <span class="pill">How much protein?</span><span class="pill">How long should I rest?</span><span class="pill">Does creatine work?</span></div>
+
+  <details class="status"><summary>Done: 5 papers read</summary>
+    <div class="soon">[Progress steps: searched, read, summarised]</div></details>
+
+  <section class="short" aria-labelledby="sa">
+    <div class="label" id="sa">Short answer</div>
+    <p class="answer">Most research in people who train points to about 1.6 to 2.2 g of protein per kg of body weight per day.<sup><a href="#s1">1</a></sup> <sup><a href="#s2">2</a></sup> <sup><a href="#s3">3</a></sup></p>
+    <p class="evidence">Based on 3 papers: 2 meta-analyses, 1 randomised trial.</p>
+  </section>
+
+  <section aria-labelledby="mean">
+    <h2 id="mean">What this could mean for you</h2>
+    <ul class="suggest">
+      <li>[Suggestion 1: aim for a daily protein target in this range.]<small>Might not fit you: [e.g. kidney conditions, ask your doctor.]</small></li>
+      <li>[Suggestion 2: spread protein across meals.]<small>Might not fit you: [e.g. your schedule or appetite.]</small></li>
+      <li>[Suggestion 3: track for a few weeks, then adjust.]<small>Might not fit you: [e.g. tracking may not suit everyone.]</small></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="src">
+    <h2 id="src">Sources</h2>
+    <div class="sources">
+      <details id="s1" open><summary>[1] Protein supplementation and resistance training gains (2018, meta-analysis)</summary>
+        <dl><dt>Who was studied</dt><dd>[Healthy adults in resistance training programmes.]</dd>
+        <dt>What they did</dt><dd>[Pooled 49 trials comparing protein intakes.]</dd>
+        <dt>What they found</dt><dd>[Gains plateaued around 1.6 g/kg/day.]</dd>
+        <dt>Authors' conclusion</dt><dd>[Higher intakes add little for most people.]</dd>
+        <dt>Limits</dt><dd>[Short trials; few older adults.]</dd>
+        <dt>Link</dt><dd><a href="#">Read the paper</a></dd></dl></details>
+      <details id="s2"><summary>[2] Protein intake and lean mass in trained people (2020, meta-analysis)</summary><div class="soon">[Same labelled rows, collapsed]</div></details>
+      <details id="s3"><summary>[3] Daily protein and strength in novices (2016, randomised trial)</summary><div class="soon">[Same labelled rows, collapsed]</div></details>
+    </div>
+  </section>
+
+  <footer>Your question and details are sent to Claude. Questions and answers are logged to improve the app; your details are saved in this browser, not in our database.</footer>
+</main>
+<script>
+document.getElementById('t').addEventListener('click', function () {
+  var r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

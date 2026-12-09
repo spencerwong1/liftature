@@ -1,0 +1,200 @@
+/* Liftature extra CSS (DRAFT, Phase 4). Load with st.html(Path("...css")) once per run; a style-only
+   st.html takes no space. Every rule is tagged LF-n and listed in DESIGN.md > Phase 4 > CSS-only items.
+
+   Rules for this file:
+   - Colour is only one of: currentColor, color-mix() on currentColor, transparent, inherit, or a var(--lf-*)
+     token from the :root block below. No hex anywhere else. No theme selector, no prefers-color-scheme.
+   - Streamlit sets color-scheme on its root container from the theme background, so light-dark() resolves
+     per theme (also after the user switches theme). Not verified in a browser: see DESIGN.md live checks.
+   - Hooks: our own classes (.lf-*), the documented st-key-<key> classes, data-testid values, plain HTML.
+     No emotion class names. Least stable hooks are listed in DESIGN.md > Hook stability. */
+
+/* LF-0: token block. The ONLY place hex values appear in this file. GENERATED: the four pairs between the
+   tokens-begin and tokens-end markers are written from the locked block in DESIGN.md by
+   phase-4-tools/gen_tokens.py (run with --verify to fail on drift). Never edit those hex values by hand. */
+/* tokens-begin */
+@supports (color: light-dark(red, blue)) {
+  :root {
+    --lf-accent:       light-dark(#0A6464, #5CC4BA);   /* --accent */
+    --lf-accent-hover: light-dark(#084F4F, #7AD4CB);   /* --accent-hover */
+    --lf-on-accent:    light-dark(#FAF8F4, #0B1220);   /* --on-accent */
+    --lf-wash:         light-dark(#e0f6f5, #142625);   /* --accent-bg-subtle (accent-3) */
+  }
+}
+/* tokens-end */
+:root {
+  --lf-hair:  color-mix(in srgb, currentColor 18%, transparent);  /* --border-subtle stand-in, decorative */
+  --lf-quiet: color-mix(in srgb, currentColor 70%, transparent);  /* --helper-text stand-in, >= 6:1 both themes */
+  --lf-edge:  color-mix(in srgb, currentColor 60%, transparent);  /* popover edge, >= 4.4:1 both themes */
+
+  --lf-font-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --lf-font-sans:  system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif;
+  --lf-measure: 32em;
+}
+/* LF-0b: neutral fallback for a browser without light-dark(). Only currentColor, color-mix() on it, and nothing
+   else, so every colour is the page's own text colour (or a transparent tint of it) and stays readable on
+   the page ground in either theme. --lf-on-accent is deliberately NOT defined here: its only user, LF-8, is
+   inside the light-dark() gate, so in the fallback Streamlit keeps its own primary button untouched.
+   Known degradation: the accent (wordmark plates, short-answer label, citation marks, links, the "for you" rule)
+   becomes ink-tinted, so it loses its teal hue, but it stays legible (10.43:1 light, 11.30:1 dark on the page). */
+@supports not (color: light-dark(red, blue)) {
+  :root {
+    --lf-accent: color-mix(in srgb, currentColor 85%, transparent);
+    --lf-accent-hover: currentColor;
+    --lf-wash: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+/* LF-1: serif on the two non-heading elements (theme.headingFont only reaches h1-h6). */
+.lf-wordmark { display: flex; align-items: center; gap: 12px; margin: 0;
+  font-family: var(--lf-font-serif); font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: 0.015em; }
+.lf-wordmark .lf-bar   { fill: currentColor; }
+.lf-wordmark .lf-plate { fill: var(--lf-accent); }
+.lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
+  line-height: 1.32; letter-spacing: -0.005em; text-wrap: pretty; }
+
+/* LF-2: label roles (not links, never underlined). The accent label above the short answer, and the quiet field
+   labels inside an opened source block (use a dl: dt label, dd value; escape the dd text in code). */
+.lf-label { font-family: var(--lf-font-sans); font-size: 12px; font-weight: 700; line-height: 1.4;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--lf-accent); margin: 0; }
+.lf-fields { margin: 0; }
+.lf-fields dt:first-of-type { margin-top: 0; }   /* Phase 6: no extra gap before the first field (the row padding already spaces it) */
+.lf-fields dt { margin: 16px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--lf-quiet); }
+.lf-fields dd { margin: 4px 0 0; font-size: 18px; line-height: 1.6; max-width: var(--lf-measure); }
+
+/* LF-3: reading measure on prose. Streamlit has no max-width option for text. */
+[data-testid="stMarkdownContainer"] :is(p, li),
+[data-testid="stCaptionContainer"] { max-width: var(--lf-measure); text-wrap: pretty; }
+
+/* LF-4: caption contrast and size. Streamlit dims captions with opacity 0.6 (4.47:1 in light, under 4.5:1) and
+   sizes them 0.875rem (15.75px at base 18). Restore full opacity, colour via transparency, 14px. */
+[data-testid="stCaptionContainer"] { color: var(--lf-quiet); font-size: 14px; line-height: 1.5; }
+[data-testid="stCaptionContainer"] [data-testid="stMarkdownContainer"] { opacity: 1; font-size: inherit; }
+
+/* LF-5: flat hairline rows for source blocks and the progress box (no box, no tinted open state).
+   Streamlit gives the details element a full border and radius, and the open summary a tinted fill. */
+[data-testid="stExpander"] details { border: 0; border-top: 1px solid var(--lf-hair); border-radius: 0; background: transparent; }
+[data-testid="stExpander"] summary { background-color: transparent; border-radius: 0;
+  margin-inline: -8px; padding-inline: 8px; width: calc(100% + 16px); isolation: isolate;
+  font-variant-numeric: tabular-nums; }            /* hover and pressed fills: LF-19 */
+[data-testid="stExpanderDetails"] { border-top: 0; padding: 8px 0 24px; }
+.st-key-sources { gap: 0; border-bottom: 1px solid var(--lf-hair); }
+[class*="st-key-source-"] { gap: 0; }               /* the zero-height anchor must not add a flex gap above its row */
+
+/* LF-6: hover cue that does not rely on the faint fill: underline the row title. */
+[data-testid="stExpander"] summary:hover [data-testid="stMarkdownContainer"] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* LF-7: one focus ring everywhere: 2px solid in the current text colour, 2px offset (the --focus token).
+   Streamlit's own ring is the primary colour at 50% (2.30:1 on paper in light). currentColor is ink on rows,
+   buttons and pills, and the link colour on links (>= 6.5:1), so it needs no theme knowledge. The stApp prefix
+   lifts specificity above Streamlit's single-class rules without !important. */
+[data-testid="stApp"] :is(
+    [data-testid="stExpander"] summary,
+    [data-testid="stMarkdownContainer"] a,
+    [data-testid="stHtml"] a,
+    [data-testid^="stBaseButton"]:not([data-testid*="primary"]),
+    [data-testid="stPopoverButton"]):focus-visible {
+  outline: 2px solid currentColor; outline-offset: 2px; box-shadow: none; }
+
+/* LF-8: primary button. Streamlit hard-codes a pure-white label (2.09:1 on the dark accent) and darkens on hover in
+   both themes. Restore the on-accent label, the pinned hover, and an inside focus ring (an outside ring
+   would have to be the page text colour, which a button cannot read).
+   The whole block sits inside the light-dark() gate: it uses --lf-on-accent and --lf-accent-hover, which exist
+   only there (LF-0b), so a browser without light-dark() keeps Streamlit's own button. */
+@supports (color: light-dark(red, blue)) {
+  [data-testid="stApp"] :is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]):not(:disabled) { color: var(--lf-on-accent); }
+  [data-testid="stApp"] :is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]):not(:disabled):hover { background-color: var(--lf-accent-hover); border-color: var(--lf-accent-hover); }
+  [data-testid="stApp"] :is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]):not(:disabled):active { background-color: var(--lf-accent); border-color: var(--lf-accent-hover); }
+  [data-testid="stApp"] :is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]):not(:disabled):focus-visible {
+    background-color: var(--lf-accent-hover); border-color: var(--lf-accent-hover); outline: 0; box-shadow: inset 0 0 0 2px currentColor; }
+}
+
+/* LF-9: the question box is the main input, set at body size. Other fields keep Streamlit's 0.875rem. */
+.st-key-question input { font-size: 18px; }
+
+/* LF-10: citation marks. Raised numeral, sans 600, accent, underlined at rest, size max(0.6em, 12px),
+   a 24px+ hit area that does not change line height. Selector is the href so it survives HTML sanitising.
+   Markup: <sup><a href="#source-N"><span class="lf-sr">Source </span>N</a></sup>; the accessible name is "Source N" (LF-22). */
+a[href^="#source-"] { font-family: var(--lf-font-sans); font-weight: 600; font-variant-numeric: tabular-nums;
+  font-size: max(0.6em, 12px); vertical-align: super; line-height: 0; position: relative; }
+a[href^="#source-"]::after { content: ""; position: absolute; inset: -9px -7px; }   /* Phase 6: -7px so a one-digit mark is 25.2px wide (was 23.2px at -6px) */
+/* Phase 6 additions to LF-10: the browser makes sup 0.83em, which would shrink the specced size; and adjacent marks need a gap. */
+sup:has(> a[href^="#source-"]) { font-size: inherit; line-height: 0; }
+sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: .3em; }
+
+/* LF-11: links in st.html blocks (Streamlit styles only markdown links): accent, underlined at rest, hover. */
+[data-testid="stHtml"] a, .lf-short-answer a { color: var(--lf-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+:is([data-testid="stMarkdownContainer"], [data-testid="stHtml"]) a:hover { color: var(--lf-accent-hover); text-decoration-thickness: 2px; }
+
+/* LF-12: citation targets clear Streamlit's fixed header (3.75rem) with 1.25rem to spare, and scroll smoothly.
+   The anchor is a block-level, zero-height div (scroll-margin needs a box that can be scrolled to; an empty
+   inline span is not reliably one). Live check 14 confirms it. */
+.lf-anchor { display: block; height: 0; margin: 0; padding: 0; }
+.lf-anchor, [id^="source-"] { scroll-margin-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { [data-testid="stMain"] { scroll-behavior: smooth; } }
+
+/* LF-13: citation landing, the signature move. The targeted source's row gets one wash that holds 300ms and fades
+   over 900ms. Needs the id on an element inside the keyed container (see DESIGN.md Interaction spec). */
+@keyframes lf-wash { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+[class*="st-key-source-"]:has([id^="source-"]:target) [data-testid="stExpander"] summary::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 1;
+  background: var(--lf-wash); animation: lf-wash 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* LF-14: popover edge. Streamlit draws a paper-coloured border (invisible) plus a shadow in light and a
+   border in dark. One neutral 1px edge in both themes keeps the Phase 3 popover-edge contrast. */
+[data-testid="stPopoverBody"] { border-color: var(--lf-edge); }
+
+/* LF-15: the 2px accent rule over "What this could mean for you". */
+.st-key-for-you { border-top: 2px solid var(--lf-accent); padding-top: 24px; }
+
+/* LF-16: reduced motion. Stops CSS transitions and animations; the landing wash then stays on, static, until
+   the next click. Streamlit's 500ms expander height animation is scripted and cannot be stopped from CSS. */
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stApp"] *, [data-testid="stApp"] *::before, [data-testid="stApp"] *::after {
+    transition-duration: 0s !important; animation: none !important; }
+}
+
+/* LF-17: form-input focus ring (text, number, select). Streamlit 1.68 shows focus only as a border colour change
+   (stTextInputRootElement / stNumberInputContainer and the select box's data-focus-within element); its default
+   edge-to-primary change measured 2.30:1 on light paper in this design's earlier computation (below 3:1). This
+   adds the same 2px ring as LF-7 outside the field: currentColor is the page text colour, so it is >= 15:1 on the
+   page ground in both themes and needs no theme selector. :has(:focus-visible) keeps it keyboard and text-entry only. */
+[data-testid="stApp"] :is([data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"],
+    [data-testid="stSelectbox"] [data-focus-within]):has(:focus-visible) {
+  outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* LF-18: chevron colour on row hover and focus (--chevron-hover). The icon is a span (data-testid="stIconMaterial");
+   the status icons (spinner, tick, error) have their own test ids and are not touched. Accent on the LF-19 hover and
+   pressed fills is >= 3:1 (non-text), see the contrast report. At rest the chevron is LF-21. */
+[data-testid="stExpander"] summary:is(:hover, :focus-visible) [data-testid="stIconMaterial"] { color: var(--lf-accent); }
+
+/* LF-19: row hover and pressed fills (--surface-hover, --surface-active). Streamlit derives both from its own
+   options and they cannot be set; this reads the intent instead as the text colour at 5% (hover) and 8% (pressed)
+   over the ground, which lands within a few units of the locked neutral-3 and neutral-4 steps in both themes
+   (light 238,237,234 vs 239,236,231; dark 22,29,42 vs 22,30,45) with no theme selector. The stApp prefix lifts
+   specificity above Streamlit's single-class :hover rule; :active is written after :hover so it wins when pressed. */
+[data-testid="stApp"] [data-testid="stExpander"] summary:hover { background-color: color-mix(in srgb, currentColor 5%, transparent); }
+[data-testid="stApp"] [data-testid="stExpander"] summary:active { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+
+/* LF-20: placeholder text (--placeholder). Streamlit sets it to the text colour at 70% alpha; this states the same
+   thing in the page's own terms (the quiet colour, full opacity so nothing compounds) so the alias is a rule here,
+   not an inherited fact. currentColor inside a ::placeholder colour is the field's text colour. The body prefix
+   gives it the specificity to win. Covers text and number inputs; the select box prints its prompt in an element,
+   not a placeholder, and keeps Streamlit's own colour. */
+body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-quiet); opacity: 1; }
+
+/* LF-21: chevron at rest (--chevron). The quiet colour (text at 70%) rather than the full text colour Streamlit
+   inherits, so the closed-row cue reads as secondary to the title; hover and focus still go to the accent (LF-18,
+   which has the higher specificity). Same icon hook as LF-18, so the status icons (spinner, tick, error) are untouched. */
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"] { color: var(--lf-quiet); }
+
+/* LF-23: example pills at a 44px touch target (Phase 6 revision 1). Streamlit's pill is about 35px tall at the 18px
+   base; the interaction doctrine asks for 44px. st.pills renders its options as buttons in a stButtonGroup (verified in the
+   installed 1.68 bundle). Only min-height changes; the pill is otherwise not restyled. Live check 18 confirms the hook. */
+[data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; }
+
+/* LF-22: visually hidden text for the citation mark's accessible name ("Source " before the digit). It stays in
+   the accessibility tree and in copied text, takes no space, and does not change the mark's underline or hit area. */
+.lf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }

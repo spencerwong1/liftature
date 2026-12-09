@@ -1,0 +1,55 @@
+{
+  "seed": "liftature|2026-12-09|0|pin:chroma=balanced,discipline=swiss-modular,family=editorial-minimalism,hue=194.79999999999995,signature=footnote-apparatus",
+  "project": "liftature",
+  "date": "2026-12-09",
+  "reroll": 0,
+  "candidates": 1,
+  "pins": {
+    "family": "editorial-minimalism",
+    "discipline": "swiss-modular",
+    "hue": 194.79999999999995,
+    "chroma": "balanced",
+    "signature": "footnote-apparatus"
+  },
+  "baseHue": 218.8,
+  "goldenAngle": 137.50776405003785,
+  "constraintTier": 0,
+  "cellSpace": {
+    "families": 12,
+    "disciplines": 9,
+    "cells": 108,
+    "banned": 6,
+    "excluded": 0,
+    "available": 1
+  },
+  "hands": [
+    {
+      "index": 1,
+      "family": {
+        "id": "editorial-minimalism",
+        "name": "Editorial Minimalism"
+      },
+      "composition": {
+        "id": "swiss-modular",
+        "name": "Swiss Modular",
+        "variance": 3,
+        "scale": "modest, ratio-locked jumps",
+        "density": "moderate, grid-metered",
+        "symmetry": "grid-aligned, flush-left rag-right",
+        "hierarchy": "size + weight strictly on the module grid",
+        "ground": "white with hairline dividers, no containers",
+        "dominantElement": "the typographic headline seated on the grid"
+      },
+      "hue": {
+        "deg": 194.8,
+        "name": "teal",
+        "paletteCommand": "node scripts/palette.mjs --seed 194.8 --chroma balanced --harmony mono"
+      },
+      "signature": {
+        "id": "footnote-apparatus",
+        "text": "Real footnotes/sidenotes serve as UI chrome for secondary detail"
+      }
+    }
+  ],
+  "contract": "The model justifies and executes this dealt hand — it does not re-choose. Rejected hand: re-deal with --reroll N+1; both deals stay recorded in used-dna.json. Pinned axes are user law — dealt around, never re-chosen."
+}

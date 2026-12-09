@@ -1,0 +1,22 @@
+<script>
+(function () {
+  if (window.__lfCite) return;
+  window.__lfCite = true;
+  document.addEventListener('click', function (e) {
+    try {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href^="#source-"]');
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!/^source-[0-9]+$/.test(id)) return;
+      var anchor = document.getElementById(id);
+      var box = anchor && anchor.closest('[class*="st-key-source-"]');
+      var summary = box && box.querySelector('summary');
+      var body = box && box.querySelector('[data-testid="stExpanderDetails"]');
+      if (!summary || !body) return;
+      if (body.hasAttribute('inert')) summary.click();
+      window.requestAnimationFrame(function () { summary.focus({ preventScroll: true }); });
+    } catch (err) { /* never block the browser's own scroll */ }
+  });
+})();
+</script>

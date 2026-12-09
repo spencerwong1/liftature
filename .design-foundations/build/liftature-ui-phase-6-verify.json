@@ -1,0 +1,827 @@
+{
+ "hex": {
+  "final-answer-long.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-answer.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-details-confirm.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-details.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-limit-daily.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-limit-session.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-nopapers.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-onboarding-warning.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-onboarding.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-progress-details.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-progress-reading.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  },
+  "final-progress.html": {
+   "outside_token_block": [],
+   "hex_in_token_block": 81
+  }
+ },
+ "map": {
+  "final-answer-long.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C2 short answer block",
+    "C2-adjacent heading (theme headingFont)",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (gloss)",
+    "C3 caption (might not fit you)",
+    "C3 caption (tagline)",
+    "C3 evidence line",
+    "C4 citation mark",
+    "C5 inline text link",
+    "C6 paper block (field list)",
+    "C6 paper block (source row)",
+    "C6 paper block list",
+    "C9 My details popover",
+    "LF-15 rule over for-you",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-answer.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C2 short answer block",
+    "C2-adjacent heading (theme headingFont)",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (gloss)",
+    "C3 caption (might not fit you)",
+    "C3 caption (tagline)",
+    "C3 evidence line",
+    "C4 citation mark",
+    "C5 inline text link",
+    "C6 paper block (field list)",
+    "C6 paper block (source row)",
+    "C6 paper block list",
+    "C9 My details popover",
+    "LF-15 rule over for-you",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-details-confirm.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C12 quiet button",
+    "C12 secondary button (label in --error)",
+    "C2 short answer block",
+    "C2-adjacent heading (theme headingFont)",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (gloss)",
+    "C3 caption (might not fit you)",
+    "C3 caption (tagline)",
+    "C3 evidence line",
+    "C4 citation mark",
+    "C5 inline text link",
+    "C6 paper block (field list)",
+    "C6 paper block (source row)",
+    "C6 paper block list",
+    "C9 My details popover",
+    "C9 My details popover (Forget confirm)",
+    "C9 My details popover (note)",
+    "C9 My details popover (saved values)",
+    "LF-15 rule over for-you",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-details.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C12 quiet button",
+    "C12 secondary button",
+    "C2 short answer block",
+    "C2-adjacent heading (theme headingFont)",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (gloss)",
+    "C3 caption (might not fit you)",
+    "C3 caption (tagline)",
+    "C3 evidence line",
+    "C4 citation mark",
+    "C5 inline text link",
+    "C6 paper block (field list)",
+    "C6 paper block (source row)",
+    "C6 paper block list",
+    "C9 My details popover",
+    "C9 My details popover (note)",
+    "C9 My details popover (saved values)",
+    "LF-15 rule over for-you",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-limit-daily.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C9 My details popover",
+    "M:--info -> blueTextColor",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-limit-session.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C9 My details popover",
+    "M:--info -> blueTextColor",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-nopapers.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C3 markdown (no-papers message)",
+    "C3 markdown (standing professional line)",
+    "C7 example pill",
+    "C9 My details popover",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-onboarding-warning.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input (label)",
+    "C10 form input (number)",
+    "C10 form input (select)",
+    "C11 primary button",
+    "C3 caption (footer notice)",
+    "C3 caption (help line)",
+    "C3 caption (reason)",
+    "C3 caption (tagline)",
+    "M:--error -> redTextColor",
+    "M:--warning -> yellowTextColor",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form (st.columns x2)"
+   ],
+   "unmapped": []
+  },
+  "final-onboarding.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input (label)",
+    "C10 form input (number)",
+    "C10 form input (select)",
+    "C11 primary button",
+    "C3 caption (footer notice)",
+    "C3 caption (help line)",
+    "C3 caption (reason)",
+    "C3 caption (tagline)",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form (st.columns x2)"
+   ],
+   "unmapped": []
+  },
+  "final-progress-details.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C12 quiet button",
+    "C12 secondary button",
+    "C3 caption (Edit disabled reason)",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C8 progress box",
+    "C8 progress box (heading)",
+    "C8 progress box (step lines)",
+    "C9 My details popover",
+    "C9 My details popover (note)",
+    "C9 My details popover (saved values)",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-progress-reading.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C8 progress box",
+    "C8 progress box (heading)",
+    "C8 progress box (paper title and year caption)",
+    "C8 progress box (step lines)",
+    "C9 My details popover",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  },
+  "final-progress.html": {
+   "values": [
+    "C1 wordmark",
+    "C10 form input",
+    "C10 form input (label)",
+    "C11 primary button",
+    "C3 caption (ask note)",
+    "C3 caption (footer notice)",
+    "C3 caption (tagline)",
+    "C8 progress box",
+    "C8 progress box (heading)",
+    "C8 progress box (step lines)",
+    "C9 My details popover",
+    "Streamlit centred column (736px max, 1rem padding)",
+    "Streamlit chrome: fixed header and settings menu (not designed here)",
+    "Streamlit st.columns (header row)",
+    "Streamlit st.form with st.columns"
+   ],
+   "unmapped": []
+  }
+ },
+ "contrast": {
+  "final-answer-long-light": {
+   "texts": 55,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-answer-long-dark": {
+   "texts": 55,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-answer-light": {
+   "texts": 46,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-answer-dark": {
+   "texts": 46,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-details-confirm-light": {
+   "texts": 58,
+   "min": 5.96,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-details-confirm-dark": {
+   "texts": 58,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-details-light": {
+   "texts": 57,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-details-dark": {
+   "texts": 57,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-limit-daily-light": {
+   "texts": 9,
+   "min": 5.62,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-limit-daily-dark": {
+   "texts": 9,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-limit-session-light": {
+   "texts": 9,
+   "min": 5.62,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-limit-session-dark": {
+   "texts": 9,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-nopapers-light": {
+   "texts": 14,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-nopapers-dark": {
+   "texts": 14,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-onboarding-warning-light": {
+   "texts": 34,
+   "min": 5.68,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-onboarding-warning-dark": {
+   "texts": 34,
+   "min": 7.71,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-onboarding-light": {
+   "texts": 30,
+   "min": 6.06,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-onboarding-dark": {
+   "texts": 30,
+   "min": 7.71,
+   "fails": [],
+   "disabled_exempt": 0
+  },
+  "final-progress-details-light": {
+   "texts": 24,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 2
+  },
+  "final-progress-details-dark": {
+   "texts": 24,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 2
+  },
+  "final-progress-reading-light": {
+   "texts": 16,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-progress-reading-dark": {
+   "texts": 16,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-progress-light": {
+   "texts": 12,
+   "min": 6.21,
+   "fails": [],
+   "disabled_exempt": 1
+  },
+  "final-progress-dark": {
+   "texts": 12,
+   "min": 7.92,
+   "fails": [],
+   "disabled_exempt": 1
+  }
+ },
+ "geometry": {
+  "final-answer-long-light": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-answer-long-dark": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-answer-light": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-answer-dark": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-details-confirm-light": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-details-confirm-dark": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-details-light": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-details-dark": {
+   "marks": [
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    },
+    {
+     "size": "18px",
+     "w": 11.2,
+     "h": 21
+    }
+   ],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": "30px Charter",
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-limit-daily-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(79, 91, 114)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-limit-daily-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(182, 190, 204)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-limit-session-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(79, 91, 114)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-limit-session-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(182, 190, 204)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-nopapers-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-nopapers-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-onboarding-warning-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-onboarding-warning-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-onboarding-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(250, 248, 244)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-onboarding-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 576,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(11, 18, 32)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-details-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(79, 91, 114)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-details-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(182, 190, 204)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-reading-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(79, 91, 114)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-reading-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(182, 190, 204)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-light": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(79, 91, 114)",
+   "overflow_x": false,
+   "h1_count": 1
+  },
+  "final-progress-dark": {
+   "marks": [],
+   "content_width": 700,
+   "max_prose_px": 448,
+   "short_answer_font": null,
+   "primary_label_color": "rgb(182, 190, 204)",
+   "overflow_x": false,
+   "h1_count": 1
+  }
+ }
+}

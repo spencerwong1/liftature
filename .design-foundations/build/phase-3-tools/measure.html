@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><body style="margin:0"><div id=o></div><script>
+const body="Most lifters see the best strength gains from training each muscle group at least twice a week, and the evidence suggests that total weekly volume matters more than how it is split across sessions. Beginners can progress on far less than they expect, so adding a small amount of weight each session is a sound plan while recovery stays good.";
+const ans="Train each muscle about twice a week. Total weekly sets matter more than how you split them, and most beginners do well on three full-body sessions.";
+const sans='system-ui,-apple-system,"Segoe UI","Helvetica Neue",sans-serif';
+const cases=[['body 17, 32em',sans,17,'32em',body],['body 18, 31em',sans,18,'31em',body],['body 18, 32em',sans,18,'32em',body],['body 18, 33em',sans,18,'33em',body],['body 18 Segoe-ish proxy Helvetica Neue 32em','"Helvetica Neue"',18,'32em',body],['body 18 Arial(wide) 32em','Arial',18,'32em',body],['answer 30 Charter',  'Charter,Georgia,serif',30,'704px',ans],['answer 30 Georgia','Georgia',30,'704px',ans]];
+let r=[];const long=(body+" "+body+" "+body);
+function cpl(d){const tn=d.firstChild;const rg=document.createRange();const tops=[];for(let i=0;i<tn.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const t=Math.round(rg.getBoundingClientRect().top);(tops[tops.length-1]?.[0]===t)?tops[tops.length-1][1]++:tops.push([t,1]);}
+const full=tops.slice(0,-1).map(x=>x[1]);return [Math.min(...full),Math.max(...full),Math.round(full.reduce((a,b)=>a+b,0)/full.length)]}
+for(const [n,ff,fs,w,t0] of cases){const t=fs==30?t0:long;const d=document.createElement('p');d.style.cssText=`font:${fs==30?500:400} ${fs}px/${fs==30?1.32:1.6} ${ff};width:${w};margin:0`;d.textContent=t;document.body.appendChild(d);
+const c=fs==30?cpl(document.body.lastChild):cpl(d);r.push(`${n}: ${Math.round(d.getBoundingClientRect().width)}px box, chars/line min ${c[0]} max ${c[1]} avg ${c[2]}`);}
+document.getElementById('o').textContent=r.join(' ## ');document.title='done';</script>

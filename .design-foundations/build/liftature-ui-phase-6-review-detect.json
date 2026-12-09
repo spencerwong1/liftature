@@ -1,0 +1,23 @@
+{
+  "detector": "detect.mjs",
+  "version": 1,
+  "attribution": "Rule subset ported from Impeccable (pbakaus/impeccable), Apache-2.0, with modifications — see file header. Catalog: references/visual/ai-tells.md.",
+  "status": "ran",
+  "sources": [
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-onboarding.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-answer.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-details.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-details-confirm.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-onboarding-warning.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-answer-long.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-nopapers.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-limit-session.html",
+    "/private/tmp/claude-501/s/740732957886/scratchpad/rag-llm-ui/mocks/final-limit-daily.html"
+  ],
+  "rules": 16,
+  "findings": [],
+  "counts": {
+    "total": 0,
+    "byRule": {}
+  }
+}

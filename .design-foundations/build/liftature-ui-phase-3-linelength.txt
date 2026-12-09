@@ -1,0 +1,8 @@
+body 17, 32em: 544px box, chars/line min 65 max 71 avg 68
+body 18, 31em: 558px box, chars/line min 64 max 70 avg 67
+body 18, 32em: 576px box, chars/line min 65 max 73 avg 68
+body 18, 33em: 594px box, chars/line min 68 max 74 avg 71
+body 18 Segoe-ish proxy Helvetica Neue 32em: 576px box, chars/line min 65 max 71 avg 68
+body 18 Arial(wide) 32em: 576px box, chars/line min 65 max 73 avg 69
+answer 30 Charter: 704px box, chars/line min 51 max 51 avg 51
+answer 30 Georgia: 704px box, chars/line min 51 max 51 avg 51

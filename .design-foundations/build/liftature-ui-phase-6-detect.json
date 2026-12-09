@@ -1,0 +1,26 @@
+{
+  "detector": "detect.mjs",
+  "version": 1,
+  "attribution": "Rule subset ported from Impeccable (pbakaus/impeccable), Apache-2.0, with modifications — see file header. Catalog: references/visual/ai-tells.md.",
+  "status": "ran",
+  "sources": [
+    "mocks/final-answer-long.html",
+    "mocks/final-answer.html",
+    "mocks/final-details-confirm.html",
+    "mocks/final-details.html",
+    "mocks/final-limit-daily.html",
+    "mocks/final-limit-session.html",
+    "mocks/final-nopapers.html",
+    "mocks/final-onboarding-warning.html",
+    "mocks/final-onboarding.html",
+    "mocks/final-progress-details.html",
+    "mocks/final-progress-reading.html",
+    "mocks/final-progress.html"
+  ],
+  "rules": 16,
+  "findings": [],
+  "counts": {
+    "total": 0,
+    "byRule": {}
+  }
+}

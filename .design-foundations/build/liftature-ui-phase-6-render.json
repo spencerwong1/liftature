@@ -1,0 +1,98 @@
+{
+ "final-answer-light": {
+  "console": [],
+  "external": []
+ },
+ "final-answer-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-answer-long-light": {
+  "console": [],
+  "external": []
+ },
+ "final-answer-long-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-details-light": {
+  "console": [],
+  "external": []
+ },
+ "final-details-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-details-confirm-light": {
+  "console": [],
+  "external": []
+ },
+ "final-details-confirm-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-limit-daily-light": {
+  "console": [],
+  "external": []
+ },
+ "final-limit-daily-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-limit-session-light": {
+  "console": [],
+  "external": []
+ },
+ "final-limit-session-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-nopapers-light": {
+  "console": [],
+  "external": []
+ },
+ "final-nopapers-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-onboarding-light": {
+  "console": [],
+  "external": []
+ },
+ "final-onboarding-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-onboarding-warning-light": {
+  "console": [],
+  "external": []
+ },
+ "final-onboarding-warning-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-light": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-details-light": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-details-dark": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-reading-light": {
+  "console": [],
+  "external": []
+ },
+ "final-progress-reading-dark": {
+  "console": [],
+  "external": []
+ }
+}

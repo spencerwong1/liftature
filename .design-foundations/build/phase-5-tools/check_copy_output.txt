@@ -1,0 +1,13 @@
+strings checked: 105; failing: 0
+words 789, sentences 145, Flesch-Kincaid grade ~ 3.7
+study labels from rag.py: meta-analysis, randomised trial, review, study, systematic review
+pending build item (code string still has jargon): Checked {len(scores)} of {len(texts)} passages
+pending build item (code string still has jargon): Checking which passages best answer your question
+pending build item (code string still has jargon): Found {len(candidates)} passages that might help
+pending build item (code string still has jargon): Searching the research for the closest passages
+progress steps from rag.py: 8
+nopapers string occurrences in JOURNEY.md: 1
+app.py line 163 banned word in reader-facing string: Adding citations and links (listed as BUILD ITEM)
+app.py reader-facing strings with banned words: 1
+BUILD ITEM lines: deck 24, JOURNEY 24
+coverage checks failing: 0

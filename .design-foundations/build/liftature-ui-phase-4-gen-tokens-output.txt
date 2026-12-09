@@ -1,0 +1,19 @@
+# gen_tokens.py run log (Phase 4 revision 2)
+
+## verify (drafts)
+source: DESIGN.md locked block (68 light tokens, 68 dark tokens)
+config.toml.draft: 58 hex values checked; liftature-extra.css.draft: 8 hex values checked (4 pairs)
+VERIFY PASS: copies match the locked block
+exit=0
+
+## verify with --config/--css on identical copies, then drifted (scratch copies)
+source: DESIGN.md locked block (68 light tokens, 68 dark tokens)
+config.toml: 58 hex values checked; inst.css: 8 hex values checked (4 pairs)
+VERIFY PASS: copies match the locked block
+exit=0
+source: DESIGN.md locked block (68 light tokens, 68 dark tokens)
+config.toml: 58 hex values checked; inst.css: 8 hex values checked (4 pairs)
+DRIFT  config [theme.dark] --accent: #5CC4BB -> #5CC4BA
+PROBLEM  config: /private/tmp/claude-501/s/740732957886/scratchpad/work/config.toml differs from the draft config.toml.draft (update the draft first, then re-install)
+VERIFY FAIL: 1 drifted, 1 problems
+exit=1

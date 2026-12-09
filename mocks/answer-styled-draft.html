@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liftature - answer screen, styled draft</title>
+<!-- Exploratory draft. DESIGN.md is NOT locked. Hex values live only in the token blocks below. -->
+<style>
+/* ---------- Tokens: theme (light/dark) ---------- */
+:root, [data-theme="light"] {
+  --bg: #FAF8F4;          --surface: #F1EEE7;     --hairline: #DCD7CC;
+  --control-border: #7D8493;
+  --text: #0F1B33;        --text-2: #3B465B;      --text-muted: #566175;
+  --focus: #0F1B33;
+}
+[data-theme="dark"] {
+  --bg: #0B1220;          --surface: #131C2E;     --hairline: #263148;
+  --control-border: #7C879D;
+  --text: #EDE9DF;        --text-2: #C9C5BB;      --text-muted: #9EA5B4;
+  --focus: #EDE9DF;
+}
+/* ---------- Tokens: accent x theme ---------- */
+[data-theme="light"][data-accent="teal"] {
+  --accent: #0A6464;      --accent-text: #0A6464; --on-accent: #FFFFFF;  --accent-hover: #084F4F;
+}
+[data-theme="dark"][data-accent="teal"] {
+  --accent: #5CC4BA;      --accent-text: #5CC4BA; --on-accent: #0B1220;  --accent-hover: #7AD4CB;
+}
+[data-theme="light"][data-accent="oxblood"] {
+  --accent: #8C1F2F;      --accent-text: #8C1F2F; --on-accent: #FFFFFF;  --accent-hover: #6F1825;
+}
+[data-theme="dark"][data-accent="oxblood"] {
+  --accent: #E8929C;      --accent-text: #E8929C; --on-accent: #0B1220;  --accent-hover: #F0A9B1;
+}
+/* ---------- Type + layout ---------- */
+:root {
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --col: 720px; --bar-h: 3.5rem; --r: 6px;
+  --t-label: .75rem; --t-small: .8125rem; --t-body: 1rem; --t-h2: 1.375rem; --t-answer: 1.875rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--t-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-text); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+.mockbar { background: var(--surface); color: var(--text-2); font-size: var(--t-small); padding: .4rem 1rem;
+  display: flex; gap: .5rem 1rem; align-items: center; justify-content: center; flex-wrap: wrap; border-bottom: 1px dashed var(--control-border); }
+.mockbar .grp { display: inline-flex; gap: .25rem; }
+.mockbar button { font: inherit; font-size: var(--t-small); padding: .15rem .7rem; border: 1px solid var(--control-border); background: var(--bg);
+  color: var(--text); border-radius: 999px; cursor: pointer; }
+.mockbar button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.topbar { position: sticky; top: 0; height: var(--bar-h); background: var(--bg); border-bottom: 1px solid var(--hairline); z-index: 2; }
+main { max-width: var(--col); margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+/* header */
+header.brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.wordmark { display: inline-flex; align-items: center; gap: .7rem; color: var(--text); }
+.wordmark svg { width: 44px; height: 24px; flex: none; }
+.wordmark .bar { fill: var(--text); } .wordmark .plate { fill: var(--accent); }
+.wordmark span { font: 600 2.25rem/1 var(--serif); letter-spacing: .015em; }
+.tagline { margin: .55rem 0 0; color: var(--text-muted); font-size: .9375rem; letter-spacing: .01em; }
+
+.btn { font: inherit; font-size: .9375rem; font-weight: 500; padding: .5rem 1rem; border: 1px solid var(--control-border);
+  background: transparent; color: var(--text); border-radius: var(--r); cursor: pointer; transition: background-color .15s; }
+.btn:hover { background: var(--surface); }
+.btn.quiet { font-size: var(--t-small); padding: .4rem .8rem; color: var(--text-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; padding: .75rem 1.6rem; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* ask */
+.ask { display: flex; gap: .6rem; margin-top: 2rem; }
+.ask input { flex: 1; font: inherit; font-size: 1.0625rem; padding: .75rem 1rem; border: 1.5px solid var(--control-border); border-radius: var(--r);
+  background: var(--bg); color: var(--text); }
+.ask input::placeholder { color: var(--text-muted); opacity: 1; }
+.ask input:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+.pills { display: flex; row-gap: .6rem; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .9rem; font-size: var(--t-small); color: var(--text-muted); }
+.pill { font: inherit; font-size: var(--t-small); border: 1px solid var(--control-border); border-radius: 999px; padding: .3rem .9rem;
+  background: transparent; color: var(--text); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.pill:hover { border-color: var(--accent); color: var(--accent-text); }
+
+/* status */
+details.status { margin-top: 1.5rem; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+details.status summary { font-size: var(--t-small); color: var(--text-muted); padding: .55rem 0; }
+details.status .note { font-size: var(--t-small); color: var(--text-muted); padding: 0 0 .7rem 1.6rem; }
+summary { cursor: pointer; list-style: none; display: flex; gap: .6rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .5rem; height: .5rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg) translateY(-.1rem); transition: transform .15s; margin: 0 .35rem 0 .15rem; }
+details[open] > summary::before { transform: rotate(45deg) translateY(-.15rem); }
+.status summary::before { display: none; }
+.status summary::after { content: ""; }
+.tick { color: var(--accent-text); font-weight: 700; }
+
+/* short answer */
+.short { margin-top: 2.75rem; }
+.label { font-size: var(--t-label); text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); font-weight: 700; }
+.short p.answer { font: 500 var(--t-answer)/1.32 var(--serif); letter-spacing: -.005em; margin: .6rem 0 0; max-width: 34em; }
+.cite { font: 600 .6em/1 var(--sans); vertical-align: super; margin-left: .2em; white-space: nowrap; }
+.cite a { display: inline-block; min-width: 1.9em; padding: .55em .5em; margin: -.55em -.1em; text-align: center; text-decoration: none; border-radius: 4px; }
+.cite a + a { margin-left: .1em; }
+.cite a:hover { background: var(--surface); text-decoration: underline; }
+.evidence { font-size: var(--t-small); color: var(--text-muted); margin: 1rem 0 0; }
+
+h2 { font: 600 var(--t-h2)/1.3 var(--serif); margin: 3rem 0 1rem; }
+
+/* suggestions */
+.suggest { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--accent); }
+.suggest li { padding: 1rem 0; border-bottom: 1px solid var(--hairline); max-width: 38rem; }
+.suggest small { display: block; color: var(--text-muted); font-size: var(--t-small); margin-top: .3rem; line-height: 1.5; }
+.suggest small b { font-weight: 600; color: var(--text-2); }
+
+/* sources */
+.sources { border-top: 1px solid var(--hairline); }
+.sources details { border-bottom: 1px solid var(--hairline); scroll-margin-top: 5rem; }
+.sources summary { padding: 1rem 0; font-weight: 600; line-height: 1.4; }
+.sources summary:hover { color: var(--accent-text); }
+.sources .num { color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.sources summary .meta { display: block; font-weight: 400; font-size: var(--t-small); color: var(--text-muted); }
+dl { margin: 0; padding: 0 0 1.25rem 1.6rem; display: grid; grid-template-columns: 11rem 1fr; gap: .7rem 1rem; font-size: .9375rem; max-width: 40rem; }
+dt { color: var(--text-muted); font-size: var(--t-label); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; padding-top: .25em; }
+dd { margin: 0; }
+.soon { padding: 0 0 1rem 1.6rem; color: var(--text-muted); font-size: var(--t-small); }
+
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--hairline); font-size: var(--t-small); line-height: 1.55; color: var(--text-muted); max-width: 40rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: .15rem; } dd { margin-bottom: .5rem; } }
+</style>
+</head>
+<body>
+<div class="mockbar" role="note">
+  <span>Exploratory draft, design not locked (mock only)</span>
+  <span class="grp" role="group" aria-label="Theme"><button type="button" data-set="theme" data-v="light" aria-pressed="true">Light</button><button type="button" data-set="theme" data-v="dark" aria-pressed="false">Dark</button></span>
+  <span class="grp" role="group" aria-label="Accent"><button type="button" data-set="accent" data-v="teal" aria-pressed="true">Teal</button><button type="button" data-set="accent" data-v="oxblood" aria-pressed="false">Oxblood</button></span>
+</div>
+<div class="topbar" role="presentation" aria-label="Streamlit top bar (fixed)"></div>
+<main>
+  <header class="brand">
+    <div>
+      <div class="wordmark" role="img" aria-label="Liftature">
+        <svg viewBox="0 0 44 24" aria-hidden="true">
+          <rect class="plate" x="2" y="2" width="4" height="20" rx="1"/><rect class="plate" x="8" y="6" width="3" height="12" rx="1"/>
+          <rect class="bar" x="11" y="11" width="22" height="2" rx="1"/>
+          <rect class="plate" x="33" y="6" width="3" height="12" rx="1"/><rect class="plate" x="38" y="2" width="4" height="20" rx="1"/>
+        </svg>
+        <span aria-hidden="true">Liftature</span>
+      </div>
+      <p class="tagline">Lifting, according to the literature.</p>
+    </div>
+    <button class="btn quiet" type="button">My details</button>
+  </header>
+
+  <form class="ask" onsubmit="return false">
+    <input type="text" maxlength="300" placeholder="Ask a lifting question" aria-label="Your question">
+    <button class="btn primary" type="button">Ask</button>
+  </form>
+  <div class="pills"><span style="flex-basis:100%">Not sure what to ask? Try one:</span>
+    <button class="pill" type="button">How much protein?</button><button class="pill" type="button">How long should I rest?</button><button class="pill" type="button">Does creatine work?</button></div>
+
+  <details class="status"><summary><span class="tick" aria-hidden="true">&#10003;</span> Done: 5 papers read</summary>
+    <div class="note">Searched open-access papers, read the 5 closest matches, wrote the summary.</div></details>
+
+  <section class="short" aria-labelledby="sa">
+    <div class="label" id="sa">Short answer</div>
+    <p class="answer">Most research in people who train points to about 1.6 to 2.2 g of protein per kg of body weight per day.<span class="cite"><a href="#s1" aria-label="Source 1">1</a><a href="#s2" aria-label="Source 2">2</a><a href="#s3" aria-label="Source 3">3</a></span></p>
+    <p class="evidence">Based on 3 papers: 2 meta-analyses, 1 randomised trial.</p>
+  </section>
+
+  <section aria-labelledby="mean">
+    <h2 id="mean">What this could mean for you</h2>
+    <ul class="suggest">
+      <li>Aim for a daily protein target inside this range, then see how your training and recovery feel.
+        <small><b>Might not fit you:</b> kidney conditions. Ask your doctor first.</small></li>
+      <li>Spread protein across your meals rather than saving it for one big serving.
+        <small><b>Might not fit you:</b> a work schedule or appetite that makes regular meals hard.</small></li>
+      <li>Track your intake for a few weeks, then adjust from there.
+        <small><b>Might not fit you:</b> tracking food does not suit everyone.</small></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="src">
+    <h2 id="src">Sources</h2>
+    <div class="sources">
+      <details id="s1" open><summary><span><span class="num">1</span>&ensp;Protein supplementation and resistance training gains<span class="meta">2018, meta-analysis</span></span></summary>
+        <dl><dt>Who was studied</dt><dd>Healthy adults taking part in resistance training programmes.</dd>
+        <dt>What they did</dt><dd>Pooled 49 trials that compared different protein intakes.</dd>
+        <dt>What they found</dt><dd>Muscle gains levelled off at around 1.6 g/kg/day.</dd>
+        <dt>Authors' conclusion</dt><dd>Higher intakes add little for most people.</dd>
+        <dt>Limits</dt><dd>Mostly short trials, with few older adults.</dd>
+        <dt>Paper</dt><dd><a href="#">Read the paper</a></dd></dl></details>
+      <details id="s2"><summary><span><span class="num">2</span>&ensp;Protein intake and lean mass in trained people<span class="meta">2020, meta-analysis</span></span></summary><div class="soon">Same labelled rows as source 1.</div></details>
+      <details id="s3"><summary><span><span class="num">3</span>&ensp;Daily protein and strength in novices<span class="meta">2016, randomised trial</span></span></summary><div class="soon">Same labelled rows as source 1.</div></details>
+    </div>
+  </section>
+
+  <footer>Your question and details are sent to Claude. Questions and answers are logged to improve the app; your details are saved in this browser, not in our database.</footer>
+</main>
+<script>
+document.querySelectorAll('.mockbar [data-set]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.documentElement.dataset[b.dataset.set] = b.dataset.v;
+    document.querySelectorAll('.mockbar [data-set="' + b.dataset.set + '"]').forEach(function (o) {
+      o.setAttribute('aria-pressed', String(o === b));
+    });
+  });
+});
+</script>
+</body>
+</html>

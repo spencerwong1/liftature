@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" width="240" height="48" role="img" aria-labelledby="t">
+  <title id="t">Liftature</title>
+  <!-- Liftature wordmark, dark theme. Mark: barbell whose plates double as book spines.
+       Colours: ink #EDE9DF (bar, name), accent #5CC4BA (plates). No external resources. -->
+  <g transform="translate(0 12)">
+    <rect x="0" y="10.5" width="48" height="3" rx="1.5" fill="#EDE9DF"/>
+    <rect x="2" y="1" width="5" height="22" rx="1" fill="#5CC4BA"/>
+    <rect x="9" y="5" width="3.5" height="14" rx="1" fill="#5CC4BA"/>
+    <rect x="35.5" y="5" width="3.5" height="14" rx="1" fill="#5CC4BA"/>
+    <rect x="41" y="1" width="5" height="22" rx="1" fill="#5CC4BA"/>
+  </g>
+  <text x="60" y="36" fill="#EDE9DF" font-family="Charter, 'Bitstream Charter', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="36" font-weight="600" letter-spacing="0.54">Liftature</text>
+</svg>

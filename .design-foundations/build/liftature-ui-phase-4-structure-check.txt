@@ -1,0 +1,77 @@
+aliases found in the locked block: 32
+PASS  DW-4.1 every alias is in the mapping table (32/32) missing=[]
+   alias resolution: {'option': 18, 'css-only': 12, 'css-only-unused': 2}
+PASS  DW-4.1 every alias is a Streamlit theme option (exists in 1.68 config.py) or CSS-only with an existing LF rule; derived/inherited do not count: bad=[]
+PASS  DW-4.1 no mapping-table row resolves an alias with 'derived' or 'inherited'
+PASS  sanity: per-theme options list LIGHT/DARK categories (config.py parse)
+PASS  DW-4.1 no alias is left 'not realised'
+PASS  DW-4.1 --tooltip-bg marked CSS-only and UNUSED
+PASS  DW-4.1 --tooltip-text marked CSS-only and UNUSED
+PASS  DW-4.1 --chevron-hover is CSS-only, realised by LF-18
+PASS  DW-4.1 --surface-hover is CSS-only, realised by LF-19
+PASS  DW-4.1 --surface-active is CSS-only, realised by LF-19
+PASS  DW-4.1 --placeholder is CSS-only, realised by LF-20
+PASS  DW-4.1 --chevron is CSS-only, realised by LF-21
+PASS  DW-4.1 every LF id the mapping table cites exists in the CSS: ['LF-0', 'LF-11', 'LF-13', 'LF-17', 'LF-18', 'LF-19', 'LF-20', 'LF-21', 'LF-4', 'LF-5', 'LF-7', 'LF-8']
+PASS  DW-4.4 gen_tokens.py --verify: config and CSS copies equal the locked block VERIFY PASS: copies match the locked block
+PASS  DW-4.4 DESIGN.md states the locked block is the single source and names the generator
+PASS  DW-4.4 both copies say they are generated
+PASS  config.toml.draft: every key is a real theme option, in an allowed section
+PASS  config.toml.draft: theme.base not set (each section extends its matching built-in)
+PASS  DW-4.4 config.toml.draft: all 58 hex values carry a token comment and equal the DESIGN.md value: []
+PASS  DW-4.2 form-input focus is specified by LF-17, no longer a live check
+PASS  DW-4.2 the inherited marker is defined with the literal phrase
+PASS  DW-4.2 state matrix: 12 components x 6 states, no empty cell []
+PASS  DW-4.3 LF tags in CSS == LF rows in DESIGN.md (23 vs 23) css-only=[] doc-only=[]
+PASS  DW-4.3 every LF row states a reason (the theme cannot do it)
+PASS  DW-4.3 no CSS rule before its LF tag
+PASS  DW-4.4 Phase 4 section of DESIGN.md has no hex values: []
+PASS  DW-4.4 the token markers hold exactly the 8 hex values (4 pairs)
+PASS  DW-4.4 CSS draft: hex only inside the :root token block: []
+PASS  DW-4.4 CSS light-dark pairs equal the DESIGN.md tokens: bad=[]
+PASS  DW-4.5 CSS has no theme selector or prefers-color-scheme: []
+PASS  DW-4.5 no named colours in the CSS: []
+PASS  DW-4.5 every color-mix() is on currentColor (7 uses)
+PASS  DW-4.5 every var(--lf-*) is defined: undefined=[]
+PASS  DW-4.5 light-dark() appears only in the four token pairs (plus the three @supports tests: token gate, fallback, LF-8 gate): 7 uses
+PASS  DW-4.5 neutral @supports fallback present
+PASS  DW-4.5 fallback has no hex, no Canvas, no named colour
+PASS  DW-4.5 fallback values are only currentColor or color-mix() on it (inherits the text colour: readable in both themes)
+PASS  DW-4.5 every var(--lf-*) used outside the light-dark() gate is defined in the fallback too: missing=[]
+PASS  DW-4.5 --lf-on-accent is used only inside the light-dark() gate (LF-8)
+PASS  DW-4.2 LF-17: text, number and select focus ring is currentColor 2px via :has(:focus-visible)
+PASS  DW-4.1 LF-18 chevron hover rule present, uses the accent token
+PASS  anchor is a block-level zero-height div in both the CSS and the spec
+PASS  DW-4.1 LF-19 hover (5%) and pressed (8%) fills are currentColor tints, :active after :hover
+PASS  DW-4.1 LF-20 placeholder rule reads --lf-quiet at full opacity
+PASS  DW-4.1 LF-21 chevron-at-rest rule reads --lf-quiet
+PASS  F4 LF-22 .lf-sr visually-hidden rule present
+PASS  F4 citation mark spec: hidden 'Source ' text inside the link, accessible name 'Source N'
+PASS  F4 implementation hooks carry the same markup
+PASS  F3 hook table lists the inert attribute on stExpanderDetails as least stable
+PASS  F3 the inert row ranks below every moderately stable hook
+PASS  F5 DESIGN.md records that gen_tokens --verify and check4 run before any commit and that the installed config is re-verified
+PASS  F5 gen_tokens --verify --config/--css passes an identical copy (True) and fails a drifted one (True)
+PASS  F6 placeholder ratio stated as 6.03 / 7.72, no stale 6.06 / 7.71 in the Phase 4 section
+PASS  F6 derived.mjs exits 0 and reproduces the placeholder figures 6.03 / 7.72
+PASS  F6 every figure the section quotes appears in derived.mjs output: []
+PASS  F7 JOURNEY.md line 3 no longer says DESIGN.md is unwritten
+PASS  Note: accent degradation without light-dark() is stated (spec and CSS)
+PASS  DW-4.6 interaction spec says the click opens the block, and states the fallback
+PASS  F1 SCRIPT begins with <script> and ends with </script> (one element)
+PASS  F1 the delivered html draft wraps exactly the plain-JS copy
+PASS  F1/DW-4.6 the SCRIPT quoted in DESIGN.md (html block) equals citation-script.html.draft
+PASS  F1 spec has no bare-JS block, names SCRIPT as a complete script element, and says unsafe_allow_javascript=True
+PASS  F1 parsed as HTML the string is one script element with no text outside it: tags=['script'] outside=''
+PASS  F1 '__lfCite' appears only inside the script element, never as renderable text
+PASS  F1 after the script element is removed (not executed) no visible text remains
+PASS  F1 inner JS has no '</' or '<!--' (cannot close the element early)
+PASS  DW-4.6 script has no innerHTML, eval, network, storage, cookie or template literal
+PASS  DW-4.6 script never prevents the default, is wrapped in try/catch, registers one listener
+PASS  DW-4.6 script is guarded, only acts on #source-<digits> links
+PASS  F1 no st.markdown/caption/write call is shown with the script
+PASS  DW-4.6 JOURNEY.md agrees: primary opens, fallback scroll plus wash
+PASS  F1 inner JS of SCRIPT parses (node)
+PASS  DW-4.6 plain-JS copy parses (node)
+
+ALL CHECKS PASS

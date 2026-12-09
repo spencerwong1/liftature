@@ -1,0 +1,132 @@
+
+== light: colours Streamlit derives from textColor / backgroundColor / secondaryBackgroundColor ==
+      (info) Streamlit default caption, text at opacity 0.6: 4.49:1 on background, 4.39:1 on surface -> below 4.5, so LF-4 replaces it
+PASS  [light] caption after LF-4 (currentColor 70%) on background: 6.22:1 (target 4.5)
+PASS  [light] caption after LF-4 (currentColor 70%) on surface: 6.03:1 (target 4.5)
+PASS  [light] caption after LF-4 (currentColor 70%) on landing wash: 6.00:1 (target 4.5)
+PASS  [light] field label --lf-quiet (currentColor 70%), 12px, on background: 6.22:1 (target 4.5)
+PASS  [light] LF-20 placeholder (currentColor 70%, same as fadedText70) on surface (input fill = secondaryBg): 6.03:1 (target 4.5)
+PASS  [light] input text (bodyText) on surface: 15.35:1 (target 4.5)
+PASS  [light] text on summary hover bg (darkenedBgMix15): 14.70:1 (target 4.5)
+PASS  [light] text on summary pressed bg (darkenedBgMix25): 13.80:1 (target 4.5)
+PASS  [light] accent numeral on summary hover bg: 5.96:1 (target 4.5)
+PASS  [light] accent numeral on summary pressed bg: 5.60:1 (target 4.5)
+PASS  [light] gray text (text-secondary) on summary hover bg: 5.86:1 (target 4.5)
+PASS  [light] text on bgMix (summary when open): 15.76:1 (target 4.5)
+PASS  [light] control-border (borderColor) on background (non-text): 3.81:1 (target 3)
+PASS  [light] control-border on surface (input fill): 3.62:1 (target 3)
+      (info) Streamlit default focus ring (primary at 50% over bg) = 2.30:1 -> below 3:1, so LF-7 replaces it
+PASS  [light] LF-7 focus ring: currentColor (text) on background (non-text): 16.16:1 (target 3)
+PASS  [light] LF-7 focus ring on a link: accent on background (non-text): 6.56:1 (target 3)
+PASS  [light] LF-7 focus ring on a link: accent on landing wash (non-text): 6.18:1 (target 3)
+PASS  [light] pill selected: accent text on accent at 10% over bg: 5.64:1 (target 4.5)
+PASS  [light] pill rest: text on bg: 16.16:1 (target 4.5)
+      (info) LF-19 fills as rendered: hover 238,237,234 (token 239,236,231), pressed 231,230,229 (token 233,230,224)
+PASS  [light] LF-19 text on row hover fill (currentColor 5% over bg): 14.64:1 (target 4.5)
+PASS  [light] LF-19 text on row pressed fill (currentColor 8% over bg): 13.75:1 (target 4.5)
+PASS  [light] LF-19 accent numeral on hover fill: 5.94:1 (target 4.5)
+PASS  [light] LF-19 accent numeral on pressed fill: 5.58:1 (target 4.5)
+PASS  [light] LF-19 text-secondary (gray meta) on hover fill: 5.84:1 (target 4.5)
+PASS  [light] LF-19 text-secondary (gray meta) on pressed fill: 5.48:1 (target 4.5)
+PASS  [light] LF-19 focus ring (currentColor) on hover fill (non-text): 14.64:1 (target 3)
+      (info) locked --surface-hover would give text 14.55:1, --surface-active 13.76:1
+PASS  [light] LF-21 chevron at rest (currentColor 70%) on background (non-text): 6.22:1 (target 3)
+PASS  [light] LF-21 chevron at rest on the landing wash (non-text): 6.00:1 (target 3)
+      (info) locked --chevron (text-secondary) on background 6.44:1 vs LF-21 6.22:1
+PASS  [light] LF-18 chevron on hover: accent on LF-19 hover fill (non-text): 5.94:1 (target 3)
+PASS  [light] LF-18 chevron on press: accent on LF-19 pressed fill (non-text): 5.58:1 (target 3)
+PASS  [light] LF-18 chevron on focus: accent on background (non-text): 6.56:1 (target 3)
+PASS  [light] LF-18 chevron on hover over the landing wash: accent on wash (non-text): 6.18:1 (target 3)
+PASS  [light] LF-17 input focus ring: currentColor (text) on background (non-text): 16.16:1 (target 3)
+PASS  [light] LF-17 input focus ring: currentColor on the input fill (ring sits 2px off the edge, on the ground; check the fill too): 15.35:1 (target 3)
+      (info) Streamlit default input focus = border to primary, or ring at 50%: 2.30:1 on background -> below 3:1, so LF-17 adds the ring
+      (info) LF-0b: without light-dark() the accent becomes ink-tinted (no teal hue) but stays legible: 10.43:1 on background
+PASS  [light] LF-0b fallback accent (currentColor 85%) as text on background: 10.43:1 (target 4.5)
+PASS  [light] LF-0b fallback accent as wordmark plate / rule (non-text) on background: 10.43:1 (target 3)
+PASS  [light] LF-0b fallback text on fallback wash (currentColor 10%): 13.25:1 (target 4.5)
+PASS  [light] LF-0b fallback accent text on fallback wash: 8.95:1 (target 4.5)
+PASS  [light] LF-0b fallback caption (currentColor 70%) on fallback wash: 5.61:1 (target 4.5)
+PASS  [light] LF-0b fallback hover link (currentColor) on background: 16.16:1 (target 4.5)
+      (info) --helper-text token on surface 6.12:1 vs LF-4 currentColor 70% 6.03:1
+      (info) --control-border token on background 3.81:1 vs LF-14 popover edge currentColor 60% 4.49:1
+      (info) Streamlit's own derived hover fill (kept only if LF-19 ever loses on specificity): text 14.70:1, locked --surface-hover would give 14.55:1
+PASS  [light] primary button: on-accent text on accent: 6.56:1 (target 4.5)
+PASS  [light] primary button: on-accent text on accent-hover (pinned): 8.83:1 (target 4.5)
+PASS  [light] primary button inset focus ring (on-accent on accent, non-text): 6.56:1 (target 3)
+      (info) Streamlit default white label on accent = 6.95:1 
+      (info, decorative) hairline currentColor 18% on bg = 1.45:1 (locked --border-subtle: 1.42)
+PASS  [light] accent on landing wash (accent-3): 6.18:1 (target 4.5)
+PASS  [light] text-secondary on landing wash: 6.08:1 (target 4.5)
+PASS  [light] text on landing wash: 15.24:1 (target 4.5)
+      (info) popover edge currentColor 45% over bg = 2.84:1
+      (info) popover edge currentColor 55.00000000000001% over bg = 3.83:1
+      (info) popover edge currentColor 60% over bg = 4.49:1
+PASS  [light] LF-14 popover edge: currentColor 60% over bg (non-text): 4.49:1 (target 3)
+      (info) link-to-body 2.47:1 (<3 so underline at rest is required)
+
+== dark: colours Streamlit derives from textColor / backgroundColor / secondaryBackgroundColor ==
+      (info) Streamlit default caption, text at opacity 0.6: 6.09:1 on background, 5.99:1 on surface 
+PASS  [dark] caption after LF-4 (currentColor 70%) on background: 7.95:1 (target 4.5)
+PASS  [dark] caption after LF-4 (currentColor 70%) on surface: 7.72:1 (target 4.5)
+PASS  [dark] caption after LF-4 (currentColor 70%) on landing wash: 7.08:1 (target 4.5)
+PASS  [dark] field label --lf-quiet (currentColor 70%), 12px, on background: 7.95:1 (target 4.5)
+PASS  [dark] LF-20 placeholder (currentColor 70%, same as fadedText70) on surface (input fill = secondaryBg): 7.72:1 (target 4.5)
+PASS  [dark] input text (bodyText) on surface: 14.79:1 (target 4.5)
+PASS  [dark] text on summary hover bg (darkenedBgMix15): 12.16:1 (target 4.5)
+PASS  [dark] text on summary pressed bg (darkenedBgMix25): 9.84:1 (target 4.5)
+PASS  [dark] accent numeral on summary hover bg: 7.06:1 (target 4.5)
+PASS  [dark] accent numeral on summary pressed bg: 5.71:1 (target 4.5)
+PASS  [dark] gray text (text-secondary) on summary hover bg: 7.88:1 (target 4.5)
+PASS  [dark] text on bgMix (summary when open): 15.13:1 (target 4.5)
+PASS  [dark] control-border (borderColor) on background (non-text): 4.27:1 (target 3)
+PASS  [dark] control-border on surface (input fill): 4.09:1 (target 3)
+      (info) Streamlit default focus ring (primary at 50% over bg) = 3.09:1 
+PASS  [dark] LF-7 focus ring: currentColor (text) on background (non-text): 15.44:1 (target 3)
+PASS  [dark] LF-7 focus ring on a link: accent on background (non-text): 8.97:1 (target 3)
+PASS  [dark] LF-7 focus ring on a link: accent on landing wash (non-text): 7.54:1 (target 3)
+PASS  [dark] pill selected: accent text on accent at 10% over bg: 7.61:1 (target 4.5)
+PASS  [dark] pill rest: text on bg: 15.44:1 (target 4.5)
+      (info) LF-19 fills as rendered: hover 22,29,42 (token 22,30,45), pressed 29,35,47 (token 29,37,53)
+PASS  [dark] LF-19 text on row hover fill (currentColor 5% over bg): 13.93:1 (target 4.5)
+PASS  [dark] LF-19 text on row pressed fill (currentColor 8% over bg): 12.99:1 (target 4.5)
+PASS  [dark] LF-19 accent numeral on hover fill: 8.09:1 (target 4.5)
+PASS  [dark] LF-19 accent numeral on pressed fill: 7.54:1 (target 4.5)
+PASS  [dark] LF-19 text-secondary (gray meta) on hover fill: 9.03:1 (target 4.5)
+PASS  [dark] LF-19 text-secondary (gray meta) on pressed fill: 8.42:1 (target 4.5)
+PASS  [dark] LF-19 focus ring (currentColor) on hover fill (non-text): 13.93:1 (target 3)
+      (info) locked --surface-hover would give text 13.77:1, --surface-active 12.66:1
+PASS  [dark] LF-21 chevron at rest (currentColor 70%) on background (non-text): 7.95:1 (target 3)
+PASS  [dark] LF-21 chevron at rest on the landing wash (non-text): 7.08:1 (target 3)
+      (info) locked --chevron (text-secondary) on background 10.01:1 vs LF-21 7.95:1
+PASS  [dark] LF-18 chevron on hover: accent on LF-19 hover fill (non-text): 8.09:1 (target 3)
+PASS  [dark] LF-18 chevron on press: accent on LF-19 pressed fill (non-text): 7.54:1 (target 3)
+PASS  [dark] LF-18 chevron on focus: accent on background (non-text): 8.97:1 (target 3)
+PASS  [dark] LF-18 chevron on hover over the landing wash: accent on wash (non-text): 7.54:1 (target 3)
+PASS  [dark] LF-17 input focus ring: currentColor (text) on background (non-text): 15.44:1 (target 3)
+PASS  [dark] LF-17 input focus ring: currentColor on the input fill (ring sits 2px off the edge, on the ground; check the fill too): 14.79:1 (target 3)
+      (info) Streamlit default input focus = border to primary, or ring at 50%: 3.09:1 on background
+      (info) LF-0b: without light-dark() the accent becomes ink-tinted (no teal hue) but stays legible: 11.30:1 on background
+PASS  [dark] LF-0b fallback accent (currentColor 85%) as text on background: 11.30:1 (target 4.5)
+PASS  [dark] LF-0b fallback accent as wordmark plate / rule (non-text) on background: 11.30:1 (target 3)
+PASS  [dark] LF-0b fallback text on fallback wash (currentColor 10%): 12.20:1 (target 4.5)
+PASS  [dark] LF-0b fallback accent text on fallback wash: 9.23:1 (target 4.5)
+PASS  [dark] LF-0b fallback caption (currentColor 70%) on fallback wash: 6.74:1 (target 4.5)
+PASS  [dark] LF-0b fallback hover link (currentColor) on background: 15.44:1 (target 4.5)
+      (info) --helper-text token on surface 9.58:1 vs LF-4 currentColor 70% 7.72:1
+      (info) --control-border token on background 4.27:1 vs LF-14 popover edge currentColor 60% 6.09:1
+      (info) Streamlit's own derived hover fill (kept only if LF-19 ever loses on specificity): text 12.16:1, locked --surface-hover would give 13.77:1
+PASS  [dark] primary button: on-accent text on accent: 8.97:1 (target 4.5)
+PASS  [dark] primary button: on-accent text on accent-hover (pinned): 10.79:1 (target 4.5)
+PASS  [dark] primary button inset focus ring (on-accent on accent, non-text): 8.97:1 (target 3)
+      (info) Streamlit default white label on accent = 2.09:1 -> FAILS, so the label colour must be overridden
+      (info, decorative) hairline currentColor 18% on bg = 1.61:1 (locked --border-subtle: 1.62)
+PASS  [dark] accent on landing wash (accent-3): 7.54:1 (target 4.5)
+PASS  [dark] text-secondary on landing wash: 8.42:1 (target 4.5)
+PASS  [dark] text on landing wash: 12.99:1 (target 4.5)
+      (info) popover edge currentColor 45% over bg = 3.94:1
+      (info) popover edge currentColor 55.00000000000001% over bg = 5.27:1
+      (info) popover edge currentColor 60% over bg = 6.09:1
+PASS  [dark] LF-14 popover edge: currentColor 60% over bg (non-text): 6.09:1 (target 3)
+      (info) link-to-body 1.72:1 (<3 so underline at rest is required)
+
+ALL REQUIRED PAIRS PASS

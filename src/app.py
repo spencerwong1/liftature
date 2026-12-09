@@ -16,6 +16,12 @@ MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per visit
 DAILY_LIMIT = 100  # all visitors together; resets at midnight UTC
 
+EXAMPLES = [
+    "How much protein should I eat?",
+    "How long should I rest between sets?",
+    "How much creatine should I take?",
+]
+
 def link_citations(answer: str, numbers: set[int]) -> str:
     """Turn [1] or [1, 3] into small raised links that jump to that paper."""
 
@@ -95,11 +101,27 @@ if right.button("Forget my details"):
     st.session_state.forget = True
     st.rerun()
 
+def use_example() -> None:
+    """Put the tapped example in the question box and send it."""
+    if st.session_state.example:
+        st.session_state.question = st.session_state.example
+        st.session_state.send_example = True
+        st.session_state.example = None  # so the same one can be tapped again
+
+
 with st.form("ask"):
     question = st.text_input(
-        "Your question", max_chars=MAX_CHARS, placeholder="How long should I rest between sets?"
+        "Your question",
+        key="question",
+        max_chars=MAX_CHARS,
+        placeholder="Ask anything about lifting",
     )
     submitted = st.form_submit_button("Ask")
+submitted = st.session_state.pop("send_example", False) or submitted
+
+# suggestions for a blank page; hidden while an answer is showing, to keep it near the top
+if not submitted:
+    st.pills("Not sure what to ask? Try one:", EXAMPLES, key="example", on_change=use_example)
 
 if submitted and question.strip():
     if st.session_state.asked >= MAX_QUESTIONS:

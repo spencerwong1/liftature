@@ -8,7 +8,7 @@ recovery, and get a summary of open-access research with links, then suggestions
 ## How it works
 
     Build:  Europe PMC -> papers.csv -> XML -> passages -> embeddings -> Postgres (pgvector)
-    Ask:    question + glossary terms -> embedding -> closest passages -> up to 3 papers + abstracts -> Claude -> fixed-format summary
+    Ask:    question + glossary terms -> embedding -> closest passages -> up to 5 papers + abstracts -> Claude -> fixed-format summary
 
 - **Sources:** CC BY papers, mostly reviews and meta-analyses, hand-filtered for healthy adults.
 - **Chunking:** by section, then whole paragraphs up to about 1,200 characters.

@@ -27,7 +27,7 @@ def main() -> None:
             paper = papers[e["number"] - 1]
             answer += (
                 f"\n\n**[{e['number']}] {paper['title']}** ({rag.study_label(paper)})\n"
-                f"- Studied: {e['studied']}\n- Found: {e['found']}\n- Limits: {e['limits']}"
+                + "\n".join(f"- {label}: {e[field]}" for label, field in rag.FIELDS)
             )
         found = "\n".join(f"- [{i}] {p['title'][:80]}" for i, p in enumerate(papers, 1))
         report.append(

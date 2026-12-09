@@ -45,6 +45,7 @@ with sync_playwright() as p:
         "Math.max(...[...document.querySelectorAll('*')].map(e => e.scrollTop))"
     )
     page.screenshot(path="tests/citation.png")
+    assert page.locator('sup a[href^="#source-"]').count(), "citations are not superscript"
     print(f"source top: {entry_top:.0f}px, banner bottom: {banner_bottom:.0f}px, scrolled: {scrolled:.0f}px")
     assert entry_top >= banner_bottom, "the source is hidden behind the top bar"
     assert entry_top < 300, "the source is off the bottom of the screen"

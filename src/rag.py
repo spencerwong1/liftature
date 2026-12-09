@@ -200,7 +200,7 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-def find_papers(query: str, limit: int = 3) -> list[dict]:
+def find_papers(query: str, limit: int = 5) -> list[dict]:
     """The best papers for a query, recorded as one step."""
     with observe("search", as_type="retriever", input=query) as step:
         papers = _find_papers(query, limit)
@@ -216,13 +216,15 @@ def find_papers(query: str, limit: int = 3) -> list[dict]:
 def _find_papers(query: str, limit: int) -> list[dict]:
     """The best papers for a query, each with its abstract and its matching passages."""
     papers = {}
-    for c in retrieve(query, k=10):  # closest first, so papers stay in order of relevance
+    # look wide so one paper can't fill every place; closest first keeps papers in order
+    for c in retrieve(query, k=30):
         if c["id"] not in papers:
             if len(papers) == limit:
                 continue
             papers[c["id"]] = {k: c[k] for k in ("id", "title", "year", "url", "study_type")}
             papers[c["id"]]["passages"] = []
-        if c["section"].lower() != "abstract":  # the whole abstract is added below
+        # the whole abstract is added below, plus a few of the paper's best passages
+        if c["section"].lower() != "abstract" and len(papers[c["id"]]["passages"]) < 3:
             papers[c["id"]]["passages"].append(c)
     with connect() as db:
         for paper in papers.values():
@@ -238,15 +240,27 @@ def _find_papers(query: str, limit: int) -> list[dict]:
 SUMMARY_RULES = """You summarise research for gym beginners using only the supplied papers. \
 Each has an abstract and some passages from elsewhere in it.
 
-short_answer: one or two sentences, at most 40 words, answering the question with what the \
-papers found, citing paper numbers like [1] or [1][2]. Go no further than the findings: keep \
-"may" and "unclear" as they are. Give ranges as ranges and exact figures as exact figures.
+short_answer: two or three sentences, at most 60 words, in plain English, giving the most \
+general answer across all the relevant papers, citing paper numbers like [1] or [1][3]. Go no \
+further than the findings: keep "may" and "unclear" as they are.
+For "how much", "how many" or "how long" questions, give ONE overall range, from the lowest to \
+the highest figure any paper gives for people who train or exercise, including baseline figures \
+for regular exercisers and single figures. Leave out figures meant only for people who don't \
+exercise (such as the RDA for sedentary adults): don't mention them in short_answer at all. Only \
+combine figures in the same unit about the same thing. Never average. Keep short-term phases, such \
+as creatine loading, out of the everyday range and mention them separately. Comparison cut-offs \
+(such as "more than 60 seconds beat less" or "no extra gain beyond 90") are not a range of \
+recommended amounts: report them as the findings they are. If only one exact figure \
+exists, give it. Then one sentence on where the benefit levels off or where papers disagree.
 
-papers: one entry for each paper that helps answer the question, leaving out any that don't.
-- studied: who and what was studied, at most 20 words.
-- found: this paper's result on the question, at most 35 words. Report results, not background \
-from its introduction. If its authors recommend something, say it is theirs.
-- limits: the most important limit, at most 25 words.
+papers: one entry for every paper that helps answer the question, leaving out any that don't. \\
+Don't include a paper just to have more of them.
+- studied: who was studied and how many, at most 25 words.
+- did: what was compared or measured, and for how long, at most 35 words.
+- found: this paper's results on the question, at most 60 words. Report results, not background \\
+from its introduction.
+- conclusion: what its authors conclude or recommend, at most 30 words.
+- limits: the most important limits, at most 35 words.
 Write "Not stated" if the text doesn't say. Never guess.
 
 Use plain English. Never include effect sizes, confidence or credible intervals, p-values or \
@@ -270,10 +284,12 @@ SUMMARY_SCHEMA = {
                 "properties": {
                     "number": {"type": "integer"},
                     "studied": {"type": "string"},
+                    "did": {"type": "string"},
                     "found": {"type": "string"},
+                    "conclusion": {"type": "string"},
                     "limits": {"type": "string"},
                 },
-                "required": ["number", "studied", "found", "limits"],
+                "required": ["number", "studied", "did", "found", "conclusion", "limits"],
                 "additionalProperties": False,
             },
         },
@@ -281,6 +297,16 @@ SUMMARY_SCHEMA = {
     "required": ["short_answer", "papers"],
     "additionalProperties": False,
 }
+
+
+# what each paper's dropdown shows, in order
+FIELDS = [
+    ("Who was studied", "studied"),
+    ("What they did", "did"),
+    ("What they found", "found"),
+    ("Authors' conclusion", "conclusion"),
+    ("Limits", "limits"),
+]
 
 
 def summarise(question: str, papers: list[dict]) -> dict:
@@ -299,7 +325,7 @@ def summarise(question: str, papers: list[dict]) -> dict:
     ) as step:
         response = anthropic.Anthropic().messages.create(
             model="claude-haiku-5-5",
-            max_tokens=4000,  # caps what one question can cost
+            max_tokens=6000,  # caps what one question can cost
             output_config={
                 "effort": "medium",
                 "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
@@ -320,7 +346,30 @@ def summarise(question: str, papers: list[dict]) -> dict:
     # drop any paper number that doesn't exist, and repeats
     entries = {e["number"]: e for e in summary["papers"] if 1 <= e["number"] <= len(papers)}
     summary["papers"] = [entries[n] for n in sorted(entries)]
+    renumber(summary, papers)
     return summary
+
+
+def renumber(summary: dict, papers: list[dict]) -> None:
+    """Number the papers used 1, 2, 3..., so skipped ones don't leave gaps.
+
+    Updates the citations to match, and moves the used papers to the front of the list.
+    """
+    old = [e["number"] for e in summary["papers"]]
+    new = {number: n for n, number in enumerate(old, 1)}
+
+    def swap(match: re.Match) -> str:
+        found = [int(n) for n in re.findall(r"\d+", match.group())]
+        return "".join(f"[{new[n]}]" for n in found if n in new)
+
+    cite = r"\[\d+(?:\s*,\s*\d+)*\]"
+    summary["short_answer"] = re.sub(cite, swap, summary["short_answer"])
+    for entry in summary["papers"]:
+        entry["number"] = new[entry["number"]]
+        for _, field in FIELDS:
+            entry[field] = re.sub(cite, swap, entry[field])
+    used = [papers[n - 1] for n in old]
+    papers[:] = used + [p for i, p in enumerate(papers, 1) if i not in new]
 
 
 def study_label(paper: dict) -> str:
@@ -356,7 +405,8 @@ def ask(question: str) -> None:
     for e in summary["papers"]:
         paper = papers[e["number"] - 1]
         print(f"\n[{e['number']}] {paper['title']} ({paper['year']}, {study_label(paper)})")
-        print(f"    Studied: {e['studied']}\n    Found:   {e['found']}\n    Limits:  {e['limits']}")
+        for label, field in FIELDS:
+            print(f"    {label}: {e[field]}")
         print(f"    {paper['url']}")
 
 

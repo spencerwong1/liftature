@@ -1,5 +1,6 @@
 """Web page for the gym research assistant: streamlit run src/app.py"""
 
+import html
 import logging
 import re
 
@@ -16,15 +17,18 @@ MAX_QUESTIONS = 10  # per visit
 DAILY_LIMIT = 100  # all visitors together; resets at midnight UTC
 
 def link_citations(answer: str, numbers: set[int]) -> str:
-    """Turn [1] or [1, 3] into links that jump to that paper."""
+    """Turn [1] or [1, 3] into small raised links that jump to that paper."""
 
     def link(match: re.Match) -> str:
-        found = [int(n) for n in re.findall(r"\d+", match.group())]
-        return "".join(
-            f"[\\[{n}\\]](#source-{n})" if n in numbers else f"[{n}]" for n in found
+        found = [int(n) for n in re.findall(r"\d+", match.group(1))]
+        marks = "".join(
+            f'<a href="#source-{n}" target="_self">[{n}]</a>' if n in numbers else f"[{n}]"
+            for n in found
         )
+        return f"<sup>{marks}</sup>"
 
-    return re.sub(r"\[\d+(?:\s*,\s*\d+)*\]", link, answer)
+    # the result is shown as HTML, so first neutralise any HTML in Claude's text
+    return re.sub(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]", link, html.escape(answer, quote=False))
 
 
 st.set_page_config(page_title="Liftature", page_icon="🏋️")
@@ -119,7 +123,9 @@ if submitted and question.strip():
 
     entries = summary["papers"]
     numbers = {e["number"] for e in entries}
-    st.markdown(f"**{link_citations(summary['short_answer'], numbers)}**")
+    st.markdown(
+        f"**{link_citations(summary['short_answer'], numbers)}**", unsafe_allow_html=True
+    )
     if profile.age < 18 and entries:  # set by code, so it can't be left out
         st.warning(
             "You're under 18 and research like this is mostly in adults. Take it with a grain "
@@ -136,7 +142,6 @@ if submitted and question.strip():
             unsafe_allow_html=True,
         )
         with st.expander(f"[{n}] {paper['title']} ({paper['year']}, {rag.study_label(paper)})"):
-            st.markdown(f"**Studied:** {e['studied']}")
-            st.markdown(f"**Found:** {e['found']}")
-            st.markdown(f"**Limits:** {e['limits']}")
+            for label, field in rag.FIELDS:
+                st.markdown(f"**{label}:** {e[field]}")
             st.markdown(f"[Read the paper]({paper['url']})")

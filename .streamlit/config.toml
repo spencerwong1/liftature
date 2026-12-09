@@ -6,6 +6,13 @@
 # `base` is deliberately not set: each section then extends the matching built-in theme.
 # Options that exist only in [theme] (not per theme): fontFaces, baseFontSize, baseFontWeight, metricValue*, showSidebarBorder.
 
+[client]
+showErrorDetails = "none"               # visitors see a generic message, never a traceback or file path
+toolbarMode = "minimal"                 # hides the Deploy button and developer menu on the live site
+
+[browser]
+gatherUsageStats = false                # no Streamlit telemetry
+
 [theme]
 # type: stacks as strings (Streamlit passes any string other than exactly sans-serif / serif / monospace through)
 font = 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif'                                   # --font-sans

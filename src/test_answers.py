@@ -23,6 +23,8 @@ def main() -> None:
         papers = rag.find_papers(expand(case["question"]))
         summary = rag.summarise(case["question"], papers)
         answer = summary["short_answer"]
+        if summary["disagreement"]:
+            answer += "\n\n> " + rag.flag_text(summary["disagreement"])
         for e in summary["papers"]:
             paper = papers[e["number"] - 1]
             answer += (

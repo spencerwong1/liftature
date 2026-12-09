@@ -35,6 +35,10 @@ GLOSSES = {
 }
 
 ABOUT_URL = "https://spencerwong1.github.io/"
+INTRO = (
+    "Got a lifting question? Ask it here and get an answer pulled from published research, "
+    "with links to the studies so you can check it for yourself."
+)
 
 FOOTER = (
     "Answers come from free-to-read (open-access) research, with a link to each paper. "
@@ -526,6 +530,9 @@ over_session = st.session_state.asked >= MAX_QUESTIONS and not busy
 paused = over_session or bool(result and result["kind"] == "daily")
 header(profile, busy)
 st.space(12)
+if result is None and not busy:  # a blank page says what it is for; an answer on screen needs no intro
+    st.write(INTRO)
+    st.space(8)
 
 with st.form("ask", border=False):
     box, button = st.columns([9, 1], vertical_alignment="bottom")

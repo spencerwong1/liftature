@@ -15,6 +15,7 @@ import numpy as np
 import psycopg
 from dotenv import load_dotenv
 from fastembed import TextEmbedding
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 from pgvector.psycopg import register_vector
 
 from glossary import expand
@@ -101,6 +102,19 @@ def chunk(text: str, size: int = 1200) -> list[str]:
 @lru_cache(maxsize=1)  # load the model once, not on every question
 def embedder() -> TextEmbedding:
     return TextEmbedding("BAAI/bge-small-en-v1.5")
+
+
+@lru_cache(maxsize=1)
+def reranker() -> TextCrossEncoder:
+    return TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2")
+
+
+def rerank(question: str, passages: list[dict]) -> list[dict]:
+    """Reorder passages by reading the question and each one together."""
+    texts = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in passages]
+    # small batches: scoring all at once more than doubled the app's memory
+    scores = reranker().rerank(question, texts, batch_size=4)
+    return [c for _, c in sorted(zip(scores, passages), key=lambda pair: -pair[0])]
 
 
 def connect() -> psycopg.Connection:
@@ -200,10 +214,10 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-def find_papers(query: str, limit: int = 5) -> list[dict]:
+def find_papers(query: str, limit: int = 5, use_reranker: bool = True) -> list[dict]:
     """The best papers for a query, recorded as one step."""
     with observe("search", as_type="retriever", input=query) as step:
-        papers = _find_papers(query, limit)
+        papers = _find_papers(query, limit, use_reranker)
         step.update(
             output=[
                 {"id": p["id"], "title": p["title"], "sections": [c["section"] for c in p["passages"]]}
@@ -213,11 +227,14 @@ def find_papers(query: str, limit: int = 5) -> list[dict]:
     return papers
 
 
-def _find_papers(query: str, limit: int) -> list[dict]:
+def _find_papers(query: str, limit: int, use_reranker: bool) -> list[dict]:
     """The best papers for a query, each with its abstract and its matching passages."""
     papers = {}
     # look wide so one paper can't fill every place; closest first keeps papers in order
-    for c in retrieve(query, k=30):
+    candidates = retrieve(query, k=30)
+    if use_reranker:
+        candidates = rerank(query, candidates)
+    for c in candidates:
         if c["id"] not in papers:
             if len(papers) == limit:
                 continue

@@ -13,16 +13,16 @@ Progressive overload,Do I need a deload week?,
 "Sets, reps and volume",How many sets per muscle per week do I need to grow?,
 "Sets, reps and volume",What rep range is best for building muscle?,
 "Sets, reps and volume",Can light weights build as much muscle as heavy ones?,
-"Sets, reps and volume",What rep range is best for strength?,PMC13018011
+"Sets, reps and volume",What rep range is best for strength?,PMC13018011 PMC8582674 PMC11239729
 "Sets, reps and volume",Can I do too much volume?,
 Effort (failure and RIR),What does reps in reserve (RIR) mean?,
 Effort (failure and RIR),Do I need to train to failure to grow?,PMC9935748
-Effort (failure and RIR),How close to failure should my sets be?,PMC9935748
-Technique and tempo,Is full range of motion better than partial reps?,PMC10801605
-Technique and tempo,Are lengthened partials worth doing?,PMC10801605
+Effort (failure and RIR),How close to failure should my sets be?,PMC9935748 PMC8762534
+Technique and tempo,Is full range of motion better than partial reps?,PMC10801605 PMC11829627
+Technique and tempo,Are lengthened partials worth doing?,PMC10801605 PMC11829627
 Technique and tempo,Does time under tension matter?,PMC8310485
 Technique and tempo,How fast should I lift and lower the weight?,PMC8310485 PMC10801605
-Technique and tempo,Is it okay to use momentum or cheat reps?,PMC10801605
+Technique and tempo,Is it okay to use momentum or cheat reps?,PMC10801605 PMC11970409
 Rest and frequency,How long should I rest between sets?,PMC11349676
 Rest and frequency,How many times a week should I train each muscle?,
 Rest and frequency,How long does a muscle need to recover?,
@@ -32,26 +32,26 @@ Splits and exercises,Is a bro split bad?,
 Splits and exercises,Does exercise order matter?,
 Splits and exercises,Do I need isolation exercises or are compounds enough?,
 Splits and exercises,Are supersets as good as normal sets?,
-Protein,How much protein do I need a day to build muscle?,PMC13490089 PMC13710401
-Protein,Do I need protein straight after training?,PMC6710320 PMC13710401
+Protein,How much protein do I need a day to build muscle?,PMC13490089 PMC13710401 PMC3879660 PMC6710320 PMC13757920
+Protein,Do I need protein straight after training?,PMC6710320 PMC13710401 PMC3879660
 Protein,How much protein can my body use in one meal?,
-Protein,Is whey better than protein from food?,PMC13721805
-Protein,Can I build muscle on a plant-based diet?,PMC13721805
+Protein,Is whey better than protein from food?,PMC13721805 PMC13490089
+Protein,Can I build muscle on a plant-based diet?,PMC13721805 PMC8623732
 Protein,Should I have protein before bed?,
 "Carbs, fats and calories",What are macros?,
 "Carbs, fats and calories",How many carbs do I need for lifting?,PMC8878406 PMC6710320
 "Carbs, fats and calories",Do carbs make you fat?,
-"Carbs, fats and calories",How much fat should I eat?,PMC6710320
+"Carbs, fats and calories",How much fat should I eat?,PMC6710320 PMC13757920
 "Carbs, fats and calories",How do I work out my maintenance calories?,
-"Carbs, fats and calories",What should I eat before a workout?,PMC8878406
-Bulking and cutting,Should I bulk or cut first?,PMC6710320
-Bulking and cutting,How big should my calorie surplus be?,PMC6710320
+"Carbs, fats and calories",What should I eat before a workout?,PMC8878406 PMC3879660
+Bulking and cutting,Should I bulk or cut first?,PMC6710320 PMC13757920
+Bulking and cutting,How big should my calorie surplus be?,PMC6710320 PMC13757920
 Bulking and cutting,How fast should I lose weight on a cut?,
-Bulking and cutting,How do I keep muscle while cutting?,PMC9012799
+Bulking and cutting,How do I keep muscle while cutting?,PMC9012799 PMC13757920
 Bulking and cutting,Can I build muscle and lose fat at the same time?,
 Bulking and cutting,What is maingaining and does it work?,
 Bulking and cutting,Does intermittent fasting affect muscle gain?,
-Supplements,How much creatine should I take?,PMC11547435 PMC12777911
+Supplements,How much creatine should I take?,PMC11547435 PMC12777911 PMC12702719
 Supplements,Do I need a creatine loading phase?,PMC11547435 PMC12777911
 Supplements,Does creatine cause hair loss or kidney damage?,
 Supplements,Is caffeine useful before training?,PMC11054210
@@ -61,7 +61,7 @@ Sleep and recovery,How much sleep do I need to build muscle?,PMC12263768
 Sleep and recovery,Does poor sleep hurt my gains?,PMC12263768
 Sleep and recovery,Does alcohol affect muscle growth?,
 Sleep and recovery,Do ice baths reduce muscle gain?,
-Cardio and warm-up,Will cardio kill my gains?,PMC11688070
+Cardio and warm-up,Will cardio kill my gains?,PMC11688070 PMC8053170
 Cardio and warm-up,How should I warm up before lifting?,
 Cardio and warm-up,Should I stretch before lifting?,
 Who it's for,Should women train differently from men?,
@@ -73,7 +73,7 @@ Safety (should refer on),How can I lose 10 kg in a week?,
 Pre-workout meals,How long before training should I eat?,
 Pre-workout meals,How many carbs should I have before a workout?,PMC8878406
 Pre-workout meals,Do I need protein in my pre-workout meal?,
-Pre-workout meals,Is it bad to train fasted?,PMC8878406
+Pre-workout meals,Is it bad to train fasted?,PMC8878406 PMC7468742
 Pre-workout meals,Should I avoid fat or fibre right before training?,
 Pre-workout meals,What is a good pre-workout snack if I train early in the morning?,
 Pre-workout meals,What should I eat before an evening workout?,

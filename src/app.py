@@ -278,10 +278,7 @@ def my_details(profile: Profile, busy: bool) -> None:
 def onboarding(current: Profile | None) -> None:
     header()
     if not current:
-        st.markdown(
-            "Liftature answers lifting questions from published research and links its claims "
-            "to the papers behind them."
-        )
+        st.markdown(INTRO)
     st.subheader("Edit your details" if current else "A few details about you")
     st.caption(
         "Changes apply from your next question. They are saved in this browser, not in our database."
@@ -314,7 +311,7 @@ def onboarding(current: Profile | None) -> None:
         training = choice(left, "Training goal", TRAINING_GOALS, "training_goal")
         diet = choice(right, "Diet goal", DIET_GOALS, "diet_goal", default="Maintain")
         with st.container(horizontal=True):
-            go = st.form_submit_button("Save changes" if current else "Continue", type="primary")
+            go = st.form_submit_button("Save changes" if current else "Get started", type="primary")
             cancel = current and st.form_submit_button("Cancel", type="tertiary")
     if cancel:
         st.session_state.editing = False
@@ -530,9 +527,6 @@ over_session = st.session_state.asked >= MAX_QUESTIONS and not busy
 paused = over_session or bool(result and result["kind"] == "daily")
 header(profile, busy)
 st.space(12)
-if result is None and not busy:  # a blank page says what it is for; an answer on screen needs no intro
-    st.write(INTRO)
-    st.space(8)
 
 with st.form("ask", border=False):
     box, button = st.columns([9, 1], vertical_alignment="bottom")

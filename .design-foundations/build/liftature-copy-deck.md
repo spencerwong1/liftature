@@ -26,7 +26,7 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 
 | key | text |
 |-----|------|
-| onb_intro | Liftature answers lifting questions from published research and links its claims to the papers behind them. |
+| onb_intro | Got a lifting question? Ask it here and get an answer pulled from published research, with links to the studies so you can check it for yourself. |
 | onb_heading_first | A few details about you |
 | onb_heading_edit | Edit your details |
 | onb_reason_first | Saved in this browser and sent to Claude, an AI model made by Anthropic, with each question. |
@@ -45,6 +45,7 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 | help_height | Between 120 and 230 cm. |
 | help_age | A whole number. |
 | btn_continue | Continue |
+| btn_get_started | Get started |
 | btn_save | Save changes |
 | btn_cancel | Cancel |
 | warn_missing | Heads up: add your {missing} to continue. |
@@ -100,7 +101,6 @@ The code strings that still use the old jargon words, in `src/rag.py` and `src/a
 
 | key | text |
 |-----|------|
-| home_intro | Got a lifting question? Ask it here and get an answer pulled from published research, with links to the studies so you can check it for yourself. |
 | about_button | About me |
 | report_button | Report a problem |
 | report_title | Report a problem |

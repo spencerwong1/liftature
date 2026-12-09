@@ -5,8 +5,8 @@ import re
 # gym phrase (regular expression) -> research terms
 GLOSSARY = {
     # training
-    r"gains": "muscle hypertrophy, strength gains",
-    r"(get(ting)?|grow(ing)?) (big|bigger)|build(ing)? muscle": "muscle hypertrophy",
+    # "gains" and "build muscle" are left out on purpose: adding "muscle hypertrophy" to them
+    # pulled general training papers into questions about sleep, cardio and diet
     r"lifting|lift weights|weight training": "resistance training",
     r"cardio": "aerobic exercise, concurrent training",
     r"newbie|beginner": "untrained, novice",
@@ -17,13 +17,14 @@ GLOSSARY = {
     # sets, reps and technique
     r"sets (per|a) week|weekly sets": "weekly training volume",
     r"rep range": "repetition range, training load",
-    r"(light|heavy) weights?": "low-load, high-load training",
+    r"(light(er)?|heavy|heavier) weights?": "low-load, high-load training",
     r"rir|reps? in reserve": "reps in reserve (RIR), proximity to failure",
     r"(to|from) failure": "proximity to failure",
     r"rest between sets": "inter-set rest interval",
-    r"time under tension|rep speed|lift and lower": "repetition tempo, movement tempo",
+    r"time under tension|rep speed|lift and lower|fast or slow|how (fast|slowly)|slow reps?": "repetition tempo, movement tempo",
     r"rom|partials?|partial reps?": "range of motion",
     r"cheat reps?|momentum|(good|bad) form": "exercise technique",
+    r"pump(ed)?": "muscle pump, muscle swelling",
     # diet
     r"bulk(ing)?": "energy surplus, body mass gain",
     r"cut(ting)?": "caloric restriction, energy deficit, lean mass retention",

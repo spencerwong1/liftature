@@ -155,7 +155,13 @@ def ingest() -> None:
 
     # embed the title and section with the text, so each passage keeps its context
     passages = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
-    vectors = np.array(list(embedder().passage_embed(passages)))
+    # small batches keep memory low (the default of 256 used about 1.5 GB on a laptop)
+    vectors = []
+    for vector in embedder().passage_embed(passages, batch_size=16):
+        vectors.append(vector)
+        if len(vectors) % 200 == 0:
+            print(f"Embedded {len(vectors)} of {len(passages)} passages", flush=True)
+    vectors = np.array(vectors)
 
     # one transaction: if anything fails, the old data stays as it was
     with connect() as db, db.cursor() as cursor:
@@ -217,6 +223,18 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
+def retrieve_spread(query: str, pool: int = 60, per_paper: int = 3, keep: int = 30) -> list[dict]:
+    """The closest passages, at most a few from any one paper, so big reviews can't fill every place."""
+    taken, spread = {}, []
+    for c in retrieve(query, k=pool):
+        if taken.get(c["id"], 0) < per_paper:
+            taken[c["id"]] = taken.get(c["id"], 0) + 1
+            spread.append(c)
+        if len(spread) == keep:
+            break
+    return spread
+
+
 def find_papers(
     query: str, limit: int = 5, use_reranker: bool = True, report=lambda step, line=True: None
 ) -> list[dict]:
@@ -237,7 +255,7 @@ def _find_papers(query: str, limit: int, use_reranker: bool, report) -> list[dic
     papers = {}
     # look wide so one paper can't fill every place; closest first keeps papers in order
     report("Running a semantic search of the literature")
-    candidates = retrieve(query, k=30)
+    candidates = retrieve_spread(query)
     report(f"Retrieved {len(candidates)} candidate passages")
     if use_reranker:
         report("Reranking passages with a cross-encoder")

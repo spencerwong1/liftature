@@ -194,11 +194,12 @@ def bug_report() -> None:
                 if state.report_attach:
                     result = state.result or {}
                     answer = (result.get("summary") or {}).get("short_answer")
-                    st.text_area("Your question", value=last, disabled=True, height=68, key=f"report_q_{hash(last)}")
-                    if answer:
-                        st.text_area("The answer", value=answer, disabled=True, height=110, key=f"report_a_{hash(answer)}")
-                    elif result.get("kind") == "error":
-                        st.caption("This question ended in an error, which is also sent.")
+                    with st.expander("See what will be sent"):  # closed, so the form stays short on a phone
+                        st.text_area("Your question", value=last, disabled=True, height=68, key=f"report_q_{hash(last)}")
+                        if answer:
+                            st.text_area("The answer", value=answer, disabled=True, height=110, key=f"report_a_{hash(answer)}")
+                        elif result.get("kind") == "error":
+                            st.caption("This question ended in an error, which is also sent.")
             st.text_input(
                 "Email, only if you want a reply (optional)", key="report_contact",
                 max_chars=feedback.MAX_CONTACT, placeholder="you@example.com",

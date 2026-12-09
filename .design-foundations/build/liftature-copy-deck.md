@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (132 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (133 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -115,6 +115,7 @@ The code strings that still use the old jargon words, in `src/rag.py` and `src/a
 | report_message_label | What happened? |
 | report_message_placeholder | What you did, what you expected and what you got. |
 | report_attach | Include my last question and the answer |
+| report_sent_preview | See what will be sent |
 | report_question_label | Your question |
 | report_answer_label | The answer |
 | report_error_note | This question ended in an error, which is also sent. |

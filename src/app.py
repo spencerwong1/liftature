@@ -142,11 +142,27 @@ if submitted:
         if not rag.claim_question(DAILY_LIMIT):
             st.warning("The app has reached today's question limit. Please come back tomorrow.")
             st.stop()
-        with st.spinner("Reading the research..."), observe("question", input=question) as trace:
-            query = expand(question)
-            papers = rag.find_papers(query)
-            summary = rag.summarise(question, papers)
-            trace.update(output=summary["short_answer"])
+        progress = st.empty()  # holds the live steps, cleared once the answer is ready
+        with progress.status("Working on it...", expanded=True) as status:
+
+            def step(text: str, line: bool = True) -> None:
+                """Show what's happening: in the heading, and as a new line unless it's a counter."""
+                status.update(label=f"{text}...", expanded=True)
+                if line:
+                    st.write(text)
+
+            with observe("question", input=question) as trace:
+                step("Translating gym words into research terms")
+                query = expand(question)
+                papers = rag.find_papers(query, report=step)
+                step(f"Reading {len(papers)} papers")
+                for paper in papers:
+                    st.caption(f"{paper['title']} ({paper['year']})")
+                step("Claude is reading and comparing them")
+                summary = rag.summarise(question, papers, report=step)
+                step("Adding citations and links")
+                trace.update(output=summary["short_answer"])
+        progress.empty()
     except Exception:
         logging.exception("question failed")  # details go to the server log only
         st.error("Something went wrong. Please try again in a moment.")

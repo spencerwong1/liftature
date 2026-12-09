@@ -10,6 +10,9 @@ from pathlib import Path
 
 import rag
 from glossary import expand
+from reader import Profile
+
+READER = Profile(70, 175, 21, "Male", "Moderately active", "Under 1 year", "Muscle size", "Maintain")
 
 EVAL = Path(__file__).resolve().parent.parent / "eval"
 
@@ -21,8 +24,10 @@ def main() -> None:
     for n, case in enumerate(cases, 1):
         print(f"{n}/{len(cases)} {case['question']}")
         papers = rag.find_papers(expand(case["question"]))
-        summary = rag.summarise(case["question"], papers)
+        summary = rag.summarise(case["question"], papers, profile=READER.describe())
         answer = summary["short_answer"]
+        for item in summary["for_you"]:
+            answer += f"\n\n**For you:** {item['suggestion']}  *(might not fit: {item['may_not_fit'] or 'n/a'})*"
         for e in summary["papers"]:
             paper = papers[e["number"] - 1]
             answer += (

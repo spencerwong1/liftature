@@ -245,3 +245,15 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
   a[href^="#source-"]::after { inset: -14px -7px; }
   sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: 8px; }
 }
+
+/* LF-27: report-a-problem button (owner request). A round 48px button fixed at the bottom right (Canvas keeps it opaque
+   in both themes, so text scrolling under it never shows through); its text is read aloud but not shown. The form opens
+   in Streamlit's popover, capped to the screen width on a phone. */
+.st-key-bugreport { position: fixed; right: 20px; bottom: 20px; z-index: 990; width: auto; }
+.st-key-bugreport [data-testid="stPopoverButton"] { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; background: Canvas;
+  border: 1px solid var(--lf-edge); box-shadow: 0 2px 10px color-mix(in srgb, currentColor 18%, transparent); color: var(--lf-accent); }
+.st-key-bugreport [data-testid="stPopoverButton"]:hover, .st-key-bugreport [data-testid="stPopoverButton"]:focus-visible { border-color: var(--lf-accent); background: var(--lf-wash); }
+.st-key-bugreport [data-testid="stPopoverButton"] > div > div:last-child { display: none; }   /* the dropdown arrow: this opens a form, not a menu */
+.st-key-bugreport [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] { font-size: 24px; }
+.st-key-bugreport [data-testid="stPopoverButton"] p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-testid="stPopoverBody"]:has(.st-key-report_send) { width: min(380px, calc(100vw - 32px)); max-height: 80vh; }

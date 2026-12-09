@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (105 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (132 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -95,6 +95,40 @@ The `step_*` rows and `prog_checked` are the new wording for the progress string
 The code strings that still use the old jargon words, in `src/rag.py` and `src/app.py`, are listed in the build-item list at the end of this file.
 
 **Heading rule (one rule):** the heading reads `prog_title` ("Initialising...") until the first step is reported; from then on it is the current step's text followed by "..." (as `src/app.py` `step()` does). So `prog_title` is only the opening state, not a step name.
+
+## Report a problem
+
+| key | text |
+|-----|------|
+| report_button | Report a problem |
+| report_title | Report a problem |
+| report_intro | Tell us what went wrong or what you expected. Reports are saved for the developer to read. Your weight, height and other details are never included. |
+| report_kind_label | What kind of problem is it? |
+| report_kind_placeholder | Choose one |
+| report_kind_1 | Wrong or confusing answer |
+| report_kind_2 | Unexpected or missing papers |
+| report_kind_3 | Something broke or showed an error |
+| report_kind_4 | Slow or stuck |
+| report_kind_5 | Looks wrong on my screen |
+| report_kind_6 | Idea or suggestion |
+| report_kind_7 | Something else |
+| report_message_label | What happened? |
+| report_message_placeholder | What you did, what you expected and what you got. |
+| report_attach | Include my last question and the answer |
+| report_question_label | Your question |
+| report_answer_label | The answer |
+| report_error_note | This question ended in an error, which is also sent. |
+| report_contact_label | Email, only if you want a reply (optional) |
+| report_contact_placeholder | you@example.com |
+| report_send | Send report |
+| report_sent | Sent: thank you. Your report was saved and will be read. |
+| report_not_sent | Not sent: something went wrong while saving it. Try again in a moment. |
+| report_note_kind | Note: choose what kind of problem it is. |
+| report_note_more | Note: tell us a little more about what happened. |
+| report_note_email | Note: that email address does not look right. Fix it, or clear it to send without one. |
+| report_note_cap | Note: you have sent the most reports allowed in one session. Thank you. |
+
+The button is a round icon fixed at the bottom right; its text is read aloud, not shown. The first three kinds, and Slow or stuck, attach the last question and answer by default.
 
 ## Answer
 

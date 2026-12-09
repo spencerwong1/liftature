@@ -8,6 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
+import feedback
 import rag
 import storage
 from glossary import expand
@@ -125,6 +126,87 @@ def notice(text: str, colour: str) -> None:
 
 
 HAIRLINE = '<div style="border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent)"></div>'
+
+
+def send_report() -> None:
+    """Check and save the report form. A callback, so the form can be cleared once it is sent."""
+    state = st.session_state
+    kind, message, contact = state.report_kind, state.report_message.strip(), state.report_contact.strip()
+    if state.get("reports_sent", 0) >= feedback.MAX_REPORTS:
+        state.report_status = ("blue", "Note: you have sent the most reports allowed in one session. Thank you.")
+    elif kind is None:
+        state.report_status = ("blue", "Note: choose what kind of problem it is.")
+    elif len(message) < feedback.MIN_MESSAGE:
+        state.report_status = ("blue", "Note: tell us a little more about what happened.")
+    elif contact and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", contact):
+        state.report_status = ("blue", "Note: that email address does not look right. Fix it, or clear it to send without one.")
+    else:
+        attach = bool(state.get("last_question")) and state.get("report_attach", False)
+        result = state.result or {}
+        summary = result.get("summary") or {}
+        try:
+            feedback.save(
+                kind, message, contact,
+                state.last_question if attach else "",
+                summary.get("short_answer", "") if attach else "",
+                "; ".join(f"{p['title']} ({p['year']})" for p in result.get("papers", [])) if attach else "",
+                result.get("kind", "") if attach else "",
+            )
+        except Exception:
+            logging.exception("report not saved")  # details go to the server log only
+            state.report_status = ("red", "Not sent: something went wrong while saving it. Try again in a moment.")
+            return
+        state.reports_sent = state.get("reports_sent", 0) + 1
+        state.update(report_kind=None, report_message="", report_contact="", report_attach=False)
+        state.report_status = ("green", "Sent: thank you. Your report was saved and will be read.")
+
+
+def pick_report_kind() -> None:
+    """Attach the last question and answer by default when the problem is likely about them."""
+    st.session_state.report_attach = st.session_state.report_kind in feedback.ANSWER_KINDS
+
+
+def bug_report() -> None:
+    """A round button fixed at the bottom right that opens the report form."""
+    state = st.session_state
+    state.setdefault("report_kind", None)
+    state.setdefault("report_message", "")
+    state.setdefault("report_contact", "")
+    state.setdefault("report_attach", False)
+    with st.container(key="bugreport"):
+        with st.popover("Report a problem", icon=":material/bug_report:", help="Report a problem"):
+            st.markdown("**Report a problem**")
+            st.caption(
+                "Tell us what went wrong or what you expected. Reports are saved for the developer to read. "
+                "Your weight, height and other details are never included."
+            )
+            st.selectbox(
+                "What kind of problem is it?", feedback.KINDS, index=None, key="report_kind",
+                placeholder="Choose one", on_change=pick_report_kind,
+            )
+            st.text_area(
+                "What happened?", key="report_message", max_chars=feedback.MAX_MESSAGE, height=120,
+                placeholder="What you did, what you expected and what you got.",
+            )
+            last = state.get("last_question")
+            if last:
+                st.checkbox("Include my last question and the answer", key="report_attach")
+                if state.report_attach:
+                    result = state.result or {}
+                    answer = (result.get("summary") or {}).get("short_answer")
+                    st.text_area("Your question", value=last, disabled=True, height=68, key=f"report_q_{hash(last)}")
+                    if answer:
+                        st.text_area("The answer", value=answer, disabled=True, height=110, key=f"report_a_{hash(answer)}")
+                    elif result.get("kind") == "error":
+                        st.caption("This question ended in an error, which is also sent.")
+            st.text_input(
+                "Email, only if you want a reply (optional)", key="report_contact",
+                max_chars=feedback.MAX_CONTACT, placeholder="you@example.com",
+            )
+            st.button("Send report", type="primary", on_click=send_report, key="report_send")
+            status = state.pop("report_status", None)
+            if status:
+                notice(status[1], status[0])
 
 
 def footer() -> None:
@@ -418,6 +500,8 @@ if "profile" not in st.session_state and saved:
     st.session_state.profile = saved
 
 profile = st.session_state.get("profile")
+if profile is not None or loaded:
+    bug_report()
 if profile is None and not loaded:
     # neutral blank while the browser is asked for saved details, so a returning visitor sees no onboarding flash
     header()
@@ -475,6 +559,7 @@ elif result and result["kind"] == "daily":
 
 if busy:
     st.session_state.asked += 1
+    st.session_state.last_question = st.session_state.running  # so a report can include it
     progress = st.empty()  # holds the live steps, cleared once the answer is ready
     footer()
     st.session_state.result = run_question(st.session_state.running, profile, progress)

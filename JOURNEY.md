@@ -309,3 +309,7 @@ Owner decisions (open):
 - Age has no upper limit. Add one (see the age-bounds build item)?
 - Corpus (`src/collect.py` EXCLUDE drops "older", "elderly", "patients"; a "who it's for" topic group exists): review against the unbiased-tool rule.
 - `limit_daily` says "resets each day" until the database timezone is confirmed. Once it is, restore "midnight UTC"?
+
+## Report a problem (owner request, built)
+
+A round bug button is fixed at the bottom right of every page once the visitor has details. It opens a form: kind of problem (a dropdown of seven), what happened, an optional email for a reply, and, when a question has been asked, a tick box to include the last question and answer. The box is ticked by default for answer, paper, error and slowness problems and shows the question and answer read-only, so the visitor sees exactly what is sent. Weight, height and other details are never included. Reports are saved in the `feedback` table in Neon and read with `python src/feedback.py`. A visitor can send five reports per session. Copy: the `report_*` rows of the copy deck.

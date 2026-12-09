@@ -23,3 +23,16 @@ CREATE TABLE IF NOT EXISTS daily_usage (
   day date PRIMARY KEY,
   questions int NOT NULL
 );
+
+-- reports from the "Report a problem" button; created on first use too (see src/feedback.py)
+CREATE TABLE IF NOT EXISTS feedback (
+  id bigserial PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  kind text NOT NULL,
+  message text NOT NULL,
+  contact text,
+  question text,
+  answer text,
+  papers text,
+  outcome text
+);

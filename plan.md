@@ -12,8 +12,8 @@ explain in interviews.
     Europe PMC -> papers.csv -> XML -> clean text -> passages -> embeddings -> Postgres
 
     QUERY (on the web app)
-    question + glossary terms -> embedding -> 30 closest passages -> reranker
-    -> up to 5 papers + abstracts -> Claude -> short answer, one block per paper
+    question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
+    -> reranker -> up to 5 papers + abstracts -> Claude -> short answer, one block per paper
 
 ## Tech stack
 
@@ -30,18 +30,22 @@ explain in interviews.
 
 ## Done
 
-- Collect, filter, download, chunk and ingest 53 papers
-- Search: glossary expansion, reranker, up to 5 papers with a few passages each
+- Collect, filter, download, chunk and ingest 102 papers (4,585 passages)
+- Search: glossary expansion, per-paper cap (spreads the 30 passages across more papers), reranker, up to 5 papers with a few passages each
+- Search quality: share of related papers reaching the top 5 went from 69% to 82% on clean questions (62% on casual wording); the free eval gives right paper in the top 5 for 100% of `questions.csv` and 80% of the held-out set
 - Answers: fixed format, short answer with one overall range, superscript citations,
   referral for pain and drug questions
-- App: onboarding saved in the browser, example questions, live progress, question limits
-- Deployed; auto-reload off
+- App: onboarding saved in the browser, example questions, question limits
+- UI revamp (light and dark theme, serif short answer, wordmark, clearer source blocks, live progress list with spinner, worked-out figures highlighted); design notes in `DESIGN.md` and `JOURNEY.md`
+- Deployed from `main` (2026-12-10); auto-reload off
 - Test sets: `src/evaluate.py` (search) and `src/test_answers.py` (answers)
 - Tried and not used: query rewriting. Decided against: semantic chunking
 
 ## To do
 
 ### Next
+- [ ] Ask one real question on the deployed app to check the new interface and progress steps end to end (costs one Claude call)
+- [ ] Update the README (still says 27 questions and 53 papers)
 - [ ] Make the app public and share it with gym friends
 - [ ] Collect badly answered questions from Langfuse
 
@@ -56,12 +60,18 @@ explain in interviews.
 - [ ] README: architecture diagram and live link
 - [ ] Add Liftature to my website
 
+### Open product decisions
+- [ ] The visit limit resets when the page is refreshed
+- [ ] The daily limit message has no clock time
+- [ ] Onboarding dropdown defaults (sex starts on "Prefer not to say")
+- [ ] Underweight users silently lose the "for you" section
+- [ ] The paper filter in `collect.py` excludes "older", "elderly" and "patients", which conflicts with the unbiased-tool rule
+
 ### Later
 - [ ] Bring back the personalised recommendation (paused; details are collected but only age is used)
 - [ ] Hybrid (keyword + vector) search
 - [ ] Rank meta-analyses above weaker studies
 - [ ] Optional: only send papers whose reranker score clears a cut-off (or sits near the best one), instead of always 5. Saves a little cost and may cut stray figures; Claude already filters well, so test first with the stretched-range questions
-- [ ] UI revamp, chat-style
 - [ ] Short practical guides I write myself, labelled separately from research
 
 ### Accounts and paywall

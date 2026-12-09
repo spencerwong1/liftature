@@ -155,7 +155,13 @@ def ingest() -> None:
 
     # embed the title and section with the text, so each passage keeps its context
     passages = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
-    vectors = np.array(list(embedder().passage_embed(passages)))
+    # small batches keep memory low (the default of 256 used about 1.5 GB on a laptop)
+    vectors = []
+    for vector in embedder().passage_embed(passages, batch_size=16):
+        vectors.append(vector)
+        if len(vectors) % 200 == 0:
+            print(f"Embedded {len(vectors)} of {len(passages)} passages", flush=True)
+    vectors = np.array(vectors)
 
     # one transaction: if anything fails, the old data stays as it was
     with connect() as db, db.cursor() as cursor:

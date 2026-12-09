@@ -19,9 +19,10 @@ MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
 
 EXAMPLES = [
-    "How much protein should I eat?",
+    "How much protein do I need to build muscle?",
+    "How many sets per muscle each week?",
+    "Is creatine worth taking?",
     "How long should I rest between sets?",
-    "How much creatine should I take?",
 ]
 
 # what a technical study label means; shown under the evidence line the first time it appears
@@ -258,7 +259,7 @@ def use_example() -> None:
 
 
 def examples() -> None:
-    st.pills("Not sure what to ask? Try one.", EXAMPLES, key="example", on_change=use_example)
+    st.pills("Try asking", EXAMPLES, key="example", on_change=use_example)
 
 
 def run_question(question: str, profile: Profile, progress) -> dict:

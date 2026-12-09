@@ -527,7 +527,9 @@ with st.form("ask", border=False):
         key="question",
         max_chars=MAX_CHARS,
         placeholder="Ask anything about lifting",
-        disabled=busy or paused,
+        # not disabled while a question runs: Streamlit treats a changed `disabled` as a new widget and
+        # empties it, which lost the question. Ask is disabled instead, so nothing can be sent meanwhile.
+        disabled=paused,
     )
     submitted = button.form_submit_button("Ask", type="primary", disabled=busy or paused, width="stretch")
 st.caption("Questions and answers are logged to improve the app.")

@@ -34,6 +34,8 @@ GLOSSES = {
     "randomised trial": "A randomised trial puts people into groups by chance so the groups can be compared.",
 }
 
+ABOUT_URL = "https://spencerwong1.github.io/"
+
 FOOTER = (
     "Answers come from free-to-read (open-access) research, with a link to each paper. "
     "This is general information, not medical advice. "
@@ -215,6 +217,7 @@ def footer() -> None:
     st.space(12)
     st.html(HAIRLINE)
     st.caption(FOOTER)
+    st.link_button("About me", ABOUT_URL, type="tertiary", icon=":material/person:")  # opens in a new tab
 
 
 def header(details: Profile | None = None, busy: bool = False) -> None:

@@ -290,6 +290,21 @@ from its introduction.
 - limits: the most important limits, at most 35 words.
 Write "Not stated" if the text doesn't say. Never guess.
 
+for_you: only when a <reader_profile> is supplied and the question isn't medical (see below); \
+otherwise return an empty list. At most three items, each applying a finding from the papers to \
+this reader. Don't add advice that no paper supports.
+- suggestion: one or two sentences, at most 45 words, ending with a citation. Where a paper gives \
+a figure per kg of body weight, work it out once for the reader's weight (the per-kg figure times \
+their weight) and show the figure it came from, like "1.6-2.2 g/kg x 70 kg = 112-154 g". If the \
+research gives a range, always give the whole range, never a single number picked from it; if it \
+gives one exact figure, give that figure. Fit it to their training goal and experience. If the \
+papers don't cover their goal, or the evidence is unclear, say so instead of advising. Don't \
+turn "unclear" into advice.
+- may_not_fit: one sentence, at most 30 words, naming where the people studied or the research \
+differ from this reader (age, sex, experience, goal, health), such as "Studied mostly untrained \
+men; you are a woman with over a year of lifting". If they match the people studied, return an \
+empty string.
+
 Citations: put them only at the end of the sentence they support, like "... [1]" or "... [1][3]". \
 Never name a paper by its number inside a sentence: not "Paper 1 states that", "Paper [2] found" \
 or "Papers 1 and 3". Just state the finding, or say "one review", "a meta-analysis" or "a trial".
@@ -324,8 +339,20 @@ SUMMARY_SCHEMA = {
                 "additionalProperties": False,
             },
         },
+        "for_you": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "suggestion": {"type": "string"},
+                    "may_not_fit": {"type": "string"},
+                },
+                "required": ["suggestion", "may_not_fit"],
+                "additionalProperties": False,
+            },
+        },
     },
-    "required": ["short_answer", "papers"],
+    "required": ["short_answer", "papers", "for_you"],
     "additionalProperties": False,
 }
 
@@ -340,7 +367,9 @@ FIELDS = [
 ]
 
 
-def summarise(question: str, papers: list[dict], report=lambda step, line=True: None) -> dict:
+def summarise(
+    question: str, papers: list[dict], report=lambda step, line=True: None, profile: str | None = None
+) -> dict:
     """Claude's summary in a fixed shape. Titles and links come from our data, not Claude."""
     context = "\n\n".join(
         f'<paper number="{n}" title="{p["title"]}">\n<abstract>\n{p["abstract"]}\n</abstract>\n'
@@ -351,6 +380,8 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
         for n, p in enumerate(papers, 1)
     )
     prompt = f"{context}\n\nQuestion: {question}"
+    # the reader's details go to Claude but are kept out of what is logged
+    message = prompt + (f"\n\n<reader_profile>\n{profile}\n</reader_profile>" if profile else "")
     with observe(
         "summarise", as_type="generation", model="claude-haiku-5-5", input=prompt
     ) as step:
@@ -362,7 +393,7 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
                 "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
             },
             system=SUMMARY_RULES,
-            messages=[{"role": "user", "content": prompt}],
+            messages=[{"role": "user", "content": message}],
         ) as stream:
             written, announced = "", 0
             for piece in stream.text_stream:
@@ -376,8 +407,13 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
                 announced = len(numbers)
             response = stream.get_final_message()
         used = response.usage
+        text = next((b.text for b in response.content if b.type == "text"), "{}")
+        try:  # the suggestions are built from the reader's details, so they aren't logged
+            logged = {k: v for k, v in json.loads(text).items() if k != "for_you"}
+        except ValueError:
+            logged = None
         step.update(
-            output=next((b.text for b in response.content if b.type == "text"), None),
+            output=logged,
             usage_details={"input": used.input_tokens, "output": used.output_tokens},
             # US$ per million tokens for Haiku 5.5
             cost_details={"input": used.input_tokens * 0.1e-6, "output": used.output_tokens * 0.5e-6},
@@ -388,6 +424,7 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
     # drop any paper number that doesn't exist, and repeats
     entries = {e["number"]: e for e in summary["papers"] if 1 <= e["number"] <= len(papers)}
     summary["papers"] = [entries[n] for n in sorted(entries)]
+    summary["for_you"] = [i for i in summary.get("for_you", []) if i["suggestion"].strip()] if profile else []
     renumber(summary, papers)
     return summary
 
@@ -422,6 +459,9 @@ def renumber(summary: dict, papers: list[dict]) -> None:
         return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"  +", " ", text)).strip()
 
     summary["short_answer"] = update(summary["short_answer"])
+    for item in summary["for_you"]:
+        item["suggestion"] = update(item["suggestion"])
+        item["may_not_fit"] = update(item["may_not_fit"])
     for entry in summary["papers"]:
         entry["number"] = new[entry["number"]]
         for _, field in FIELDS:

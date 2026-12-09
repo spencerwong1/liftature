@@ -46,8 +46,8 @@ st.session_state.setdefault("asked", 0)
 def footer() -> None:
     st.caption(
         "Answers come from open-access research, with links. General information, not medical "
-        "advice: see a professional about pain, injury or drugs. Your question is sent to Claude, "
-        "and questions and answers are logged to improve the app. Your details are saved in this "
+        "advice: see a professional about pain, injury or drugs. Your question and details are sent to Claude. "
+        "Questions and answers are logged to improve the app; your details are saved in this "
         "browser, not in our database."
     )
 
@@ -159,7 +159,7 @@ if submitted:
                 for paper in papers:
                     st.caption(f"{paper['title']} ({paper['year']})")
                 step("Claude is reading and comparing them")
-                summary = rag.summarise(question, papers, report=step)
+                summary = rag.summarise(question, papers, report=step, profile=profile.describe())
                 step("Adding citations and links")
                 trace.update(output=summary["short_answer"])
         progress.empty()
@@ -175,6 +175,12 @@ if submitted:
     )
     if entries:
         st.caption(f"Evidence: {rag.evidence_line(summary, papers)}")
+    if summary["for_you"]:
+        st.subheader("What this could mean for you")
+        for item in summary["for_you"]:
+            st.markdown(f"- {link_citations(item['suggestion'], numbers)}", unsafe_allow_html=True)
+            if item["may_not_fit"].strip():
+                st.caption(f"Might not fit you: {item['may_not_fit']}")
     for e in entries:
         n, paper = e["number"], papers[e["number"] - 1]
         # the target a citation scrolls to (only a number goes into the HTML);

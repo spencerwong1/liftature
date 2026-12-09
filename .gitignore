@@ -15,3 +15,6 @@ tests/*.png
 
 # local copy of the deployed secrets
 .streamlit/secrets.toml
+
+# saved test answers
+eval/reports/

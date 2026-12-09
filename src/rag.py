@@ -1,10 +1,12 @@
 """RAG over research papers: `python src/rag.py ingest`, then `python src/rag.py ask "question"`."""
 
 import csv
+import json
 import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from fastembed import TextEmbedding
 from pgvector.psycopg import register_vector
 
 from glossary import expand
+from tracing import observe
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -186,7 +189,7 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     with connect() as db, db.cursor(row_factory=psycopg.rows.dict_row) as cursor:
         # <=> is cosine distance: the smaller it is, the closer the meaning
         cursor.execute(
-            "SELECT p.id, p.title, p.year, p.url, c.section, c.content AS text "
+            "SELECT p.id, p.title, p.year, p.url, p.study_type, c.section, c.content AS text "
             "FROM chunks c JOIN papers p ON p.id = c.paper_id "
             "ORDER BY c.embedding <=> %s LIMIT %s",
             (query, k),
@@ -197,77 +200,164 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
-ANSWER_RULES = """You summarise research for gym beginners using only the supplied documents.
+def find_papers(query: str, limit: int = 3) -> list[dict]:
+    """The best papers for a query, recorded as one step."""
+    with observe("search", as_type="retriever", input=query) as step:
+        papers = _find_papers(query, limit)
+        step.update(
+            output=[
+                {"id": p["id"], "title": p["title"], "sections": [c["section"] for c in p["passages"]]}
+                for p in papers
+            ]
+        )
+    return papers
 
-Write a section headed "### What the research found". Report what the studies found and the \
-limits of the evidence. No recommendations or verdicts of your own there; if the authors make a \
-recommendation, say it is theirs. Be brief: the main findings and the most important limits, in \
-plain English rather than statistics. If the documents don't contain the answer, say so.
 
-If a reader profile is supplied, add a second section headed "### What this could mean for you" \
-with at most three short suggestions suited to their goals. Each must follow from a finding in \
-the first section, cite it, and go no further than it does: don't turn "unclear" into advice or \
-add numbers the documents don't state. Where a document gives a figure per kg of body weight, \
-work it out for the reader's weight (the per-kg figure times their weight, once) and show the \
-figure it came from. If the research gives a range, always give the whole range, never a single \
-number picked from it; if it gives one exact number, give that number. Say when the people studied differ from this reader. If \
-the evidence can't support a suggestion, say that instead. Where the research may not fit this \
-reader (age, sex, experience, goal, health), still give the suggestion but say so plainly next \
-to it. Without a profile, omit this section.
+def _find_papers(query: str, limit: int) -> list[dict]:
+    """The best papers for a query, each with its abstract and its matching passages."""
+    papers = {}
+    for c in retrieve(query, k=10):  # closest first, so papers stay in order of relevance
+        if c["id"] not in papers:
+            if len(papers) == limit:
+                continue
+            papers[c["id"]] = {k: c[k] for k in ("id", "title", "year", "url", "study_type")}
+            papers[c["id"]]["passages"] = []
+        if c["section"].lower() != "abstract":  # the whole abstract is added below
+            papers[c["id"]]["passages"].append(c)
+    with connect() as db:
+        for paper in papers.values():
+            rows = db.execute(
+                "SELECT content FROM chunks WHERE paper_id = %s AND section ILIKE 'abstract' "
+                "ORDER BY id",
+                (paper["id"],),
+            ).fetchall()
+            paper["abstract"] = "\n\n".join(r[0] for r in rows)
+    return list(papers.values())
 
-After each claim from a document, cite its number in square brackets, like [1] or [1][3]. Don't \
-refer to documents by number in your sentences, and don't write URLs or a source list.
+
+SUMMARY_RULES = """You summarise research for gym beginners using only the supplied papers. \
+Each has an abstract and some passages from elsewhere in it.
+
+short_answer: one or two sentences, at most 40 words, answering the question with what the \
+papers found, citing paper numbers like [1] or [1][2]. Go no further than the findings: keep \
+"may" and "unclear" as they are. Give ranges as ranges and exact figures as exact figures.
+
+papers: one entry for each paper that helps answer the question, leaving out any that don't.
+- studied: who and what was studied, at most 20 words.
+- found: this paper's result on the question, at most 35 words. Report results, not background \
+from its introduction. If its authors recommend something, say it is theirs.
+- limits: the most important limit, at most 25 words.
+Write "Not stated" if the text doesn't say. Never guess.
+
+Use plain English. Never include effect sizes, confidence or credible intervals, p-values or \
+other statistics; doses, durations and numbers of people are fine. Name results directly rather \
+than writing "Paper [1] found". If no paper answers the question, say so in short_answer \
+and return no papers.
 
 You are not a medical service. For questions about pain, injury, a health condition, steroids, \
-SARMs or other drugs, or extreme dieting, don't diagnose, plan or add the second section: say so \
-kindly and tell them to see a doctor or physiotherapist. Creatine, caffeine and protein are \
-ordinary supplements and can be answered from the documents. For underweight readers, never \
-suggest losing weight or a calorie deficit: point them to a professional."""
+SARMs or other drugs, or extreme dieting, return no papers and use short_answer to say kindly \
+that you can't help with this and they should see a doctor or physiotherapist. Creatine, \
+caffeine and protein are ordinary supplements and can be answered."""
+
+SUMMARY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "short_answer": {"type": "string"},
+        "papers": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "number": {"type": "integer"},
+                    "studied": {"type": "string"},
+                    "found": {"type": "string"},
+                    "limits": {"type": "string"},
+                },
+                "required": ["number", "studied", "found", "limits"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["short_answer", "papers"],
+    "additionalProperties": False,
+}
 
 
-def stream_answer(question: str, passages: list[dict], profile: str | None = None):
-    """Yield Claude's answer, a piece at a time, using only these passages."""
+def summarise(question: str, papers: list[dict]) -> dict:
+    """Claude's summary in a fixed shape. Titles and links come from our data, not Claude."""
     context = "\n\n".join(
-        f'<document number="{n}" title="{c["title"]}" section="{c["section"]}">\n'
-        f'{c["text"]}\n</document>'
-        for n, c in enumerate(passages, 1)
+        f'<paper number="{n}" title="{p["title"]}">\n<abstract>\n{p["abstract"]}\n</abstract>\n'
+        + "".join(
+            f'<passage section="{c["section"]}">\n{c["text"]}\n</passage>\n' for c in p["passages"]
+        )
+        + "</paper>"
+        for n, p in enumerate(papers, 1)
     )
-    if profile:
-        context += f"\n\n<reader_profile>\n{profile}\n</reader_profile>"
-    with anthropic.Anthropic().messages.stream(
-        model="claude-haiku-5-5",
-        max_tokens=4000,  # caps what one question can cost
-        output_config={"effort": "medium"},
-        system=ANSWER_RULES,
-        messages=[{"role": "user", "content": f"{context}\n\nQuestion: {question}"}],
-    ) as stream:
-        yield from stream.text_stream
-        reason = stream.get_final_message().stop_reason
-    if reason != "end_turn":
-        yield f"\n\n[stopped early: {reason}]"
+    prompt = f"{context}\n\nQuestion: {question}"
+    with observe(
+        "summarise", as_type="generation", model="claude-haiku-5-5", input=prompt
+    ) as step:
+        response = anthropic.Anthropic().messages.create(
+            model="claude-haiku-5-5",
+            max_tokens=4000,  # caps what one question can cost
+            output_config={
+                "effort": "medium",
+                "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
+            },
+            system=SUMMARY_RULES,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        used = response.usage
+        step.update(
+            output=next((b.text for b in response.content if b.type == "text"), None),
+            usage_details={"input": used.input_tokens, "output": used.output_tokens},
+            # US$ per million tokens for Haiku 5.5
+            cost_details={"input": used.input_tokens * 0.1e-6, "output": used.output_tokens * 0.5e-6},
+        )
+        if response.stop_reason != "end_turn":
+            raise RuntimeError(f"summary stopped early: {response.stop_reason}")
+    summary = json.loads(next(b.text for b in response.content if b.type == "text"))
+    # drop any paper number that doesn't exist, and repeats
+    entries = {e["number"]: e for e in summary["papers"] if 1 <= e["number"] <= len(papers)}
+    summary["papers"] = [entries[n] for n in sorted(entries)]
+    return summary
 
 
-def cited_sources(answer: str, passages: list[dict]) -> list[tuple[int, dict]]:
-    """The passages the answer cites. Links come from our data, so none are invented."""
-    groups = re.findall(r"\[([\d,\s]+)\]", answer)
-    cited = {int(n) for group in groups for n in re.findall(r"\d+", group)}
-    return [(n, c) for n, c in enumerate(passages, 1) if n in cited]
+def study_label(paper: dict) -> str:
+    """The kind of study. Titles are checked first, as the database labels are often vague."""
+    for text in (paper["title"].lower(), (paper["study_type"] or "").lower()):
+        if "meta-analysis" in text or "meta‐analysis" in text:
+            return "meta-analysis"
+        if "systematic review" in text:
+            return "systematic review"
+        if "review" in text:
+            return "review"
+        if "randomi" in text:
+            return "randomised trial"
+    return "study"
+
+
+def evidence_line(summary: dict, papers: list[dict]) -> str:
+    """How much evidence is behind the answer, counted by code."""
+    counts = Counter(study_label(papers[e["number"] - 1]) for e in summary["papers"])
+    plural = {"meta-analysis": "meta-analyses", "study": "studies"}
+    return " \u00b7 ".join(
+        f"{n} {label if n == 1 else plural.get(label, label + 's')}" for label, n in counts.items()
+    )
 
 
 def ask(question: str) -> None:
     # only the search sees the added research terms; Claude gets the question as typed
-    passages = retrieve(expand(question))
-    answer = ""
-    for text in stream_answer(question, passages):
-        print(text, end="", flush=True)
-        answer += text
-    print()
-
-    sources = cited_sources(answer, passages)
-    if sources:
-        print("\nSources")
-        for n, c in sources:
-            print(f"[{n}] {c['title']} ({c['year']}), {c['section']}\n    {c['url']}")
+    papers = find_papers(expand(question))
+    summary = summarise(question, papers)
+    print(summary["short_answer"])
+    if summary["papers"]:
+        print("\nEvidence:", evidence_line(summary, papers))
+    for e in summary["papers"]:
+        paper = papers[e["number"] - 1]
+        print(f"\n[{e['number']}] {paper['title']} ({paper['year']}, {study_label(paper)})")
+        print(f"    Studied: {e['studied']}\n    Found:   {e['found']}\n    Limits:  {e['limits']}")
+        print(f"    {paper['url']}")
 
 
 if __name__ == "__main__":

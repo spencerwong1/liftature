@@ -1,0 +1,51 @@
+"""Remember the onboarding details in the visitor's own browser (localStorage)."""
+
+import json
+from dataclasses import asdict
+
+import streamlit as st
+
+from reader import ACTIVITY, DIET_GOALS, EXPERIENCE, SEXES, TRAINING_GOALS, Profile
+
+_JS = """
+export default ({ data, setStateValue }) => {
+  const key = "liftature_profile"
+  try {
+    if (data.forget) localStorage.removeItem(key)
+    else if (data.save) localStorage.setItem(key, data.save)
+    setStateValue("saved", localStorage.getItem(key) || "")
+  } catch (e) {
+    setStateValue("saved", "")  // storage blocked: the app still works, just forgets
+  }
+}
+"""
+_component = st.components.v2.component("browser_storage", js=_JS)
+
+
+def parse(text: str) -> Profile | None:
+    """A profile from saved text, or None if it's missing, old or has been tampered with."""
+    try:
+        p = Profile(**json.loads(text))
+        valid = (
+            30 <= p.weight_kg <= 250
+            and 120 <= p.height_cm <= 230
+            and 13 <= p.age <= 100
+            and p.sex in SEXES
+            and p.activity in ACTIVITY
+            and p.experience in EXPERIENCE
+            and p.training_goal in TRAINING_GOALS
+            and p.diet_goal in DIET_GOALS
+        )
+    except (TypeError, ValueError):
+        return None
+    return p if valid else None
+
+
+def sync(profile: Profile | None, forget: bool) -> Profile | None:
+    """Save or clear the browser's copy, and return what it holds (None until it has loaded)."""
+    result = _component(
+        key="browser_storage",
+        data={"save": json.dumps(asdict(profile)) if profile else None, "forget": forget},
+        on_saved_change=lambda: None,
+    )
+    return None if forget else parse(result.get("saved") or "")

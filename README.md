@@ -8,12 +8,12 @@ recovery, and get a summary of open-access research with links, then suggestions
 ## How it works
 
     Build:  Europe PMC -> papers.csv -> XML -> passages -> embeddings -> Postgres (pgvector)
-    Ask:    question + glossary terms -> embedding -> closest 4 passages -> Claude -> answer + links
+    Ask:    question + glossary terms -> embedding -> closest passages -> up to 3 papers + abstracts -> Claude -> fixed-format summary
 
 - **Sources:** CC BY papers, mostly reviews and meta-analyses, hand-filtered for healthy adults.
 - **Chunking:** by section, then whole paragraphs up to about 1,200 characters.
 - **Embeddings:** `BAAI/bge-small-en-v1.5`, run locally.
-- **Answers:** Claude Haiku 5.5. It cites passage numbers and the code adds the links,
+- **Answers:** Claude Haiku 5.5. It returns a short answer and, per paper, who was studied, what was found and the limits. The code adds titles, study types and links,
   so it can't invent a URL.
 
 ## Retrieval scores
@@ -65,8 +65,11 @@ then download and ingest again.
     src/download.py     fetch full text
     src/rag.py          parse, chunk, store, search, answer
     src/app.py          web page
+    src/tracing.py      log questions to Langfuse
+    src/storage.py      remember details in the visitor's browser
     src/reader.py       onboarding details and safety limits
     src/evaluate.py     score retrieval
+    src/test_answers.py save answers to test questions for marking
     src/glossary.py     gym phrases -> research terms
     schema.sql          database tables
     data/papers.csv     candidate papers; keep=y rows are used

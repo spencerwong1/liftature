@@ -81,7 +81,7 @@ Steps 1-7 work on 16 papers. Scale towards about 100 as gaps show up.
 ### A. Shorter answers
 - [ ] "What this could mean for you" first (2-3 bullets), then research (3 bullets and one line on limits), about 150 words
 - [ ] Keep ranges, mismatch warnings and safety rules; retest rest, cardio and creatine for overclaiming
-- [ ] Consider collapsing the passages under "How this was found" (currently always open by choice)
+- [x] Removed "How this was found"; each paper links to the source, and Langfuse records what was retrieved
 
 ### B. UI revamp
 - [ ] Chat-style layout, with onboarding as a clean first screen

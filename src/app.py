@@ -6,15 +6,17 @@ import re
 import streamlit as st
 
 import rag
+import storage
 from glossary import expand
 from reader import ACTIVITY, DIET_GOALS, EXPERIENCE, SEXES, TRAINING_GOALS, Profile
+from tracing import observe
 
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per visit
 DAILY_LIMIT = 100  # all visitors together; resets at midnight UTC
 
 def link_citations(answer: str, numbers: set[int]) -> str:
-    """Turn [1] or [1, 3] into links that jump to that entry under Sources."""
+    """Turn [1] or [1, 3] into links that jump to that paper."""
 
     def link(match: re.Match) -> str:
         found = [int(n) for n in re.findall(r"\d+", match.group())]
@@ -31,24 +33,34 @@ st.markdown("**Lifting, according to the literature.**")
 st.caption(
     "Answers beginner lifting questions from open-access research, with links. "
     "General information, not medical advice: see a professional about pain, injury or drugs. "
-    "Your question and details are sent to Claude. Your details aren't saved."
+    "Your question is sent to Claude, and questions and answers are logged to improve the app. Your details are saved in this browser, not in our database."
 )
 
 st.session_state.setdefault("asked", 0)
 
 
-def onboarding() -> None:
-    st.subheader("First, about you")
+def onboarding(current: Profile | None) -> None:
+    st.subheader("About you" if current else "First, about you")
     with st.form("about_you"):
         left, right = st.columns(2)
-        weight = left.number_input("Weight (kg)", 30.0, 250.0, value=None)
-        height = right.number_input("Height (cm)", 120.0, 230.0, value=None)
-        age = left.number_input("Age", 13, 100, value=None, step=1)
-        sex = right.selectbox("Sex", SEXES)
-        activity = left.selectbox("Activity level", ACTIVITY)
-        experience = right.selectbox("Lifting experience", EXPERIENCE)
-        training = left.selectbox("Training goal", TRAINING_GOALS)
-        diet = right.selectbox("Diet goal", DIET_GOALS)
+        def number(column, label, low, high, name, **extra):
+            return column.number_input(
+                label, low, high, value=getattr(current, name, None), **extra
+            )
+
+        def choice(column, label, options, name):
+            return column.selectbox(
+                label, options, index=options.index(getattr(current, name, options[0]))
+            )
+
+        weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg")
+        height = number(right, "Height (cm)", 120.0, 230.0, "height_cm")
+        age = number(left, "Age", 13, 100, "age", step=1)
+        sex = choice(right, "Sex", SEXES, "sex")
+        activity = choice(left, "Activity level", ACTIVITY, "activity")
+        experience = choice(right, "Lifting experience", EXPERIENCE, "experience")
+        training = choice(left, "Training goal", TRAINING_GOALS, "training_goal")
+        diet = choice(right, "Diet goal", DIET_GOALS, "diet_goal")
         if st.form_submit_button("Continue"):
             if None in (weight, height, age):
                 st.warning("Please fill in your weight, height and age.")
@@ -56,15 +68,27 @@ def onboarding() -> None:
                 st.session_state.profile = Profile(
                     weight, height, int(age), sex, activity, experience, training, diet
                 )
+                st.session_state.editing = st.session_state.forget = False
                 st.rerun()
 
 
-if "profile" not in st.session_state:
-    onboarding()
+st.session_state.setdefault("editing", False)
+st.session_state.setdefault("forget", False)
+saved = storage.sync(st.session_state.get("profile"), st.session_state.forget)
+if "profile" not in st.session_state and saved:
+    st.session_state.profile = saved
+
+profile = st.session_state.get("profile")
+if profile is None or st.session_state.editing:
+    onboarding(profile)
     st.stop()
-profile = st.session_state.profile
-if st.button("Edit my details"):
+left, right = st.columns(2)
+if left.button("Edit my details"):
+    st.session_state.editing = True
+    st.rerun()
+if right.button("Forget my details"):
     del st.session_state.profile
+    st.session_state.forget = True
     st.rerun()
 
 with st.form("ask"):
@@ -83,32 +107,36 @@ if submitted and question.strip():
         if not rag.claim_question(DAILY_LIMIT):
             st.warning("The app has reached today's question limit. Please come back tomorrow.")
             st.stop()
-        with st.spinner("Searching the research..."):
+        with st.spinner("Reading the research..."), observe("question", input=question) as trace:
             query = expand(question)
-            passages = rag.retrieve(query)
-        area = st.empty()
-        answer = area.write_stream(rag.stream_answer(question, passages, profile.describe()))
+            papers = rag.find_papers(query)
+            summary = rag.summarise(question, papers)
+            trace.update(output=summary["short_answer"])
     except Exception:
         logging.exception("question failed")  # details go to the server log only
         st.error("Something went wrong. Please try again in a moment.")
         st.stop()
 
-    sources = rag.cited_sources(answer, passages)
-    # once the answer has finished streaming, redraw it with clickable citations
-    area.markdown(link_citations(answer, {n for n, _ in sources}))
-    if sources:
-        st.subheader("Sources")
-        for n, c in sources:
-            # the target a citation scrolls to (only a number goes into the HTML)
-            st.markdown(
-                # scroll-margin stops Streamlit's top bar covering the source
-                f'<div id="source-{n}" style="scroll-margin-top: 5rem"></div>',
-                unsafe_allow_html=True,
-            )
-            st.markdown(f"**[{n}]** [{c['title']}]({c['url']}) ({c['year']}), {c['section']}")
-
-    st.subheader("How this was found")  # always shown
-    st.write("Searched for:", query)
-    for n, c in enumerate(passages, 1):
-        st.markdown(f"**[{n}] {c['title']}**: {c['section']}")
-        st.text(c["text"])
+    entries = summary["papers"]
+    numbers = {e["number"] for e in entries}
+    st.markdown(f"**{link_citations(summary['short_answer'], numbers)}**")
+    if profile.age < 18 and entries:  # set by code, so it can't be left out
+        st.warning(
+            "You're under 18 and research like this is mostly in adults. Take it with a grain "
+            "of salt and check with a parent and doctor, especially about supplements."
+        )
+    if entries:
+        st.caption(f"Evidence: {rag.evidence_line(summary, papers)}")
+    for e in entries:
+        n, paper = e["number"], papers[e["number"] - 1]
+        # the target a citation scrolls to (only a number goes into the HTML);
+        # scroll-margin stops Streamlit's top bar covering it
+        st.markdown(
+            f'<div id="source-{n}" style="scroll-margin-top: 5rem"></div>',
+            unsafe_allow_html=True,
+        )
+        with st.expander(f"[{n}] {paper['title']} ({paper['year']}, {rag.study_label(paper)})"):
+            st.markdown(f"**Studied:** {e['studied']}")
+            st.markdown(f"**Found:** {e['found']}")
+            st.markdown(f"**Limits:** {e['limits']}")
+            st.markdown(f"[Read the paper]({paper['url']})")

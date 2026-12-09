@@ -28,7 +28,6 @@ with sync_playwright() as p:
 
     citation = page.locator('a[href^="#source-"]').first
     citation.wait_for(timeout=120_000)  # links appear once the answer has finished
-    expect(page.get_by_text("How this was found")).to_be_visible()
 
     target = citation.get_attribute("href")
     pages_before = len(browser.contexts[0].pages)
@@ -36,6 +35,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)  # let the scroll finish
 
     assert len(browser.contexts[0].pages) == pages_before, "the citation opened a new tab"
+    expect(page.get_by_text("Evidence:")).to_be_visible()
     anchor = page.locator(target)
     entry_top = anchor.evaluate(
         "e => e.closest('[data-testid=stElementContainer]').nextElementSibling.getBoundingClientRect().top"

@@ -60,6 +60,7 @@ explain in interviews.
 - [ ] Bring back the personalised recommendation (paused; details are collected but only age is used)
 - [ ] Hybrid (keyword + vector) search
 - [ ] Rank meta-analyses above weaker studies
+- [ ] Optional: only send papers whose reranker score clears a cut-off (or sits near the best one), instead of always 5. Saves a little cost and may cut stray figures; Claude already filters well, so test first with the stretched-range questions
 - [ ] UI revamp, chat-style
 - [ ] Short practical guides I write myself, labelled separately from research
 

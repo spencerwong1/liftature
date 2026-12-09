@@ -383,7 +383,7 @@ st.set_page_config(page_title="Liftature", page_icon=str(Path(__file__).parent.p
 # comments are dropped: the sanitiser empties a style block whose comments contain "<"
 css = re.sub(r"/\*.*?\*/", "", Path(__file__).with_name("liftature.css").read_text(), flags=re.S)
 # Streamlit 1.68 puts the caption's 0.6 opacity on the container itself, not the inner element LF-4 resets
-caption_fix = '[data-testid="stCaptionContainer"] { opacity: 1; } .lf-wordmark { font-size: 48px; gap: 16px; }'
+caption_fix = '[data-testid="stCaptionContainer"] { opacity: 1; }'
 # owner review: hide the built-in "Press Enter to submit form" hint and the 0/300 counter; max_chars still enforces the limit
 caption_fix += ' [data-testid="InputInstructions"] { display: none; }'
 # owner review: drop the running indicator (the swimmer and Stop) at the top right

@@ -47,8 +47,8 @@
 }
 
 /* LF-1: serif on the two non-heading elements (theme.headingFont only reaches h1-h6). */
-.lf-wordmark { display: flex; align-items: center; gap: 12px; margin: 0;
-  font-family: var(--lf-font-serif); font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: 0.015em; }
+.lf-wordmark { display: flex; align-items: center; gap: 16px; margin: 0;
+  font-family: var(--lf-font-serif); font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: 0.015em; }
 .lf-wordmark .lf-bar   { fill: currentColor; }
 .lf-wordmark .lf-plate { fill: var(--lf-accent); }
 .lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
@@ -224,3 +224,24 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
    the accessibility tree and in copied text, takes no space, and does not change the mark's underline or hit area. */
 .lf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; }
+
+/* LF-25: phone layout (Streamlit itself stacks columns at 640px, so the same breakpoint). Checked at 360, 375, 390 and
+   430px wide. The wordmark is smaller and kept on one line; the header stacks so "My details" can never sit under it;
+   the short answer drops from 30px to 24px (at 30px two sentences took five lines of a 328px column); an opened source
+   gives its text more width. */
+@media (max-width: 640px) {
+  .lf-wordmark { font-size: 38px; gap: 12px; white-space: nowrap; }
+  .lf-wordmark > span[aria-hidden="true"] { zoom: 0.8; }
+  [data-testid="stHorizontalBlock"]:has(.lf-wordmark) { flex-direction: column; align-items: flex-start; gap: 4px; }
+  [data-testid="stHorizontalBlock"]:has(.lf-wordmark) > * { flex: 0 0 auto; }   /* Streamlit sizes the wordmark block 144px in a row; in a column that became 144px of height */
+  .lf-short-answer { font-size: 24px; line-height: 1.5; }
+  [class*="st-key-source-"] [data-testid="stExpanderDetails"] { margin-left: 6px; padding: 12px 0 24px 14px; }
+  .lf-fields dt { margin-top: 16px; padding-top: 16px; }
+}
+
+/* LF-26: touch screens. The citation mark's hit area grows to about 40px tall (the line pitch of the short answer), and
+   neighbouring marks get a little more room so two taps cannot land on the wrong one. */
+@media (pointer: coarse) {
+  a[href^="#source-"]::after { inset: -14px -7px; }
+  sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: 8px; }
+}

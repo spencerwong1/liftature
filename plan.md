@@ -13,7 +13,7 @@ explain in interviews.
 
     QUERY (on the web app)
     question + glossary terms -> embedding -> 30 closest passages -> reranker
-    -> up to 5 papers + abstracts -> Claude -> short answer, any disagreement, one block per paper
+    -> up to 5 papers + abstracts -> Claude -> short answer, one block per paper
 
 ## Tech stack
 
@@ -33,7 +33,7 @@ explain in interviews.
 - Collect, filter, download, chunk and ingest 53 papers
 - Search: glossary expansion, reranker, up to 5 papers with a few passages each
 - Answers: fixed format, short answer with one overall range, superscript citations,
-  flag when results differ, referral for pain and drug questions
+  referral for pain and drug questions
 - App: onboarding saved in the browser, example questions, live progress, question limits
 - Deployed; auto-reload off
 - Test sets: `src/evaluate.py` (search) and `src/test_answers.py` (answers)

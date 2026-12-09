@@ -290,18 +290,9 @@ from its introduction.
 - limits: the most important limits, at most 35 words.
 Write "Not stated" if the text doesn't say. Never guess.
 
-disagreement: compare what the papers you listed found on the question.
-- type "conflict": they address the same outcome in similar people and reach opposite or clearly \
-incompatible results.
-- type "explained": their results about whether something works, or which is better, differ, and a difference in who was studied, what was \
-measured, dose or method is a likely reason.
-- type "none": they broadly agree, address different questions, fewer than two papers bear on it, \
-or they only give different amounts, ranges or targets (how much, how many, how long), which \
-short_answer already combines into one range. Use this when unsure. A paper finding "no clear effect" does not by itself conflict with one \
-finding a small effect.
-For "conflict" or "explained": explanation is one short sentence of at most 20 words saying what differs \
-and, for "explained", the possible reason, without paper numbers. side_a and side_b are the paper \
-numbers on each side. For "none", leave explanation empty and both sides empty.
+Citations: put them only at the end of the sentence they support, like "... [1]" or "... [1][3]". \
+Never name a paper by its number inside a sentence: not "Paper 1 states that", "Paper [2] found" \
+or "Papers 1 and 3". Just state the finding, or say "one review", "a meta-analysis" or "a trial".
 
 Use plain English. Never include effect sizes, confidence or credible intervals, p-values or \
 other statistics; doses, durations and numbers of people are fine. Name results directly rather \
@@ -333,19 +324,8 @@ SUMMARY_SCHEMA = {
                 "additionalProperties": False,
             },
         },
-        "disagreement": {
-            "type": "object",
-            "properties": {
-                "type": {"type": "string", "enum": ["none", "explained", "conflict"]},
-                "explanation": {"type": "string"},
-                "side_a": {"type": "array", "items": {"type": "integer"}},
-                "side_b": {"type": "array", "items": {"type": "integer"}},
-            },
-            "required": ["type", "explanation", "side_a", "side_b"],
-            "additionalProperties": False,
-        },
     },
-    "required": ["short_answer", "papers", "disagreement"],
+    "required": ["short_answer", "papers"],
     "additionalProperties": False,
 }
 
@@ -408,21 +388,18 @@ def summarise(question: str, papers: list[dict], report=lambda step, line=True: 
     # drop any paper number that doesn't exist, and repeats
     entries = {e["number"]: e for e in summary["papers"] if 1 <= e["number"] <= len(papers)}
     summary["papers"] = [entries[n] for n in sorted(entries)]
-    summary["disagreement"] = check_disagreement(summary)
     renumber(summary, papers)
     return summary
 
 
-def check_disagreement(summary: dict) -> dict | None:
-    """Claude's flag, kept only if it sets two different papers used in the answer against each other."""
-    flag = summary["disagreement"]
-    used = {e["number"] for e in summary["papers"]}
-    side_a, side_b = set(flag["side_a"]) & used, set(flag["side_b"]) & used
-    if flag["type"] == "none" or not flag["explanation"].strip() or side_a & side_b:
-        return None
-    if not (side_a and side_b):
-        return None
-    return {**flag, "side_a": sorted(side_a), "side_b": sorted(side_b)}
+def drop_named_papers(text: str) -> str:
+    """Safety net: "Paper [3] says..." or "Papers 1 and 2..." becomes "One paper says...".
+
+    Claude is told not to name papers by number, and the numbers would be wrong after renumbering.
+    """
+    number = r"\[?\d+\]?"
+    text = re.sub(rf"\b[Pp]apers? {number}(?:\s*(?:,|and|&)\s*{number})*", "\x00", text)
+    return re.sub(r"(^|[.!?]\s+)\x00", lambda m: m.group(1) + "One paper", text).replace("\x00", "one paper")
 
 
 def renumber(summary: dict, papers: list[dict]) -> None:
@@ -439,19 +416,12 @@ def renumber(summary: dict, papers: list[dict]) -> None:
 
     cite = r"\[\d+(?:\s*,\s*\d+)*\]"
 
-    def swap_named(match: re.Match) -> str:  # "Paper 3 found..." written out in words
-        number = int(match.group(2))
-        return f"{match.group(1)} {new[number]}" if number in new else match.group()
-
     def update(text: str) -> str:
-        return re.sub(r"\b([Pp]aper) (\d+)\b", swap_named, re.sub(cite, swap, text))
+        text = drop_named_papers(text)
+        text = re.sub(cite, swap, text)
+        return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"  +", " ", text)).strip()
 
     summary["short_answer"] = update(summary["short_answer"])
-    flag = summary.get("disagreement")
-    if flag:
-        flag["explanation"] = update(flag["explanation"])
-        for side in ("side_a", "side_b"):
-            flag[side] = sorted(new[n] for n in flag[side])
     for entry in summary["papers"]:
         entry["number"] = new[entry["number"]]
         for _, field in FIELDS:
@@ -483,20 +453,11 @@ def evidence_line(summary: dict, papers: list[dict]) -> str:
     )
 
 
-def flag_text(flag: dict) -> str:
-    """One line saying how the papers differ, citing both sides."""
-    label = "Studies disagree" if flag["type"] == "conflict" else "Results differ"
-    side_a, side_b = ("".join(f"[{n}]" for n in flag[s]) for s in ("side_a", "side_b"))
-    return f"{label}: {flag['explanation']} {side_a} vs {side_b}"
-
-
 def ask(question: str) -> None:
     # only the search sees the added research terms; Claude gets the question as typed
     papers = find_papers(expand(question))
     summary = summarise(question, papers)
     print(summary["short_answer"])
-    if summary["disagreement"]:
-        print("\n" + flag_text(summary["disagreement"]))
     if summary["papers"]:
         print("\nEvidence:", evidence_line(summary, papers))
     for e in summary["papers"]:

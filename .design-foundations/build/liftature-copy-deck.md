@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (107 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (106 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -66,10 +66,9 @@ Option labels (Male, Female, Prefer not to say, the four activity levels, the th
 | ask_note | Questions and answers are logged to improve the app. |
 | ask_cut_note | Note: the part after 300 characters was not sent. The limit keeps questions short and running costs down. Shorten your question or split it, so all of it is sent. |
 | pills_label | Try asking |
-| example_1 | How much protein do I need to build muscle? |
-| example_2 | How many sets per muscle each week? |
-| example_3 | Is creatine worth taking? |
-| example_4 | How long should I rest between sets? |
+| example_1 | How much protein do I need? |
+| example_2 | Is creatine worth taking? |
+| example_3 | How long should I rest between sets? |
 
 ## Progress
 

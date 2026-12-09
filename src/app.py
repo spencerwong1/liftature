@@ -19,8 +19,7 @@ MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
 
 EXAMPLES = [
-    "How much protein do I need to build muscle?",
-    "How many sets per muscle each week?",
+    "How much protein do I need?",
     "Is creatine worth taking?",
     "How long should I rest between sets?",
 ]

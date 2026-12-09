@@ -268,3 +268,6 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 
 /* LF-28: the first-page intro line is set in the same serif as the wordmark (owner request), regular weight. */
 .lf-intro { margin: 0; font-family: var(--lf-font-serif); font-size: 21px; font-weight: 400; line-height: 1.5; max-width: var(--lf-measure); }
+
+/* LF-29: the footer disclaimer runs the full width of the page (owner request); other captions keep the 32em line. */
+.st-key-footer [data-testid="stCaptionContainer"] { max-width: none; }

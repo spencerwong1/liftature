@@ -220,7 +220,8 @@ def bug_report() -> None:
 def footer() -> None:
     st.space(12)
     st.html(HAIRLINE)
-    st.caption(FOOTER)
+    with st.container(key="footer"):  # keyed so the stylesheet can give it the full width
+        st.caption(FOOTER)
     st.link_button("About me", ABOUT_URL, type="tertiary", icon=":material/person:")  # opens in a new tab
 
 
@@ -279,6 +280,9 @@ def onboarding(current: Profile | None) -> None:
     header()
     if not current:
         st.html(f'<p class="lf-intro">{INTRO}</p>')
+        st.space(16)
+        st.html(HAIRLINE)  # sets the welcome apart from the form below it
+        st.space(8)
     st.subheader("Edit your details" if current else "A few details about you")
     st.caption(
         "Changes apply from your next question. They are saved in this browser, not in our database."
@@ -310,8 +314,9 @@ def onboarding(current: Profile | None) -> None:
         left, right = st.columns(2)
         training = choice(left, "Training goal", TRAINING_GOALS, "training_goal")
         diet = choice(right, "Diet goal", DIET_GOALS, "diet_goal", default="Maintain")
+        st.space(8)
         with st.container(horizontal=True):
-            go = st.form_submit_button("Save changes" if current else "Get started", type="primary")
+            go = st.form_submit_button("Save changes" if current else "Continue", type="primary")
             cancel = current and st.form_submit_button("Cancel", type="tertiary")
     if cancel:
         st.session_state.editing = False

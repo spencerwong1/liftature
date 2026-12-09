@@ -173,11 +173,6 @@ if submitted:
     st.markdown(
         f"**{link_citations(summary['short_answer'], numbers)}**", unsafe_allow_html=True
     )
-    flag = summary["disagreement"]
-    if flag:
-        with st.container(border=True):
-            icon = "⚠️" if flag["type"] == "conflict" else "ℹ️"
-            st.markdown(f"{icon} {link_citations(rag.flag_text(flag), numbers)}", unsafe_allow_html=True)
     if profile.age < 18 and entries:  # set by code, so it can't be left out
         st.warning(
             "You're under 18 and research like this is mostly in adults. Take it with a grain "

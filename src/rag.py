@@ -203,7 +203,13 @@ CREATE TABLE IF NOT EXISTS daily_visits (
 
 
 def count_visit() -> None:
-    """Add one to today's visits. Counts a session, not a person: nothing about the visitor is kept."""
+    """Add one to today's visits. Counts a session, not a person: nothing about the visitor is kept.
+
+    Only counts where COUNT_VISITS=1 is set (the live site), so local runs that share
+    the same database don't inflate the numbers.
+    """
+    if os.environ.get("COUNT_VISITS") != "1":
+        return
     try:
         with connect() as db:
             db.execute(VISITS_TABLE)

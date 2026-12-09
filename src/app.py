@@ -173,11 +173,6 @@ if submitted:
     st.markdown(
         f"**{link_citations(summary['short_answer'], numbers)}**", unsafe_allow_html=True
     )
-    if profile.age < 18 and entries:  # set by code, so it can't be left out
-        st.warning(
-            "You're under 18 and research like this is mostly in adults. Take it with a grain "
-            "of salt and check with a parent and doctor, especially about supplements."
-        )
     if entries:
         st.caption(f"Evidence: {rag.evidence_line(summary, papers)}")
     for e in entries:

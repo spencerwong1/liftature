@@ -223,6 +223,18 @@ def retrieve(question: str, k: int = 4) -> list[dict]:
     return results
 
 
+def retrieve_spread(query: str, pool: int = 60, per_paper: int = 3, keep: int = 30) -> list[dict]:
+    """The closest passages, at most a few from any one paper, so big reviews can't fill every place."""
+    taken, spread = {}, []
+    for c in retrieve(query, k=pool):
+        if taken.get(c["id"], 0) < per_paper:
+            taken[c["id"]] = taken.get(c["id"], 0) + 1
+            spread.append(c)
+        if len(spread) == keep:
+            break
+    return spread
+
+
 def find_papers(
     query: str, limit: int = 5, use_reranker: bool = True, report=lambda step, line=True: None
 ) -> list[dict]:
@@ -243,7 +255,7 @@ def _find_papers(query: str, limit: int, use_reranker: bool, report) -> list[dic
     papers = {}
     # look wide so one paper can't fill every place; closest first keeps papers in order
     report("Searching the research for the closest passages")
-    candidates = retrieve(query, k=30)
+    candidates = retrieve_spread(query)
     report(f"Found {len(candidates)} passages that might help")
     if use_reranker:
         report("Checking which passages best answer your question")

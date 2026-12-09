@@ -1,46 +1,56 @@
-"""Score retrieval: how often is an expected paper among the passages found?
+"""Score the search: are the right papers found, and ranked high?
 
-Label questions in eval/questions.csv (expected_paper: one or more IDs,
-separated by spaces; any of them counts), then run: python src/evaluate.py
-Add --rewrite to reword each question with Claude before searching (paid).
-Add --glossary to append research terms from src/glossary.py (free).
+Label questions in eval/questions.csv (expected_paper: the IDs of papers that help answer it,
+separated by spaces), then run: python src/evaluate.py
+    --no-rerank   vector search only, for comparison
+    --no-glossary search the question as typed
+    --rewrite     reword each question with Claude first (paid)
 """
 
 import csv
 import sys
+import time
 from pathlib import Path
 
 import rag
 from glossary import expand
 
 QUESTIONS = Path(__file__).resolve().parent.parent / "eval" / "questions.csv"
-K = 4
 
 
-def main(use_rewrite: bool, use_glossary: bool) -> None:
+def main(flags: list[str]) -> None:
     with QUESTIONS.open(newline="", encoding="utf-8-sig") as f:
         labelled = [row for row in csv.DictReader(f) if row["expected_paper"].strip()]
 
-    ranks, misses = [], []
+    use_reranker = "--no-rerank" not in flags
+    rag.find_papers("warm up", use_reranker=use_reranker)  # load the models before timing
+    ranks, precision, recall, misses = [], [], [], []
+    started = time.perf_counter()
     for row in labelled:
         expected = set(row["expected_paper"].split())
-        query = rag.rewrite(row["question"]) if use_rewrite else row["question"]
-        if use_glossary:
+        query = rag.rewrite(row["question"]) if "--rewrite" in flags else row["question"]
+        if "--no-glossary" not in flags:
             query = expand(query)
-        found = [passage["id"] for passage in rag.retrieve(query, K)]
+        found = [p["id"] for p in rag.find_papers(query, use_reranker=use_reranker)]
         rank = next((n for n, pmcid in enumerate(found, 1) if pmcid in expected), None)
         ranks.append(rank)
-        if rank is None:
-            misses.append((row["question"], query, expected, found))
+        hits = len(expected & set(found))
+        precision.append(hits / len(found))
+        recall.append(hits / min(len(expected), 5))
+        if rank != 1:
+            misses.append((row["question"], rank, found[:3], expected))
 
     total = len(ranks)
-    print(f"Questions scored: {total}")
-    print(f"Hit@1: {sum(r == 1 for r in ranks) / total:.0%}")
-    print(f"Hit@{K}: {sum(r is not None for r in ranks) / total:.0%}")
-    print(f"MRR:   {sum(1 / r for r in ranks if r) / total:.2f}")
-    for question, query, expected, found in misses:
-        print(f"\nMISS: {question}\n  searched {query}\n  expected {' '.join(expected)}\n  got      {' '.join(found)}")
+    print(f"Questions scored: {total}  ({'with' if use_reranker else 'without'} reranker)")
+    print(f"Right paper first:        {sum(r == 1 for r in ranks) / total:.0%}")
+    print(f"Right paper in top 5:     {sum(r is not None for r in ranks) / total:.0%}")
+    print(f"MRR:                      {sum(1 / r for r in ranks if r) / total:.2f}")
+    print(f"Relevant papers found:    {sum(recall) / total:.0%}")
+    print(f"Share of 5 that's useful: {sum(precision) / total:.0%}")
+    print(f"Seconds per search:       {(time.perf_counter() - started) / total:.2f}")
+    for question, rank, found, expected in misses:
+        print(f"  not first: {question} (rank {rank}) got {' '.join(found)}")
 
 
 if __name__ == "__main__":
-    main("--rewrite" in sys.argv[1:], "--glossary" in sys.argv[1:])
+    main(sys.argv[1:])

@@ -3,6 +3,7 @@
 import html
 import logging
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -489,6 +490,9 @@ caption_fix += (
     " @keyframes lf-spin { to { transform: rotate(360deg); } }"
 )
 st.html(f"<style>{css}{caption_fix}</style>")
+if "counted" not in st.session_state:  # once per session, in the background so the page isn't held up
+    st.session_state.counted = True
+    threading.Thread(target=rag.count_visit, daemon=True).start()
 st.session_state.setdefault("asked", 0)
 st.session_state.setdefault("editing", False)
 st.session_state.setdefault("forget", False)

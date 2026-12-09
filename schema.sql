@@ -24,6 +24,12 @@ CREATE TABLE IF NOT EXISTS daily_usage (
   questions int NOT NULL
 );
 
+-- visits to the web app each day (one per session, nothing about the visitor)
+CREATE TABLE IF NOT EXISTS daily_visits (
+  day date PRIMARY KEY,
+  visits int NOT NULL
+);
+
 -- reports from the "Report a problem" button; created on first use too (see src/feedback.py)
 CREATE TABLE IF NOT EXISTS feedback (
   id bigserial PRIMARY KEY,

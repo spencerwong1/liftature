@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (106 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (105 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -44,7 +44,6 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 | help_weight | Between 30 and 250 kg. |
 | help_height | Between 120 and 230 cm. |
 | help_age | A whole number. |
-| help_diet | Bulk means eating to gain weight. Cut means eating to lose weight. Maintain means staying the same. |
 | btn_continue | Continue |
 | btn_save | Save changes |
 | btn_cancel | Cancel |

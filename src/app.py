@@ -222,10 +222,6 @@ def onboarding(current: Profile | None) -> None:
         left, right = st.columns(2)
         training = choice(left, "Training goal", TRAINING_GOALS, "training_goal")
         diet = choice(right, "Diet goal", DIET_GOALS, "diet_goal", default="Maintain")
-        st.caption(
-            "Bulk means eating to gain weight. Cut means eating to lose weight. "
-            "Maintain means staying the same."
-        )
         with st.container(horizontal=True):
             go = st.form_submit_button("Save changes" if current else "Continue", type="primary")
             cancel = current and st.form_submit_button("Cancel", type="tertiary")

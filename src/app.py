@@ -214,7 +214,7 @@ def onboarding(current: Profile | None) -> None:
         weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg", "Between 30 and 250 kg.")
         height = number(right, "Height (cm)", 120.0, 230.0, "height_cm", "Between 120 and 230 cm.")
         left, right = st.columns(2)
-        age = number(left, "Age (years)", 1, None, "age", "A whole number.", step=1)
+        age = number(left, "Age (years)", 1, 120, "age", "Between 1 and 120.", step=1)
         sex = choice(right, "Sex", SEXES, "sex", default="Prefer not to say")
         left, right = st.columns(2)
         activity = choice(left, "Activity level", ACTIVITY, "activity")
@@ -312,7 +312,7 @@ def run_question(question: str, profile: Profile, progress) -> dict:
             summary = rag.summarise(question, papers, report=step, profile=profile.describe())
             step("Linking citations to their sources")
             trace.update(output=summary["short_answer"])
-    except Exception:
+    except (Exception, SystemExit):  # SystemExit: rag.connect() exits when the database is missing or empty
         logging.exception("question failed")  # details go to the server log only
         return {"kind": "error"}
     if not summary["papers"]:

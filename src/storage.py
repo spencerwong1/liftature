@@ -29,7 +29,7 @@ def parse(text: str) -> Profile | None:
         valid = (
             30 <= p.weight_kg <= 250
             and 120 <= p.height_cm <= 230
-            and p.age > 0
+            and 0 < p.age <= 120
             and p.sex in SEXES
             and p.activity in ACTIVITY
             and p.experience in EXPERIENCE

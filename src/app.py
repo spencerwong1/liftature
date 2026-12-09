@@ -68,7 +68,7 @@ def onboarding(current: Profile | None) -> None:
 
         weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg")
         height = number(right, "Height (cm)", 120.0, 230.0, "height_cm")
-        age = number(left, "Age", 13, 100, "age", step=1)
+        age = number(left, "Age", None, None, "age", step=1)
         sex = choice(right, "Sex", SEXES, "sex")
         activity = choice(left, "Activity level", ACTIVITY, "activity")
         experience = choice(right, "Lifting experience", EXPERIENCE, "experience")

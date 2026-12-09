@@ -265,3 +265,6 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
    the bottom so the floating button never covers the last line of the footer. */
 [data-testid="stPopoverBody"]:has(.st-key-report_send) :is(input, textarea) { font-size: 16px; }
 @media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding-bottom: 88px; } }
+
+/* LF-28: the first-page intro line is set in the same serif as the wordmark (owner request), regular weight. */
+.lf-intro { margin: 0; font-family: var(--lf-font-serif); font-size: 21px; font-weight: 400; line-height: 1.5; max-width: var(--lf-measure); }

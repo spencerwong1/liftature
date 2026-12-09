@@ -278,7 +278,7 @@ def my_details(profile: Profile, busy: bool) -> None:
 def onboarding(current: Profile | None) -> None:
     header()
     if not current:
-        st.markdown(INTRO)
+        st.html(f'<p class="lf-intro">{INTRO}</p>')
     st.subheader("Edit your details" if current else "A few details about you")
     st.caption(
         "Changes apply from your next question. They are saved in this browser, not in our database."

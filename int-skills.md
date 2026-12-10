@@ -52,7 +52,9 @@ Each is a problem, what was done and why.
 - **A parsing flaw found on the way.** `sections()` keeps only top-level headings, so in one review
   50 of 72 passages are filed under "Training status: untrained/novice vs. trained individuals" and in
   another 77 of 82 under "Methods". Because the section name is embedded with the text, this adds
-  noise. Not fixed or tested yet.
+  noise. I tested the obvious fix (name each passage after its own subsection) on a copy of the
+  database: no better (useful share 46% to 45%, held-out right paper first 57% to 51%), so I
+  reverted it. I expected it to help and it didn't, and I don't know why; I only tried one version.
 - **A tweak that did not generalise.** Nine glossary entries gave about +1 point on the questions they
   were written for and exactly 0 on the 35 held-out questions. A wider search pool (100 passages, 2
   per paper) was worse, so it was not used. The held-out set first only knew the original 102 papers,

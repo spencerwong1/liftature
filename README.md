@@ -172,7 +172,22 @@ mostly not useful on the new questions: 45% is a long way from 100%.
 - **Known problem: section names.** `sections()` keeps only top-level headings, so everything nested
   under one heading is filed under it. In one review 50 of 72 passages sit under "Training status:
   untrained/novice vs. trained individuals" and in another 77 of 82 under "Methods". The section
-  name is embedded with each passage, so this adds noise. It has not been fixed or tested.
+  name is embedded with each passage. I tried naming each passage after its own subsection (9,246
+  passages instead of 8,526) and re-scored on the Neon test branch. It was no better, so it was
+  reverted:
+
+  | | Section names as now | Subsection names |
+  |---|---|---|
+  | Main bank: right paper first | 65% | 65% |
+  | Main bank: right paper in top 5 | 93% | 92% |
+  | Main bank: relevant papers found | 61% | 59% |
+  | Main bank: useful share | 46% | 45% |
+  | Held-out: right paper first | 57% | 51% |
+  | Held-out: useful share | 26% | 27% |
+
+  The main-bank differences are about one question. The cause is not known. Two variants were not
+  tried: keeping the old passage sizes with only the label changed, and leaving the section name
+  out of the embedding.
 - **Answers Claude wrote (one call per bank question, 146 calls, a 21-year-old male beginner
   profile, scored by Claude reading the answers against the papers' abstracts, not by a person):**
 

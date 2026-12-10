@@ -75,6 +75,13 @@ Each is a problem, what was done and why.
   Internal error details go to the log, not the caller.
 - **Blocking work.** The endpoints are plain `def`, so FastAPI runs them in threads instead of
   stalling the event loop. It has not been load tested.
+- **Containerised.** The Docker image carries Python, the libraries and both search models, so a new
+  container needs no download. Measured locally: a 1.46 GB image, and about 380 MB of memory after one
+  search.
+- **Secrets stay out of the image.** `.dockerignore` excludes everything except the code and
+  requirements; keys are passed in when the container starts. The server runs as a non-root user.
+- **Layer order.** Libraries are installed before the code is copied, so a code change doesn't
+  reinstall them.
 
 ### Product and design
 
@@ -98,7 +105,7 @@ Saying these first usually goes well.
   the labels may also be missing good answers. The two causes haven't been separated.
 - The session limit resets when the page is refreshed.
 - Search is vector only. Hybrid keyword and vector search is the next experiment.
-- Streamlit limits the interface. The FastAPI service could back a new front end; it is not deployed,
+- Streamlit limits the interface. The FastAPI service could back a new front end; its container is not deployed,
   and has one shared key with no per-user limits.
 - No user accounts, and no evidence yet of real usage. *(Update when you have visit numbers.)*
 
@@ -113,6 +120,7 @@ Saying these first usually goes well.
 | Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
 | Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |
 | APIs | FastAPI, Pydantic validation, API key auth, HTTP status codes | `api.py` |
+| Containers | Docker, Docker Compose, layer caching | `Dockerfile`, `compose.yaml` |
 | Web | Streamlit, CSS, a little JavaScript, localStorage, responsive layout | `app.py`, `storage.py` |
 | Design | user journey, design tokens, mockups, WCAG contrast | `DESIGN.md`, `JOURNEY.md`, `mocks/` |
 | Observability | Langfuse tracing, token and cost tracking, error logging | `tracing.py` |

@@ -79,7 +79,7 @@ Each is a problem, what was done and why.
 - **Privacy by design.** Details stay in the browser; they and the personalised suggestions are kept
   out of logs. Visit counting stores only a number per day.
 - **Failures that don't matter stay quiet.** Logging and visit counting never block an answer.
-- **Tests without secrets.** 269 tests cover 99% of the Python in `src/`, with no API key and
+- **Tests without secrets.** 270 tests cover 99% of the Python in `src/`, with no API key and
   read-only repository permissions. Claude, the models and the network are blocked by default, so a
   test that forgets a fake fails instead of spending money. The web page is driven with Streamlit's
   `AppTest`, and the SQL runs against a throwaway Postgres in CI, including 20 simultaneous requests

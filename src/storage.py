@@ -41,8 +41,8 @@ def parse(text: str) -> Profile | None:
         return None
     if not valid:
         return None
-    # the form's number boxes crash unless each value has the same type as the box's limits
-    p.weight_kg, p.height_cm, p.age = float(p.weight_kg), float(p.height_cm), int(p.age)
+    # the form takes whole numbers only and crashes on decimals, which earlier versions saved
+    p.weight_kg, p.height_cm, p.age = round(p.weight_kg), round(p.height_cm), int(p.age)
     return p
 
 

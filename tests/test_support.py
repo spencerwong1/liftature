@@ -103,6 +103,8 @@ def test_a_saved_profile_survives_the_round_trip():
         ("age", 0),
         ("age", 121),
         ("age", "21"),
+        ("age", 21.5),
+        ("age", 0.5),
         ("sex", "x"),
         ("activity", "<script>"),
         ("experience", None),
@@ -112,6 +114,11 @@ def test_a_saved_profile_survives_the_round_trip():
 )
 def test_a_tampered_profile_is_ignored(field, value):
     assert storage.parse(json.dumps({**asdict(READER), field: value})) is None
+
+
+def test_saved_numbers_come_back_in_the_types_the_form_needs():
+    profile = storage.parse(json.dumps({**asdict(READER), "weight_kg": 70, "height_cm": 175, "age": 21.0}))
+    assert [type(v) for v in (profile.weight_kg, profile.height_cm, profile.age)] == [float, float, int]
 
 
 @pytest.mark.parametrize("text", ["", "not json", "[]", "null", "{}", '{"weight_kg": 70}'])

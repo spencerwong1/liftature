@@ -1,5 +1,6 @@
 """The web page, run by Streamlit's own test harness with search, Claude and storage faked."""
 
+import json
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -175,6 +176,14 @@ def test_editing_details_starts_from_the_saved_ones(world):
     at = button(at, "Save changes").click().run()
     assert at.session_state.profile.weight_kg == 80
     assert asdict(at.session_state.profile)["sex"] == "Male"
+
+
+@pytest.mark.parametrize("changes", [{"weight_kg": 70, "height_cm": 175}, {"age": 21.0}])
+def test_editing_works_whatever_number_types_were_saved(world, changes):
+    world["saved"] = storage.parse(json.dumps({**asdict(READER), **changes}))
+    at = button(start(), "Edit").click().run()
+    assert not at.exception
+    assert [f.value for f in at.number_input] == [70, 175, 21]
 
 
 def test_cancelling_an_edit_changes_nothing(world):

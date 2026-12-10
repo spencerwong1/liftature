@@ -29,7 +29,8 @@ def parse(text: str) -> Profile | None:
         valid = (
             30 <= p.weight_kg <= 250
             and 120 <= p.height_cm <= 230
-            and 0 < p.age <= 120
+            and 1 <= p.age <= 120
+            and p.age == int(p.age)
             and p.sex in SEXES
             and p.activity in ACTIVITY
             and p.experience in EXPERIENCE
@@ -38,7 +39,11 @@ def parse(text: str) -> Profile | None:
         )
     except (TypeError, ValueError):
         return None
-    return p if valid else None
+    if not valid:
+        return None
+    # the form's number boxes crash unless each value has the same type as the box's limits
+    p.weight_kg, p.height_cm, p.age = float(p.weight_kg), float(p.height_cm), int(p.age)
+    return p
 
 
 def sync(profile: Profile | None, forget: bool) -> tuple[Profile | None, bool]:

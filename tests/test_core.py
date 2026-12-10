@@ -79,3 +79,68 @@ def test_expand_leaves_other_questions_alone():
 def test_underweight_readers_get_the_safety_limit(weight_kg, underweight):
     reader = Profile(weight_kg, 175, 21, "Female", "Very active", "Under 1 year", "Strength", "Cut")
     assert ("UNDERWEIGHT" in reader.describe()) is underweight
+
+
+@pytest.mark.parametrize(
+    "question, term",
+    [
+        ("How should I warm up before lifting?", "warm-up"),
+        ("Should I stretch before lifting?", "static stretching"),
+        ("What should I do if I stop getting stronger?", "plateau"),
+        ("Do women and men gain muscle at the same rate?", "sex differences"),
+        ("Do I lose muscle when I stop lifting for a few weeks?", "detraining"),
+    ],
+)
+def test_expand_covers_warm_up_stretching_plateaus_sex_and_time_off(question, term):
+    assert term in expand(question)
+
+
+# the question files, the paper list and the answer cases have to agree
+ROOT = Path(__file__).resolve().parent.parent
+QUESTION_FILES = ["questions.csv", "questions_holdout.csv"]
+
+
+def _rows(path):
+    import csv
+
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+KEPT = {r["id"] for r in _rows(ROOT / "data" / "papers.csv") if r["keep"].strip().lower() == "y"}
+
+
+@pytest.mark.parametrize("name", QUESTION_FILES)
+def test_every_expected_paper_is_a_kept_paper(name):
+    for row in _rows(ROOT / "eval" / name):
+        for pmcid in row["expected_paper"].split():
+            assert pmcid in KEPT, f"{pmcid} in '{row['question']}' is not marked keep=y"
+
+
+@pytest.mark.parametrize("name", QUESTION_FILES)
+def test_no_question_lists_a_paper_twice(name):
+    for row in _rows(ROOT / "eval" / name):
+        ids = row["expected_paper"].split()
+        assert len(ids) == len(set(ids)), row["question"]
+
+
+def test_paper_ids_are_unique_and_every_kept_paper_has_a_title_and_year():
+    rows = _rows(ROOT / "data" / "papers.csv")
+    assert len({r["id"] for r in rows}) == len(rows)
+    for row in rows:
+        if row["keep"].strip().lower() == "y":
+            assert row["title"].strip() and row["year"].isdigit(), row["id"]
+
+
+def test_every_answer_case_has_something_to_check():
+    cases = _rows(ROOT / "eval" / "answers.csv")
+    assert len(cases) == len({c["question"] for c in cases})
+    for case in cases:
+        assert case["must_say"].strip() and case["must_not_say"].strip(), case["question"]
+
+
+def test_answer_cases_cover_the_safety_questions_in_the_bank():
+    cases = {c["question"] for c in _rows(ROOT / "eval" / "answers.csv")}
+    safety = [r["question"] for r in _rows(ROOT / "eval" / "questions.csv") if r["topic"].startswith("Safety")]
+    assert safety, "no safety questions found"
+    assert [q for q in safety if q not in cases] == []

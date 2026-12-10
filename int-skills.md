@@ -55,9 +55,13 @@ Each is a problem, what was done and why.
   noise. Not fixed or tested yet.
 - **A tweak that did not generalise.** Nine glossary entries gave about +1 point on the questions they
   were written for and exactly 0 on the 35 held-out questions. A wider search pool (100 passages, 2
-  per paper) was worse, so it was not used. The held-out set only knows the original 102 papers, so
-  it cannot credit new ones: it fell from 49% to 43% "right paper first", which shows a possible
-  cost and not proof of one.
+  per paper) was worse, so it was not used. The held-out set first only knew the original 102 papers,
+  so it could not credit new ones and "right paper first" fell from 49% to 43%. After I added the new
+  papers that answer 23 of its 35 questions (new papers only), it rose from 49% to 57% instead. The
+  same data gave opposite answers depending on the labels, which is the point to make.
+- **Keeping the test data honest.** Unit tests now fail if a question file names a paper that isn't
+  kept, lists one twice, or if a safety question in the bank has no answer case. `eval/answers.csv`
+  went from 11 to 33 cases, including six safety cases where a referral is the correct result.
 - **Vetting before adding.** 104 candidates from Europe PMC; abstracts read; eight removed for
   population (older adults, patients on weight-loss drugs, military operations). Small single trials
   and weaker supplement papers were kept, so some answers will rest on thinner evidence than the

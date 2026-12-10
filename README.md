@@ -148,9 +148,25 @@ mostly not useful on the new questions: 45% is a long way from 100%.
   experienced lifters, calculators, time off). On the questions they were written for, the useful
   share rose by about 1 point. On the 35 held-out questions the scores were identical with and
   without them, so the gain does not carry over.
-- **Held-out set.** Its labels only know the original 102 papers, so a new paper that is a better
-  answer counts as a miss. Right paper first went from 49% to 43%, in the top 5 from 80% to 77% and
-  MRR from 0.62 to 0.55 when the 96 papers were added. This shows a possible cost, not proof of one.
+- **Held-out set.** Its labels first only knew the original 102 papers, so a new paper that was a
+  better answer counted as a miss: right paper first fell from 49% to 43%, top 5 from 80% to 77%.
+  The labels were then extended for 23 of the 35 questions with the new papers that answer them
+  (new papers only; the original labels are unchanged). Scored that way:
+
+  | | 102 papers | 198 papers |
+  |---|---|---|
+  | Right paper first | 49% | 57% |
+  | Right paper in top 5 | 80% | 86% |
+  | Mean reciprocal rank | 0.62 | 0.68 |
+  | Useful share of the 5 returned | 16% | 26% |
+
+  Claude chose the extra labels from paper titles. The 102-paper column cannot return any of them,
+  so "relevant papers found" is left out as it would be unfair to that column.
+- **Answer cases and tests.** `eval/answers.csv` grew from 11 to 33 cases: 15 new experienced-lifter
+  questions with what the papers' abstracts support, one age question, and 6 safety questions where
+  a referral is the right result. The unit tests grew from 30 to 42. New ones check that every
+  expected paper in the question files is a kept paper, that no question lists a paper twice, that
+  every safety question in the bank has an answer case, and that the new glossary entries fire.
 - **A wider search pool was worse.** Taking the closest 100 passages, at most 2 per paper, lowered
   the useful share from 37.8% to 35.8% against 60 and 3, so it was not used.
 - **Known problem: section names.** `sections()` keeps only top-level headings, so everything nested
@@ -211,7 +227,8 @@ The browser test asks one real question, so it costs a little and counts towards
     playwright install chromium
     python tests/ui_check.py --headed   # with the app already running
 
-`python src/test_answers.py` saves answers to fixed questions for marking by hand (also paid).
+`python src/test_answers.py` saves answers to the 33 cases in `eval/answers.csv` for marking by hand
+(also paid: one Claude call per case).
 
 ## Layout
 

@@ -38,8 +38,9 @@ Follow-up work on a feature that already has a branch stays on that branch.
 
 ## Keep the docs current
 
-When a feature is finished, and before it is merged, check these two files and update them on the same
-branch if the feature affects them:
+When a feature is finished, and before it is merged, check these two files and update them if the
+feature affects them. `README.md` goes on the same branch. `int-skills.md` is private: it is ignored by
+Git, lives only in the main checkout, and is edited there. Never commit it.
 
 - `README.md`: what the app does, how it works, setup, commands, file layout and scores.
 - `int-skills.md`: interview talking points and skills used, such as a new technique or tool, a hard

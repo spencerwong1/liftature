@@ -103,6 +103,14 @@ Each is a problem, what was done and why.
 ### Product and design
 
 - **Live progress** instead of a blank spinner, so a slow answer feels understandable.
+- **Filling the thinking pause.** Nothing was reported until Claude began writing, 7 to 18 seconds
+  into the call in three test runs. Streaming its thinking summaries and using them only as a signal
+  gives a first step at about 3 seconds (replayed from those runs), with no extra call. In 12 timed
+  calls the whole summary averaged 15.7 seconds with the summaries and 15.8 without; writing began
+  0.9 seconds later with them, within the run-to-run variation. My guess that
+  summaries would say "paper 2" was wrong: they mostly say "the second paper", which only
+  checking real output showed. The matching depends on wording the model doesn't promise, so if it changes, steps go
+  missing but answers are unaffected.
 - **Accessibility.** Colour contrast checked against WCAG by script, screen-reader labels on
   citations, status messages that don't rely on colour, and reduced-motion support.
 - **Phone layout** checked at 360 to 430 px wide.

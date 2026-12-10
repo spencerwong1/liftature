@@ -10,7 +10,8 @@ from open-access research, with a link to every paper so you can check it yourse
 - **First visit:** asks for weight, height, age, sex, activity level, lifting experience, training
   goal and diet goal. These are saved in your browser, not in the database, and can be edited or
   forgotten under **My details**.
-- **Ask a question:** type your own or tap an example. Live progress shows each step.
+- **Ask a question:** type your own or tap an example. Live progress shows each step, including,
+  when it can be told, which paper Claude is weighing before it starts writing.
 - **Short answer:** two or three plain-English sentences with numbered citations. Clicking a number
   jumps to that paper.
 - **Evidence line:** how many papers the answer used and what kind they are (meta-analysis, review,
@@ -74,8 +75,10 @@ downloaded when the image is built, and the server runs as a non-root user.
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
 - **Answers:** Claude Haiku 5.5, returning JSON in a fixed shape. Titles, study types and links come
   from the database, so the model can't invent a URL.
+- **Progress while Claude thinks:** the same call streams summaries of its thinking. Code looks in
+  them for which paper is being discussed, and shows only that paper's title from the database.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
-  suggestions are left out of the log.
+  suggestions are left out of the log. The thinking summaries are neither shown nor logged.
 - **Hosting:** Streamlit Community Cloud, deployed from `main`, with the database on Neon.
 
 ## Search scores

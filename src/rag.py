@@ -413,6 +413,55 @@ FIELDS = [
 ]
 
 
+# Thinking summaries mostly say "the fourth paper", sometimes "paper 4", "papers 1 and 2" or "[4]".
+# A number must be followed by something, as "paper 1" may be the start of "paper 12".
+ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
+PAPER_MENTION = re.compile(
+    rf"\b(?:{'|'.join(ORDINALS)})\s+paper\b(?=\W)"
+    r"|(?:\bpapers\s+(?:\[?\d+\]?\s*(?:,|and\b|&|or\b)\s*(?:and\s+)?)*|\bpaper\s+|\[(?:\d+\s*,\s*)*)"
+    r"\[?\d+(?=[^\d.]|\.\D)",
+    re.IGNORECASE,
+)
+
+
+def named_papers(mention: str) -> list[int]:
+    """The paper numbers in one match of PAPER_MENTION."""
+    first = mention.split()[0].lower()
+    return [ORDINALS.index(first) + 1] if first in ORDINALS else [int(n) for n in re.findall(r"\d+", mention)]
+
+
+def thinking_progress(count: int):
+    """Turn Claude's thinking, as it arrives, into progress steps.
+
+    Returns a function that takes each new piece and gives back (paper numbers named for the first
+    time, whether to say that the studies are being compared). The latter is true once, when a
+    paragraph of thinking finishes without naming any one paper. The thinking can repeat the
+    reader's details, so only these two things ever leave here: it must not be shown or logged.
+    """
+    thought, seen, comparing = "", set(), False
+
+    def read(piece: str) -> tuple[list[int], bool]:
+        nonlocal thought, comparing
+        thought += piece
+        new = []
+        for mention in PAPER_MENTION.finditer(thought):
+            for n in named_papers(mention.group()):
+                if 1 <= n <= count and n not in seen:
+                    seen.add(n)
+                    new.append(n)
+        finished = thought.split("\n\n")[:-1]
+        started = (
+            count > 1
+            and not comparing
+            and not new
+            and any(not PAPER_MENTION.search(paragraph + " ") for paragraph in finished)
+        )
+        comparing = comparing or started
+        return new, started
+
+    return read
+
+
 def summarise(
     question: str, papers: list[dict], report=lambda step, line=True: None, profile: str | None = None
 ) -> dict:
@@ -434,6 +483,8 @@ def summarise(
         with anthropic.Anthropic().messages.stream(
             model="claude-haiku-5-5",
             max_tokens=6000,  # caps what one question can cost
+            # summaries of the thinking arrive while Claude thinks, and drive the progress steps
+            thinking={"type": "adaptive", "display": "summarized"},
             output_config={
                 "effort": "medium",
                 "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
@@ -442,15 +493,23 @@ def summarise(
             messages=[{"role": "user", "content": message}],
         ) as stream:
             written, announced = "", 0
-            for piece in stream.text_stream:
-                if not written:
-                    report("Drafting the short answer")
-                written += piece
-                numbers = re.findall(r'"number"\s*:\s*(\d+)\s*[,}]', written)
-                for number in numbers[announced:]:
-                    if 1 <= int(number) <= len(papers):
-                        report(f"Extracting findings from: {papers[int(number) - 1]['title']}", line=False)
-                announced = len(numbers)
+            read_thinking = thinking_progress(len(papers))
+            for event in stream:
+                if event.type == "thinking":
+                    new, comparing = read_thinking(event.thinking)
+                    for n in new:
+                        report(f"Weighing: {papers[n - 1]['title']}", line=False)
+                    if comparing:
+                        report("Comparing what the studies found")
+                elif event.type == "text":
+                    if not written:
+                        report("Drafting the short answer")
+                    written += event.text
+                    numbers = re.findall(r'"number"\s*:\s*(\d+)\s*[,}]', written)
+                    for number in numbers[announced:]:
+                        if 1 <= int(number) <= len(papers):
+                            report(f"Extracting findings from: {papers[int(number) - 1]['title']}", line=False)
+                    announced = len(numbers)
             response = stream.get_final_message()
         used = response.usage
         text = next((b.text for b in response.content if b.type == "text"), "{}")

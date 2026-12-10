@@ -391,13 +391,13 @@ def examples() -> None:
 
 def run_question(question: str, profile: Profile, progress) -> dict:
     """Answer one question, showing the live steps in `progress`. Returns what the page should show."""
+    started = time.monotonic()  # when the question was sent, for the timer
     try:
         if not rag.claim_question(DAILY_LIMIT):
             return {"kind": "daily"}
         current = ["Initialising..."]  # the step under way: spinner and text, always on top
         waiting = []  # the step under way, listed below only once the next one replaces it
         done = []  # finished steps, oldest first; shown newest first so the page never has to scroll
-        started = time.monotonic()
         listed = [0]  # lines on screen
 
         def show(fresh: bool = False) -> None:
@@ -412,11 +412,15 @@ def run_question(question: str, profile: Profile, progress) -> dict:
                     items.append(f'<li>{html.escape(item[0])}<ul class="lf-titles">{titles}</ul></li>')
             # each redraw replaces the block, so the spinner is started part-way round (by the time since the run
             # began) to keep turning instead of restarting; only a new step (fresh) fades in, a counter does not
-            phase = -((time.monotonic() - started) % 0.9)
+            elapsed = time.monotonic() - started
+            phase = -(elapsed % 0.9)
+            # the browser counts the seconds itself, so the timer ticks while Python is busy. Half a second ahead,
+            # so it rounds like the final figure. The inline number is what shows with reduced motion.
+            timer = f'<span class="lf-timer" style="--lf-s:{round(elapsed)};animation-delay:-{elapsed + 0.5:.2f}s" aria-hidden="true"></span>'
             progress.html(
                 f'<div class="lf-progress{" lf-fresh" if fresh else ""}{" lf-added" if added else ""}" role="status">'
                 f'<p class="lf-current"><span class="lf-spin" style="animation-delay:{phase:.2f}s" aria-hidden="true"></span>'
-                f'<span class="lf-text">{html.escape(current[0])}</span></p>'
+                f'<span class="lf-text">{html.escape(current[0])}</span>{timer}</p>'
                 f'<ul class="lf-steps">{"".join(items)}</ul></div>'
             )
 
@@ -450,9 +454,10 @@ def run_question(question: str, profile: Profile, progress) -> dict:
     except (Exception, SystemExit):  # SystemExit: rag.connect() exits when the database is missing or empty
         logging.exception("question failed")  # details go to the server log only
         return {"kind": "error"}
+    seconds = round(time.monotonic() - started)
     if not summary["papers"]:
-        return {"kind": "nopapers"}
-    return {"kind": "answer", "summary": summary, "papers": papers}
+        return {"kind": "nopapers", "seconds": seconds}
+    return {"kind": "answer", "summary": summary, "papers": papers, "seconds": seconds}
 
 
 def no_papers() -> None:
@@ -547,6 +552,14 @@ caption_fix += (
     " .lf-current { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; line-height: 1.5; }"
     " .lf-spin { flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%;"
     " border: 2px solid var(--lf-hair); border-top-color: var(--lf-accent); animation: lf-spin 0.9s linear infinite; }"
+    # the seconds counter beside the current step. "\3C " is "<": written plainly, the sanitiser drops the whole block
+    " @property --lf-s { syntax: '\\3C integer>'; initial-value: 0; inherits: false; }"
+    # one line always: a long step (a paper title) is cut off with an ellipsis, and the counter never shrinks
+    " .lf-current .lf-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    " .lf-timer { flex: none; white-space: nowrap; color: var(--lf-quiet); font-variant-numeric: tabular-nums;"
+    " counter-reset: lf-s var(--lf-s); animation: lf-count 600s steps(600) both; }"
+    ' .lf-timer::after { content: counter(lf-s) " s"; }'
+    " @keyframes lf-count { from { --lf-s: 0; } to { --lf-s: 600; } }"
     " .lf-steps, .lf-titles { list-style: none; margin: 0; padding: 0 0 0 28px; }"
     " .lf-steps > li { margin: 0 0 12px; line-height: 1.5; }"
     " .lf-added .lf-steps > li:first-child { overflow: hidden; animation: lf-step-in 450ms cubic-bezier(0.22, 1, 0.36, 1); }"
@@ -653,10 +666,12 @@ elif result["kind"] == "error":
         "Your question is still in the box. This attempt may have counted toward your limit.",
         "red",
     )
-elif result["kind"] == "nopapers":
-    no_papers()
-elif result["kind"] == "answer":
-    show_answer(result["summary"], result["papers"], fresh=result.pop("fresh", False))
+elif result["kind"] in ("nopapers", "answer"):
+    st.caption(f"Answered in {result['seconds']} second{'s' * (result['seconds'] != 1)}")
+    if result["kind"] == "nopapers":
+        no_papers()
+    else:
+        show_answer(result["summary"], result["papers"], fresh=result.pop("fresh", False))
 
 footer()
 st.html(CITATION_SCRIPT, unsafe_allow_javascript=True)

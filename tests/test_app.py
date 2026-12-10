@@ -376,6 +376,10 @@ def test_a_report_that_cannot_be_saved_keeps_the_message(monkeypatch, world):
 # --- helpers that build HTML ---
 
 
+def test_the_answer_says_how_long_it_took(world):
+    assert "Answered in 0 seconds" in page(ask(returning(world)))
+
+
 @pytest.fixture
 def app(world):
     """The module itself, for its plain functions."""
@@ -454,3 +458,29 @@ def test_each_step_is_drawn_as_soon_as_it_happens_with_no_waiting(app, monkeypat
     assert app.run_question(QUESTION, READER, Screen())["kind"] == "answer"
     assert shown_when_reported == [True] * 20
     assert time.monotonic() - started < 1  # 20 steps used to be held for 0.45 s each
+
+
+@pytest.mark.parametrize("used_papers", [True, False])
+def test_the_wait_is_timed_in_whole_seconds_from_sending_to_the_answer(app, world, monkeypatch, used_papers):
+    now, drawn = [100.0], []
+
+    class Screen:
+        def html(self, markup):
+            drawn.append(markup)
+
+    def find(query, report):
+        now[0] += 2.0
+        report("Searching")
+        return papers()
+
+    def summarise(question, found, report, profile):
+        now[0] += 11.6
+        return world["summary"] if used_papers else {**world["summary"], "papers": []}
+
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(rag, "find_papers", find)
+    monkeypatch.setattr(rag, "summarise", summarise)
+
+    assert app.run_question(QUESTION, READER, Screen())["seconds"] == 14  # 13.6 s, to no decimal places
+    assert 'style="--lf-s:0;animation-delay:-0.50s"' in drawn[0]  # the live count starts at 0
+    assert 'style="--lf-s:14;animation-delay:-14.10s"' in drawn[-1]  # and carries on through redraws

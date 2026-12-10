@@ -66,8 +66,9 @@ downloaded when the image is built, and the server runs as a non-root user.
     Ask:    question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
             -> reranker -> up to 5 papers (abstract + best passages) -> Claude -> fixed-format summary
 
-- **Sources:** 102 papers (4,585 passages), mostly reviews, systematic reviews and meta-analyses,
-  hand-filtered for healthy adults.
+- **Sources:** 198 papers (8,526 passages), mostly reviews, systematic reviews and meta-analyses,
+  hand-filtered for healthy adults, plus some single trials. The first 102 were added earlier; see
+  "More papers and a bigger question bank" below for the other 96.
 - **Chunking:** by section, then whole paragraphs up to about 1,200 characters. The title and section
   are embedded with each passage.
 - **Search:** gym slang gets research terms added (`src/glossary.py`), then `BAAI/bge-small-en-v1.5`
@@ -93,6 +94,71 @@ first tuned on.
 The reranker adds about half a second per search on a laptop. Labels were judged from paper titles,
 so treat the scores as a guide. They measure finding the right paper, not whether the answer is
 correct.
+
+### More papers and a bigger question bank
+
+The paper set grew from 102 to 198 papers, and `eval/questions.csv` from 77 to 146 questions. The
+69 new questions are the kind an experienced lifter asks: stalls, periodisation, failure and RIR,
+drop sets, blood flow restriction, eccentrics, caffeine tolerance, cutting while trained, keto,
+cardio order and time off.
+
+- **Finding papers.** 104 candidates came from Europe PMC searches (CC BY, published 2012 to 2026,
+  with patients, older adults, children, rehab and animal studies excluded in the query). Claude
+  read every abstract and a person chose what to keep. Eight were dropped for the wrong population: older adults, patients on weight-loss
+  drugs, and military operations. The other 96 were added, so they include some small single trials
+  and weaker supplement studies, which `data/papers.csv` shows by study type.
+- **Labels.** Each of the 133 labelled questions now lists every paper, old or new, that helps
+  answer it. Claude wrote the labels from titles and abstracts, and a person has not checked them.
+  Three broad reviews that cover many topics were labelled again by which section of the paper the
+  matching passage came from. 13 questions have no expected paper: 7 safety questions that should be
+  referred on, and 6 with nothing in the set (older lifters, fat and fibre before training, tendon
+  load, peaking, abs and calves, unilateral work).
+- **Where it was measured.** The 198-paper scores come from a copy of the database on a Neon
+  branch, not from the live site, so the live app still used 102 papers when these were taken. The
+  102-paper scores are read-only searches on the live database with the same questions and labels.
+
+Same 133 labelled questions, same labels and the same code:
+
+| | 102 papers | 198 papers |
+|---|---|---|
+| Right paper first | 65% | 65% |
+| Right paper in top 5 | 92% | 93% |
+| Mean reciprocal rank | 0.76 | 0.77 |
+| Relevant papers found | 55% | 61% |
+| Useful share of the 5 papers returned | 42% | 46% |
+
+"Useful share" is how many of the 5 returned papers are on the question's label list. Split by
+question group:
+
+| | 102 papers | 198 papers |
+|---|---|---|
+| Original questions (72 labelled): useful share | 45% | 46% |
+| Original questions: none of the top 5 relevant | 4 | 6 |
+| New questions (61 labelled): useful share | 37% | **45%** |
+| New questions: none of the top 5 relevant | 6 | 3 |
+| New questions: 3 or more of the top 5 relevant | 15 | 24 |
+
+So the new papers help the new questions and leave the original ones about level. The top 5 is still
+mostly not useful on the new questions: 45% is a long way from 100%.
+
+- **Labels written after seeing results.** The first scoring used labels that only named the old
+  papers, and it made the new papers look worse (right paper first 60% to 51%). Labels that name
+  the new papers reversed that. Treat the second set as fairer, but not independent.
+- **Glossary change.** Nine entries were added (warm-up, stretching, plateaus, dieting, women,
+  experienced lifters, calculators, time off). On the questions they were written for, the useful
+  share rose by about 1 point. On the 35 held-out questions the scores were identical with and
+  without them, so the gain does not carry over.
+- **Held-out set.** Its labels only know the original 102 papers, so a new paper that is a better
+  answer counts as a miss. Right paper first went from 49% to 43%, in the top 5 from 80% to 77% and
+  MRR from 0.62 to 0.55 when the 96 papers were added. This shows a possible cost, not proof of one.
+- **A wider search pool was worse.** Taking the closest 100 passages, at most 2 per paper, lowered
+  the useful share from 37.8% to 35.8% against 60 and 3, so it was not used.
+- **Known problem: section names.** `sections()` keeps only top-level headings, so everything nested
+  under one heading is filed under it. In one review 50 of 72 passages sit under "Training status:
+  untrained/novice vs. trained individuals" and in another 77 of 82 under "Methods". The section
+  name is embedded with each passage, so this adds noise. It has not been fixed or tested.
+- **Not yet measured:** whether the answers Claude writes from the 198 papers are correct and
+  properly cited. These scores only cover finding the papers.
 
 ### Agentic search: tried and left out
 

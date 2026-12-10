@@ -3,11 +3,13 @@
 import html
 import logging
 import re
+import threading
 import time
 from pathlib import Path
 
 import streamlit as st
 
+import feedback
 import rag
 import storage
 from glossary import expand
@@ -19,9 +21,9 @@ MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
 
 EXAMPLES = [
-    "How much protein should I eat?",
+    "How much protein do I need?",
+    "Is creatine worth taking?",
     "How long should I rest between sets?",
-    "How much creatine should I take?",
 ]
 
 # what a technical study label means; shown under the evidence line the first time it appears
@@ -31,6 +33,12 @@ GLOSSES = {
     "review": "A review sums up what earlier papers found.",
     "randomised trial": "A randomised trial puts people into groups by chance so the groups can be compared.",
 }
+
+ABOUT_URL = "https://spencerwong1.github.io/"
+INTRO = (
+    "Lifting advice is full of baseless claims. Ask a question here and get an answer pulled from "
+    "published research, with links to the studies so you can fact-check it yourself."
+)
 
 FOOTER = (
     "Answers come from free-to-read (open-access) research, with a link to each paper. "
@@ -127,10 +135,112 @@ def notice(text: str, colour: str) -> None:
 HAIRLINE = '<div style="border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent)"></div>'
 
 
+def send_report() -> None:
+    """Check and save the report form. A callback, so the form can be cleared once it is sent."""
+    state = st.session_state
+    kind, message, contact = state.report_kind, state.report_message.strip(), state.report_contact.strip()
+    if state.get("reports_sent", 0) >= feedback.MAX_REPORTS:
+        state.report_status = ("blue", "Note: you have sent the most reports allowed in one session. Thank you.")
+    elif kind is None:
+        state.report_status = ("blue", "Note: choose what kind of problem it is.")
+    elif len(message) < feedback.MIN_MESSAGE:
+        state.report_status = ("blue", "Note: tell us a little more about what happened.")
+    elif contact and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", contact):
+        state.report_status = ("blue", "Note: that email address does not look right. Fix it, or clear it to send without one.")
+    else:
+        attach = bool(state.get("last_question")) and state.get("report_attach", False)
+        result = state.result or {}
+        summary = result.get("summary") or {}
+        try:
+            feedback.save(
+                kind, message, contact,
+                state.last_question if attach else "",
+                summary.get("short_answer", "") if attach else "",
+                "; ".join(f"{p['title']} ({p['year']})" for p in result.get("papers", [])) if attach else "",
+                result.get("kind", "") if attach else "",
+            )
+        except Exception:
+            logging.exception("report not saved")  # details go to the server log only
+            state.report_status = ("red", "Not sent: something went wrong while saving it. Try again in a moment.")
+            return
+        state.reports_sent = state.get("reports_sent", 0) + 1
+        state.update(report_kind=None, report_message="", report_contact="", report_attach=False, report_done=True)
+
+
+def report_another() -> None:
+    st.session_state.report_done = False
+
+
+def pop_head(title: str, note: str) -> None:
+    """The title and one-line note at the top of every popover, so they all look the same."""
+    st.html(f'<p class="lf-pop-title">{html.escape(title)}</p><p class="lf-pop-note">{html.escape(note)}</p>')
+
+
+def pick_report_kind() -> None:
+    """Attach the last question and answer by default when the problem is likely about them."""
+    st.session_state.report_attach = st.session_state.report_kind in feedback.ANSWER_KINDS
+
+
+def bug_report() -> None:
+    """A round button fixed at the bottom right that opens the report form."""
+    state = st.session_state
+    state.setdefault("report_kind", None)
+    state.setdefault("report_message", "")
+    state.setdefault("report_contact", "")
+    state.setdefault("report_attach", False)
+    with st.container(key="bugreport"):
+        with st.popover("Report a problem", icon=":material/bug_report:", help="Report a problem"):
+            if state.get("report_done"):
+                # the form is replaced, not extended, so the confirmation is always in view and nothing scrolls
+                st.html(
+                    '<div class="lf-sent" role="status"><span class="lf-tick" aria-hidden="true">&#10003;</span>'
+                    '<p class="lf-pop-title">Report sent</p>'
+                    '<p class="lf-pop-note">Thanks for telling us. It is saved and will be read. '
+                    "If you left an email, you may get a reply.</p></div>"
+                )
+                st.button("Send another report", type="tertiary", on_click=report_another, key="report_again")
+                return
+            pop_head(
+                "Report a problem",
+                "Your weight, height and other details are never included.",
+            )
+            st.selectbox(
+                "What kind of problem is it?", feedback.KINDS, index=None, key="report_kind",
+                placeholder="Choose one", on_change=pick_report_kind,
+            )
+            st.text_area(
+                "What happened?", key="report_message", max_chars=feedback.MAX_MESSAGE, height=68,
+                placeholder="What you did, what you expected and what you got.",
+            )
+            last = state.get("last_question")
+            if last:
+                st.checkbox("Include my last question and the answer", key="report_attach")
+                if state.report_attach:
+                    result = state.result or {}
+                    answer = (result.get("summary") or {}).get("short_answer")
+                    with st.expander("See what will be sent"):  # closed, so the form stays short on a phone
+                        st.text_area("Your question", value=last, disabled=True, height=68, key=f"report_q_{hash(last)}")
+                        if answer:
+                            st.text_area("The answer", value=answer, disabled=True, height=110, key=f"report_a_{hash(answer)}")
+                        elif result.get("kind") == "error":
+                            st.caption("This question ended in an error, which is also sent.")
+            st.text_input(
+                "Email, only if you want a reply (optional)", key="report_contact",
+                max_chars=feedback.MAX_CONTACT, placeholder="you@example.com",
+            )
+            status = state.pop("report_status", None)
+            if status:  # above the button, so a problem is read before it is sent again
+                lead, rest = status[1].split(":", 1)
+                st.markdown(f":small[:{status[0]}[**{lead}:**]{rest}]")
+            st.button("Send report", type="primary", on_click=send_report, key="report_send")
+
+
 def footer() -> None:
     st.space(12)
     st.html(HAIRLINE)
-    st.caption(FOOTER)
+    with st.container(key="footer"):  # keyed so the stylesheet can give it the full width
+        st.caption(FOOTER)
+    st.link_button("About me", ABOUT_URL, type="tertiary", icon=":material/person:")  # opens in a new tab
 
 
 def header(details: Profile | None = None, busy: bool = False) -> None:
@@ -139,27 +249,28 @@ def header(details: Profile | None = None, busy: bool = False) -> None:
         with st.container(gap=None):
             st.html(WORDMARK)
             st.space(8)
-            st.caption("Lifting, according to the literature.")
+            with st.container(key="tagline"):  # keyed so the stylesheet can set it in the wordmark's serif
+                st.caption("Lifting, according to the literature.")
         if details:
             my_details(details, busy)
 
 
 def my_details(profile: Profile, busy: bool) -> None:
     rows = [
-        f"Weight: {profile.weight_kg:g} kg",
-        f"Height: {profile.height_cm:g} cm",
-        f"Age: {profile.age}",
-        f"Sex: {profile.sex}",
-        f"Activity level: {profile.activity}",
-        f"Lifting experience: {profile.experience}",
-        f"Training goal: {profile.training_goal}",
-        f"Diet goal: {profile.diet_goal}",
+        ("Weight", f"{profile.weight_kg:g} kg"),
+        ("Height", f"{profile.height_cm:g} cm"),
+        ("Age", str(profile.age)),
+        ("Sex", profile.sex),
+        ("Activity level", profile.activity),
+        ("Lifting experience", profile.experience),
+        ("Training goal", profile.training_goal),
+        ("Diet goal", profile.diet_goal),
     ]
     with st.popover("My details", type="tertiary"):
         if st.session_state.confirm_forget:
-            st.markdown(
-                "Forget my details? This removes them from this browser. "
-                "You will need to enter them again to get answers that fit you."
+            pop_head(
+                "Forget my details?",
+                "This removes them from this browser. You will need to enter them again to get answers that fit you.",
             )
             with st.container(horizontal=True):
                 if st.button("Cancel", type="tertiary"):
@@ -170,8 +281,12 @@ def my_details(profile: Profile, busy: bool) -> None:
                     st.session_state.update(forget=True, confirm_forget=False, result=None)
                     st.rerun()
             return
-        st.caption("Saved in this browser, not in our database.")
-        st.markdown("  \n".join(f":small[{row}]" for row in rows))
+        pop_head("My details", "Saved in this browser, not in our database.")
+        lines = "".join(
+            f'<div class="lf-row"><span class="lf-k">{html.escape(k)}</span><span class="lf-v">{html.escape(v)}</span></div>'
+            for k, v in rows
+        )
+        st.html(f'<div class="lf-rows">{lines}</div>')
         with st.container(horizontal=True):
             # Edit waits for a running question to finish (nothing is queued)
             if st.button("Edit", disabled=busy):
@@ -187,11 +302,12 @@ def my_details(profile: Profile, busy: bool) -> None:
 def onboarding(current: Profile | None) -> None:
     header()
     if not current:
-        st.markdown(
-            "Liftature answers lifting questions from published research and links its claims "
-            "to the papers behind them."
-        )
-    st.subheader("Edit your details" if current else "A few details about you")
+        keep = INTRO.replace("fact-check", '<span style="white-space: nowrap">fact-check</span>')  # never split at the hyphen
+        st.html(f'<p class="lf-intro">{keep}</p>')
+        st.space(16)
+        st.html(HAIRLINE)  # sets the welcome apart from the form below it
+        st.space(8)
+    st.subheader("Edit your details" if current else "First, a few details about you")
     st.caption(
         "Changes apply from your next question. They are saved in this browser, not in our database."
         if current
@@ -214,7 +330,7 @@ def onboarding(current: Profile | None) -> None:
         weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg", "Between 30 and 250 kg.")
         height = number(right, "Height (cm)", 120.0, 230.0, "height_cm", "Between 120 and 230 cm.")
         left, right = st.columns(2)
-        age = number(left, "Age (years)", 1, None, "age", "A whole number.", step=1)
+        age = number(left, "Age (years)", 1, 120, "age", "Between 1 and 120.", step=1)
         sex = choice(right, "Sex", SEXES, "sex", default="Prefer not to say")
         left, right = st.columns(2)
         activity = choice(left, "Activity level", ACTIVITY, "activity")
@@ -222,10 +338,7 @@ def onboarding(current: Profile | None) -> None:
         left, right = st.columns(2)
         training = choice(left, "Training goal", TRAINING_GOALS, "training_goal")
         diet = choice(right, "Diet goal", DIET_GOALS, "diet_goal", default="Maintain")
-        st.caption(
-            "Bulk means eating to gain weight. Cut means eating to lose weight. "
-            "Maintain means staying the same."
-        )
+        st.space(8)
         with st.container(horizontal=True):
             go = st.form_submit_button("Save changes" if current else "Continue", type="primary")
             cancel = current and st.form_submit_button("Cancel", type="tertiary")
@@ -258,7 +371,7 @@ def use_example() -> None:
 
 
 def examples() -> None:
-    st.pills("Not sure what to ask? Try one.", EXAMPLES, key="example", on_change=use_example)
+    st.pills("Try asking", EXAMPLES, key="example", on_change=use_example)
 
 
 def run_question(question: str, profile: Profile, progress) -> dict:
@@ -316,7 +429,7 @@ def run_question(question: str, profile: Profile, progress) -> dict:
             summary = rag.summarise(question, papers, report=step, profile=profile.describe())
             step("Linking citations to their sources")
             trace.update(output=summary["short_answer"])
-    except Exception:
+    except (Exception, SystemExit):  # SystemExit: rag.connect() exits when the database is missing or empty
         logging.exception("question failed")  # details go to the server log only
         return {"kind": "error"}
     if not summary["papers"]:
@@ -387,7 +500,7 @@ st.set_page_config(page_title="Liftature", page_icon=str(Path(__file__).parent.p
 # comments are dropped: the sanitiser empties a style block whose comments contain "<"
 css = re.sub(r"/\*.*?\*/", "", Path(__file__).with_name("liftature.css").read_text(), flags=re.S)
 # Streamlit 1.68 puts the caption's 0.6 opacity on the container itself, not the inner element LF-4 resets
-caption_fix = '[data-testid="stCaptionContainer"] { opacity: 1; } .lf-wordmark { font-size: 48px; gap: 16px; }'
+caption_fix = '[data-testid="stCaptionContainer"] { opacity: 1; }'
 # owner review: hide the built-in "Press Enter to submit form" hint and the 0/300 counter; max_chars still enforces the limit
 caption_fix += ' [data-testid="InputInstructions"] { display: none; }'
 # owner review: drop the running indicator (the swimmer and Stop) at the top right
@@ -410,6 +523,9 @@ caption_fix += (
     " @keyframes lf-spin { to { transform: rotate(360deg); } }"
 )
 st.html(f"<style>{css}{caption_fix}</style>")
+if "counted" not in st.session_state:  # once per session, in the background so the page isn't held up
+    st.session_state.counted = True
+    threading.Thread(target=rag.count_visit, daemon=True).start()
 st.session_state.setdefault("asked", 0)
 st.session_state.setdefault("editing", False)
 st.session_state.setdefault("forget", False)
@@ -422,6 +538,8 @@ if "profile" not in st.session_state and saved:
     st.session_state.profile = saved
 
 profile = st.session_state.get("profile")
+if profile is not None or loaded:
+    bug_report()
 if profile is None and not loaded:
     # neutral blank while the browser is asked for saved details, so a returning visitor sees no onboarding flash
     header()
@@ -446,7 +564,9 @@ with st.form("ask", border=False):
         key="question",
         max_chars=MAX_CHARS,
         placeholder="Ask anything about lifting",
-        disabled=busy or paused,
+        # not disabled while a question runs: Streamlit treats a changed `disabled` as a new widget and
+        # empties it, which lost the question. Ask is disabled instead, so nothing can be sent meanwhile.
+        disabled=paused,
     )
     submitted = button.form_submit_button("Ask", type="primary", disabled=busy or paused, width="stretch")
 st.caption("Questions and answers are logged to improve the app.")
@@ -479,6 +599,7 @@ elif result and result["kind"] == "daily":
 
 if busy:
     st.session_state.asked += 1
+    st.session_state.last_question = st.session_state.running  # so a report can include it
     progress = st.empty()  # holds the live steps, cleared once the answer is ready
     footer()
     st.session_state.result = run_question(st.session_state.running, profile, progress)

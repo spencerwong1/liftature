@@ -16,5 +16,8 @@ tests/*.png
 # local copy of the deployed secrets
 .streamlit/secrets.toml
 
+# Claude Code local settings and worktrees (may hold local permissions or secrets)
+.claude/
+
 # saved test answers
 eval/reports/

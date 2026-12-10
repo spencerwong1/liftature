@@ -2,6 +2,7 @@
 
 import csv
 import json
+import logging
 import os
 import re
 import sys
@@ -191,6 +192,33 @@ def claim_question(daily_limit: int) -> bool:
             (daily_limit,),
         ).fetchone()
     return row is not None
+
+
+VISITS_TABLE = """
+CREATE TABLE IF NOT EXISTS daily_visits (
+  day date PRIMARY KEY,
+  visits int NOT NULL
+)
+"""
+
+
+def count_visit() -> None:
+    """Add one to today's visits. Counts a session, not a person: nothing about the visitor is kept.
+
+    Only counts where COUNT_VISITS=1 is set (the live site), so local runs that share
+    the same database don't inflate the numbers.
+    """
+    if os.environ.get("COUNT_VISITS") != "1":
+        return
+    try:
+        with connect() as db:
+            db.execute(VISITS_TABLE)
+            db.execute(
+                "INSERT INTO daily_visits (day, visits) VALUES (current_date, 1) "
+                "ON CONFLICT (day) DO UPDATE SET visits = daily_visits.visits + 1"
+            )
+    except Exception:  # a failed count must never get in a visitor's way
+        logging.exception("could not count visit")
 
 
 def rewrite(question: str) -> str:

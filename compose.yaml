@@ -1,0 +1,13 @@
+# Run the API in a container: API_KEY=... docker compose up --build
+name: liftature
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"  # this computer only
+    env_file: .env.local  # read when the container starts, never copied into the image
+    environment:
+      API_KEY: ${API_KEY:?set API_KEY first}
+      # to make real answers from the container (ant auth login doesn't carry into it)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

@@ -1,6 +1,6 @@
 # Liftature copy deck
 
-Flat list of every interface string (106 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
+Flat list of every interface string (136 strings), for the code pass. Source of truth for wording; JOURNEY.md `## Copy` shows the same strings by page-spec state. Curly braces are values the code fills in. Plain-language rules are at the end.
 
 Lead-ins (DESIGN.md colour rule): `Something went wrong:` for errors, `Heads up:` for validation warnings, `Note:` for limits and notices. One content label sits beside them: `Might not fit you:` opens the fit caveat under a suggestion (a label, not a state, so it takes no state colour). The lead-in is part of the string. No emoji, no exclamation marks.
 
@@ -26,8 +26,8 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 
 | key | text |
 |-----|------|
-| onb_intro | Liftature answers lifting questions from published research and links its claims to the papers behind them. |
-| onb_heading_first | A few details about you |
+| onb_intro | Lifting advice is full of baseless claims. Ask a question here and get an answer pulled from published research, with links to the studies so you can fact-check it yourself. |
+| onb_heading_first | First, a few details about you |
 | onb_heading_edit | Edit your details |
 | onb_reason_first | Saved in this browser and sent to Claude, an AI model made by Anthropic, with each question. |
 | onb_reason_first_blocked | Sent to Claude, an AI model made by Anthropic, with each question. |
@@ -44,7 +44,6 @@ The footer is the seven `footer_*` strings joined with single spaces, in that or
 | help_weight | Between 30 and 250 kg. |
 | help_height | Between 120 and 230 cm. |
 | help_age | A whole number. |
-| help_diet | Bulk means eating to gain weight. Cut means eating to lose weight. Maintain means staying the same. |
 | btn_continue | Continue |
 | btn_save | Save changes |
 | btn_cancel | Cancel |
@@ -65,10 +64,10 @@ Option labels (Male, Female, Prefer not to say, the four activity levels, the th
 | ask_btn | Ask |
 | ask_note | Questions and answers are logged to improve the app. |
 | ask_cut_note | Note: the part after 300 characters was not sent. The limit keeps questions short and running costs down. Shorten your question or split it, so all of it is sent. |
-| pills_label | Not sure what to ask? Try one. |
-| example_1 | How much protein should I eat? |
-| example_2 | How long should I rest between sets? |
-| example_3 | How much creatine should I take? |
+| pills_label | Try asking |
+| example_1 | How much protein do I need? |
+| example_2 | Is creatine worth taking? |
+| example_3 | How long should I rest between sets? |
 
 ## Progress
 
@@ -96,6 +95,44 @@ The `step_*` rows and `prog_checked` are the new wording for the progress string
 The code strings that still use the old jargon words, in `src/rag.py` and `src/app.py`, are listed in the build-item list at the end of this file.
 
 **Heading rule (one rule):** the heading reads `prog_title` ("Initialising...") until the first step is reported; from then on it is the current step's text followed by "..." (as `src/app.py` `step()` does). So `prog_title` is only the opening state, not a step name.
+
+## Report a problem
+
+| key | text |
+|-----|------|
+| about_button | About me |
+| report_button | Report a problem |
+| report_title | Report a problem |
+| report_intro | Your weight, height and other details are never included. |
+| report_kind_label | What kind of problem is it? |
+| report_kind_placeholder | Choose one |
+| report_kind_1 | Wrong or confusing answer |
+| report_kind_2 | Unexpected or missing papers |
+| report_kind_3 | Something broke or showed an error |
+| report_kind_4 | Slow or stuck |
+| report_kind_5 | Looks wrong on my screen |
+| report_kind_6 | Idea or suggestion |
+| report_kind_7 | Something else |
+| report_message_label | What happened? |
+| report_message_placeholder | What you did, what you expected and what you got. |
+| report_attach | Include my last question and the answer |
+| report_sent_preview | See what will be sent |
+| report_question_label | Your question |
+| report_answer_label | The answer |
+| report_error_note | This question ended in an error, which is also sent. |
+| report_contact_label | Email, only if you want a reply (optional) |
+| report_contact_placeholder | you@example.com |
+| report_send | Send report |
+| report_sent_title | Report sent |
+| report_sent_note | Thanks for telling us. It is saved and will be read. If you left an email, you may get a reply. |
+| report_another | Send another report |
+| report_not_sent | Not sent: something went wrong while saving it. Try again in a moment. |
+| report_note_kind | Note: choose what kind of problem it is. |
+| report_note_more | Note: tell us a little more about what happened. |
+| report_note_email | Note: that email address does not look right. Fix it, or clear it to send without one. |
+| report_note_cap | Note: you have sent the most reports allowed in one session. Thank you. |
+
+The button is a round icon fixed at the bottom right; its text is read aloud, not shown. The first three kinds, and Slow or stuck, attach the last question and answer by default.
 
 ## Answer
 

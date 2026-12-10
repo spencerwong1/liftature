@@ -47,8 +47,8 @@
 }
 
 /* LF-1: serif on the two non-heading elements (theme.headingFont only reaches h1-h6). */
-.lf-wordmark { display: flex; align-items: center; gap: 12px; margin: 0;
-  font-family: var(--lf-font-serif); font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: 0.015em; }
+.lf-wordmark { display: flex; align-items: center; gap: 16px; margin: 0;
+  font-family: var(--lf-font-serif); font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: 0.015em; }
 .lf-wordmark .lf-bar   { fill: currentColor; }
 .lf-wordmark .lf-plate { fill: var(--lf-accent); }
 .lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
@@ -208,8 +208,87 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
    base; the interaction doctrine asks for 44px. st.pills renders its options as buttons in a stButtonGroup (verified in the
    installed 1.68 bundle). Only min-height changes; the pill is otherwise not restyled. Live check 18 confirms the hook. */
 [data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; }
+/* Owner review: the example questions are suggestions, so they are light: round pills that sit slightly above the page
+   (soft shadow, rise 1px on hover), a see-through fill and a softer edge, accent edge and wash on hover and focus. They
+   wrap naturally, so a long one never leaves a gap. The label is a small eyebrow. The rise is off under reduced motion. */
+[data-testid="stApp"] [data-testid="stButtonGroup"] > div:has(> button) { gap: 12px; }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; padding: 8px 20px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: color-mix(in srgb, currentColor 2%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, currentColor 10%, transparent); }
+@media (prefers-reduced-motion: no-preference) { [data-testid="stApp"] [data-testid="stButtonGroup"] button { transition: transform 150ms ease-out, box-shadow 150ms ease-out; } }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button:hover, [data-testid="stApp"] [data-testid="stButtonGroup"] button:focus-visible {
+  border-color: var(--lf-accent); background: var(--lf-wash); transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, currentColor 14%, transparent); }
+[data-testid="stApp"] [data-testid="stButtonGroup"] label p { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lf-quiet); }
 
 /* LF-22: visually hidden text for the citation mark's accessible name ("Source " before the digit). It stays in
    the accessibility tree and in copied text, takes no space, and does not change the mark's underline or hit area. */
 .lf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; }
+
+/* LF-25: phone layout (Streamlit itself stacks columns at 640px, so the same breakpoint). Checked at 360, 375, 390 and
+   430px wide. The wordmark is smaller and kept on one line; the header stacks so "My details" can never sit under it;
+   the short answer drops from 30px to 24px (at 30px two sentences took five lines of a 328px column); an opened source
+   gives its text more width. */
+@media (max-width: 640px) {
+  .lf-wordmark { font-size: 38px; gap: 12px; white-space: nowrap; }
+  .lf-wordmark > span[aria-hidden="true"] { zoom: 0.8; }
+  [data-testid="stHorizontalBlock"]:has(.lf-wordmark) { flex-direction: column; align-items: flex-start; gap: 4px; }
+  [data-testid="stHorizontalBlock"]:has(.lf-wordmark) > * { flex: 0 0 auto; }   /* Streamlit sizes the wordmark block 144px in a row; in a column that became 144px of height */
+  .lf-short-answer { font-size: 24px; line-height: 1.5; }
+  [class*="st-key-source-"] [data-testid="stExpanderDetails"] { margin-left: 6px; padding: 12px 0 24px 14px; }
+  .lf-fields dt { margin-top: 16px; padding-top: 16px; }
+}
+
+/* LF-26: touch screens. The citation mark's hit area grows to about 40px tall (the line pitch of the short answer), and
+   neighbouring marks get a little more room so two taps cannot land on the wrong one. */
+@media (pointer: coarse) {
+  a[href^="#source-"]::after { inset: -14px -7px; }
+  sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: 8px; }
+}
+
+/* LF-27: report-a-problem button (owner request). A round 48px button fixed at the bottom right (Canvas keeps it opaque
+   in both themes, so text scrolling under it never shows through); its text is read aloud but not shown. The form opens
+   in Streamlit's popover, capped to the screen width on a phone. */
+.st-key-bugreport { position: fixed; right: 20px; bottom: 20px; z-index: 990; width: auto; }
+.st-key-bugreport [data-testid="stPopoverButton"] { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; background: Canvas;
+  border: 1px solid var(--lf-edge); box-shadow: 0 2px 10px color-mix(in srgb, currentColor 18%, transparent); color: var(--lf-accent); }
+.st-key-bugreport [data-testid="stPopoverButton"]:hover, .st-key-bugreport [data-testid="stPopoverButton"]:focus-visible { border-color: var(--lf-accent); background: var(--lf-wash); }
+.st-key-bugreport [data-testid="stPopoverButton"] > div > div:last-child { display: none; }   /* the dropdown arrow: this opens a form, not a menu */
+.st-key-bugreport [data-testid="stPopoverButton"], .st-key-bugreport [data-testid="stPopoverButton"] > div,
+.st-key-bugreport [data-testid="stPopoverButton"] > div > div:first-child, .st-key-bugreport [data-testid="stPopoverButton"] > div > div:first-child > span {
+  display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; gap: 0; }
+.st-key-bugreport [data-testid="stPopoverButton"] > div, .st-key-bugreport [data-testid="stPopoverButton"] > div > div:first-child { width: 100%; height: 100%; }
+.st-key-bugreport [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] { font-size: 24px !important; width: 24px; height: 24px; line-height: 24px; margin: 0; }
+.st-key-bugreport [data-testid="stPopoverButton"] p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Phone: fields in the report form are 16px so iPhones do not zoom in when one is tapped, and the page keeps 88px of space at
+   the bottom so the floating button never covers the last line of the footer. */
+[data-testid="stPopoverBody"]:has(.st-key-report_send) :is(input, textarea) { font-size: 16px; }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding-bottom: 88px; } }
+
+/* LF-28: the first-page intro line is set in the same serif as the wordmark (owner request), regular weight. */
+.lf-intro { margin: 0; font-family: var(--lf-font-serif); font-size: 21px; font-weight: 400; line-height: 1.5; max-width: var(--lf-measure); }
+
+/* LF-29: the footer disclaimer runs the full width of the page (owner request); other captions keep the 32em line. */
+.st-key-footer [data-testid="stCaptionContainer"] { max-width: none; }
+
+/* LF-30: the tagline is set in the wordmark's serif (owner request), a little larger than other captions. */
+.st-key-tagline [data-testid="stCaptionContainer"] { font-family: var(--lf-font-serif); font-size: 16px; max-width: none; }
+
+/* LF-31: popover panels (My details, Report a problem) share one format (owner request): a serif title, a one-line quiet
+   note, then the content; My details lists its values as label-and-value rows with hairlines. The panels are 380px wide at
+   most and never scroll: nothing is clipped (max-height off), and the report form is replaced by its confirmation. */
+.lf-pop-title { margin: 0; font-family: var(--lf-font-serif); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.lf-pop-note { margin: 6px 0 4px; font-size: 14px; line-height: 1.5; color: var(--lf-quiet); }
+.lf-rows { margin: 8px 0 4px; border-top: 1px solid var(--lf-hair); }
+.lf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0;
+  border-bottom: 1px solid var(--lf-hair); font-size: 15px; line-height: 1.4; }
+.lf-k { color: var(--lf-quiet); }
+.lf-v { font-weight: 600; text-align: right; }
+[data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { width: min(380px, calc(100vw - 32px)); max-height: none !important; overflow: visible; padding: 20px; }
+/* Streamlit's positioning code writes a height cap and a y offset inline; on a phone the panel is pinned under the header
+   instead, so its whole height is on screen at once (the cap would otherwise clip it or push it off the bottom). */
+@media (max-width: 640px) { [data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { transform: translate(8px, 48px) !important; } }
+[data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) [data-testid="stVerticalBlock"] { gap: 10px; }
+.lf-sent { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 0 8px; }
+.lf-tick { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 10px;
+  border-radius: 50%; background: var(--lf-wash); color: var(--lf-accent); font-size: 22px; font-weight: 700; }

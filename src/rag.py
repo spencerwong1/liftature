@@ -1,5 +1,6 @@
 """RAG over research papers: `python src/rag.py ingest`, then `python src/rag.py ask "question"`."""
 
+import bisect
 import csv
 import json
 import logging
@@ -61,23 +62,66 @@ def paragraphs(node: ET.Element):
             yield from paragraphs(child)
 
 
-def sections(path: Path):
-    """Yield (section name, text) for the abstract and each top-level section."""
+def labelled_paragraphs(sec: ET.Element, headings: list[str]):
+    """Yield (label, paragraph) for a section and everything inside it, in order.
+
+    The label is the paragraph's own heading, with the top-level heading in front when it is
+    nested: "Results: Strength".
+    """
+    title = sec.find("title")
+    name = plain_text(title) if title is not None else ""
+    if SKIP_SECTIONS.search(name):
+        return
+    headings = headings + [name] if name else headings
+    if not headings:
+        label = "Main text"
+    elif len(headings) == 1:
+        label = headings[0]
+    else:
+        label = f"{headings[0]}: {headings[-1]}"
+    for child in sec:
+        if child.tag == "sec":
+            yield from labelled_paragraphs(child, headings)
+        elif child.tag == "p":
+            yield label, plain_text(child)
+        elif child.tag not in SKIP_TAGS:
+            for paragraph in paragraphs(child):
+                yield label, paragraph
+
+
+def passages(path: Path):
+    """Yield (section label, passage) for the abstract and the body of a paper.
+
+    Passages are cut from each whole top-level section, so short subsections share a passage.
+    Each is labelled with the subsection its text starts in. Cutting at every subsection instead
+    made shorter passages and did not search as well.
+    """
     root = ET.parse(path).getroot()
     abstract = root.find(".//article-meta/abstract")
     if abstract is not None:
-        yield "Abstract", "\n\n".join(paragraphs(abstract))
+        for passage in chunk("\n\n".join(paragraphs(abstract))):
+            yield "Abstract", passage
     body = root.find("body")
     if body is None:
         return
     for child in body:
         if child.tag == "p":
-            yield "Main text", plain_text(child)
+            for passage in chunk(plain_text(child)):
+                yield "Main text", passage
         elif child.tag == "sec":
-            title = child.find("title")
-            name = plain_text(title) if title is not None else "Main text"
-            if not SKIP_SECTIONS.search(name):
-                yield name, "\n\n".join(paragraphs(child))
+            items = list(labelled_paragraphs(child, []))
+            text = "\n\n".join(paragraph for _, paragraph in items)
+            starts, position = [], 0
+            for _, paragraph in items:
+                starts.append(position)
+                position += len(paragraph) + 2
+            position = 0
+            for passage in chunk(text):
+                # chunk() may rejoin split sentences differently, so look for the first piece only
+                found = text.find(passage.split("\n\n")[0], position)
+                position = max(found, position)
+                yield items[bisect.bisect_right(starts, position) - 1][0], passage
+                position += 1
 
 
 def chunk(text: str, size: int = 1200) -> list[str]:
@@ -140,28 +184,22 @@ def ingest() -> None:
         path = DATA / "raw" / f"{paper['id']}.xml"
         if not path.exists():
             sys.exit(f"{path.name} is missing. Run: python src/download.py")
-        for section, text in sections(path):
-            chunks.extend(
-                {
-                    "id": paper["id"],
-                    "title": paper["title"],
-                    "section": section,
-                    "text": piece,
-                }
-                for piece in chunk(text)
-                if piece.strip()
-            )
+        chunks.extend(
+            {"id": paper["id"], "title": paper["title"], "section": section, "text": piece}
+            for section, piece in passages(path)
+            if piece.strip()
+        )
     if not chunks:
         sys.exit("No text to index. Mark papers keep=y and run: python src/download.py")
 
     # embed the title and section with the text, so each passage keeps its context
-    passages = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
+    texts = [f"{c['title']}\n{c['section']}\n\n{c['text']}" for c in chunks]
     # small batches keep memory low (the default of 256 used about 1.5 GB on a laptop)
     vectors = []
-    for vector in embedder().passage_embed(passages, batch_size=16):
+    for vector in embedder().passage_embed(texts, batch_size=16):
         vectors.append(vector)
         if len(vectors) % 200 == 0:
-            print(f"Embedded {len(vectors)} of {len(passages)} passages", flush=True)
+            print(f"Embedded {len(vectors)} of {len(texts)} passages", flush=True)
     vectors = np.array(vectors)
 
     # one transaction: if anything fails, the old data stays as it was

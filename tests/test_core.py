@@ -24,10 +24,104 @@ def test_chunk_splits_a_long_paragraph_at_sentence_ends():
     ]
 
 
+def _paper(tmp_path, body):
+    path = tmp_path / "paper.xml"
+    path.write_text(
+        "<article><front><article-meta><abstract><p>Short abstract.</p></abstract></article-meta>"
+        f"</front><body>{body}</body></article>",
+        encoding="utf-8",
+    )
+    return list(rag.passages(path))
+
+
+def test_short_subsections_share_a_passage_labelled_by_where_it_starts(tmp_path):
+    found = _paper(
+        tmp_path,
+        "<sec><title>Results</title><sec><title>Strength</title><p>Stronger.</p></sec>"
+        "<sec><title>Size</title><p>Bigger.</p></sec></sec>",
+    )
+    assert found == [("Abstract", "Short abstract."), ("Results: Strength", "Stronger.\n\nBigger.")]
+
+
+def test_each_passage_is_labelled_with_the_subsection_it_starts_in(tmp_path):
+    long_a, long_b = "a" * 900, "b" * 900
+    found = _paper(
+        tmp_path,
+        f"<sec><title>Methods</title><sec><title>Protein</title><p>{long_a}</p></sec>"
+        f"<sec><title>Fat</title><sec><title>Timing</title><p>{long_b}</p></sec></sec></sec>",
+    )
+    assert found[1:] == [("Methods: Protein", long_a), ("Methods: Timing", long_b)]
+
+
+def test_a_paragraph_split_at_sentences_keeps_its_label(tmp_path):
+    sentences = " ".join(f"Sentence number {n} is here." for n in range(90))
+    found = _paper(
+        tmp_path,
+        "<sec><title>Intro</title><p>Start.</p>"
+        f"<sec><title>Detail</title><p>{sentences}</p></sec></sec>",
+    )
+    labels = [label for label, _ in found[1:]]
+    assert labels[0] == "Intro" and len(labels) > 1
+    assert set(labels[1:]) == {"Intro: Detail"}
+
+
+def test_untitled_and_skipped_sections(tmp_path):
+    found = _paper(
+        tmp_path,
+        "<sec><p>No heading.</p></sec><sec><title>Funding</title><p>Money.</p></sec>"
+        "<sec><title>Discussion</title><sec><title>Conflicts of interest</title><p>None.</p></sec>"
+        "<p>Talk.</p></sec>",
+    )
+    assert found[1:] == [("Main text", "No heading."), ("Discussion", "Talk.")]
+
+
+def test_ingest_embeds_the_title_and_label_and_saves_each_passage(tmp_path, monkeypatch):
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "papers.csv").write_text(
+        "id,title,authors,year,study_type,license,url,keep\nPMC1,A title,X,2020,review,cc,u,y\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "raw" / "PMC1.xml").write_text(
+        "<article><body><sec><title>Results</title><sec><title>Size</title><p>Bigger.</p></sec>"
+        "</sec></body></article>",
+        encoding="utf-8",
+    )
+    embedded, saved = [], []
+
+    class Fake:
+        """Stands in for both the embedding model and the database."""
+
+        def passage_embed(self, texts, batch_size):
+            embedded.extend(texts)
+            return [[0.0] for _ in texts]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def cursor(self):
+            return self
+
+        def execute(self, *args):
+            pass
+
+        def executemany(self, sql, rows):
+            saved.extend(rows)
+
+    monkeypatch.setattr(rag, "DATA", tmp_path)
+    monkeypatch.setattr(rag, "embedder", Fake)
+    monkeypatch.setattr(rag, "connect", Fake)
+    rag.ingest()
+    assert embedded == ["A title\nResults: Size\n\nBigger."]
+    assert saved[-1][:3] == ("PMC1", "Results: Size", "Bigger.")
+
+
 @pytest.mark.parametrize(
     "text, expected",
     [
-        ("Paper [3] says rest helps.", "One paper says rest helps."),
+        ("Paper [3] says rest helps.","One paper says rest helps."),
         ("As seen in paper 4, it helps.", "As seen in one paper, it helps."),
         ("Rest helps [1][2].", "Rest helps [1][2]."),
     ],

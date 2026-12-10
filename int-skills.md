@@ -49,12 +49,25 @@ Each is a problem, what was done and why.
   warm-up, volume, load, exercise order and drop sets, so it was usually on topic. My title-based
   labels had undercounted it. I nearly down-ranked a good source. Lesson: look at the retrieved text
   before fixing the ranking.
-- **A parsing flaw found on the way.** `sections()` keeps only top-level headings, so in one review
-  50 of 72 passages are filed under "Training status: untrained/novice vs. trained individuals" and in
-  another 77 of 82 under "Methods". Because the section name is embedded with the text, this adds
-  noise. I tested the obvious fix (name each passage after its own subsection) on a copy of the
-  database: no better (useful share 46% to 45%, held-out right paper first 57% to 51%), so I
-  reverted it. I expected it to help and it didn't, and I don't know why; I only tried one version.
+- **A parsing flaw, three experiments and a fix.**
+  - *Problem:* the parser kept only top-level headings. In one review 50 of 72 passages were filed
+    under "Training status: untrained/novice vs. trained individuals" and in another 77 of 82 under
+    "Methods". That label is embedded with the text and shown to Claude, so both were being misled.
+  - *First fix:* cut and label at every subsection. I expected a gain; it was no better (useful
+    share 46% to 45%, held-out right paper first 57% to 51%), so I reverted it.
+  - *Why I didn't stop there:* that fix changed two things at once, the labels and the passage sizes
+    (8,526 passages became 9,246). So I separated them. **A:** same passage sizes, correct labels.
+    **B:** same passages, no section name in the embedding.
+  - *Result:* A scored 66% right paper first, 94% top 5 and 46% useful, against 65%, 93% and 46% before; B scored
+    65% / 92% / 45%. The drop went away once passage sizes were left alone, which points to the
+    shorter passages as its cause.
+  - *Why A:* it makes the labels correct without changing a single passage's text (4,783 of 8,526
+    labels changed), and it met the pass mark I set beforehand. The honest part: the gain is about
+    one question, so this is a correctness fix that does no harm, not a search improvement. On the
+    held-out set one fewer question has the right paper in the top 5 (83% against 86%).
+  - *A bug on the way:* my new `passages()` function was hidden by an old local variable with the
+    same name inside `ingest()`. The parser tests passed and the real ingest crashed, before
+    writing anything. I added a test that runs `ingest()` with a fake model and database.
 - **A tweak that did not generalise.** Nine glossary entries gave about +1 point on the questions they
   were written for and exactly 0 on the 35 held-out questions. A wider search pool (100 passages, 2
   per paper) was worse, so it was not used. The held-out set first only knew the original 102 papers,

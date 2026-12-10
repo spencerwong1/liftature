@@ -69,8 +69,9 @@ downloaded when the image is built, and the server runs as a non-root user.
 - **Sources:** 198 papers (8,526 passages), mostly reviews, systematic reviews and meta-analyses,
   hand-filtered for healthy adults, plus some single trials. The first 102 were added earlier; see
   "More papers and a bigger question bank" below for the other 96.
-- **Chunking:** by section, then whole paragraphs up to about 1,200 characters. The title and section
-  are embedded with each passage.
+- **Chunking:** by top-level section, then whole paragraphs up to about 1,200 characters. Each
+  passage is labelled with the subsection it starts in, and the title and that label are embedded
+  with it.
 - **Search:** gym slang gets research terms added (`src/glossary.py`), then `BAAI/bge-small-en-v1.5`
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
 - **Answers:** Claude Haiku 5.5, returning JSON in a fixed shape. Titles, study types and links come
@@ -169,25 +170,24 @@ mostly not useful on the new questions: 45% is a long way from 100%.
   every safety question in the bank has an answer case, and that the new glossary entries fire.
 - **A wider search pool was worse.** Taking the closest 100 passages, at most 2 per paper, lowered
   the useful share from 37.8% to 35.8% against 60 and 3, so it was not used.
-- **Known problem: section names.** `sections()` keeps only top-level headings, so everything nested
-  under one heading is filed under it. In one review 50 of 72 passages sit under "Training status:
-  untrained/novice vs. trained individuals" and in another 77 of 82 under "Methods". The section
-  name is embedded with each passage. I tried naming each passage after its own subsection (9,246
-  passages instead of 8,526) and re-scored on the Neon test branch. It was no better, so it was
-  reverted:
+- **Section names, fixed.** The parser kept only top-level headings, so in one review 50 of 72
+  passages sat under "Training status: untrained/novice vs. trained individuals" and in another 77
+  of 82 under "Methods". Three fixes were scored on the Neon test branch:
 
-  | | Section names as now | Subsection names |
-  |---|---|---|
-  | Main bank: right paper first | 65% | 65% |
-  | Main bank: right paper in top 5 | 93% | 92% |
-  | Main bank: relevant papers found | 61% | 59% |
-  | Main bank: useful share | 46% | 45% |
-  | Held-out: right paper first | 57% | 51% |
-  | Held-out: useful share | 26% | 27% |
+  | | Before | Cut at every subsection | **A: same passages, subsection label** | B: no section name embedded |
+  |---|---|---|---|---|
+  | Main bank: right paper first | 65% | 65% | **66%** | 65% |
+  | Main bank: right paper in top 5 | 93% | 92% | **94%** | 92% |
+  | Main bank: mean reciprocal rank | 0.77 | 0.76 | **0.77** | 0.76 |
+  | Main bank: relevant papers found | 61% | 59% | **62%** | 60% |
+  | Main bank: useful share | 46% | 45% | **46%** | 45% |
+  | Held-out: right paper first | 57% | 51% | **57%** | 60% |
+  | Held-out: right paper in top 5 | 86% | 86% | **83%** | 86% |
+  | Held-out: useful share | 26% | 27% | **26%** | 27% |
 
-  The main-bank differences are about one question. The cause is not known. Two variants were not
-  tried: keeping the old passage sizes with only the label changed, and leaving the section name
-  out of the embedding.
+  A was adopted. Passage text is unchanged and 4,783 of 8,526 labels are now more specific. The
+  score differences are about one question, so this corrects the labels rather than improving
+  search. The scores above this section were measured before the change.
 - **Answers Claude wrote (one call per bank question, 146 calls, a 21-year-old male beginner
   profile, scored by Claude reading the answers against the papers' abstracts, not by a person):**
 

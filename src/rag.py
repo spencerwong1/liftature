@@ -263,8 +263,12 @@ def retrieve_spread(query: str, pool: int = 60, per_paper: int = 3, keep: int = 
     return spread
 
 
+# papers sent to Claude. Fewer means less to read and write, so a quicker, cheaper answer
+MAX_PAPERS = 3
+
+
 def find_papers(
-    query: str, limit: int = 5, use_reranker: bool = True, report=lambda step, line=True: None
+    query: str, limit: int = MAX_PAPERS, use_reranker: bool = True, report=lambda step, line=True: None
 ) -> list[dict]:
     """The best papers for a query, recorded as one step."""
     with observe("search", as_type="retriever", input=query) as step:

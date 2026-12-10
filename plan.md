@@ -13,7 +13,7 @@ explain in interviews.
 
     QUERY (on the web app)
     question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
-    -> reranker -> up to 5 papers + abstracts -> Claude -> short answer, one block per paper
+    -> reranker -> up to 3 papers + abstracts -> Claude -> short answer, one block per paper
 
 ## Tech stack
 
@@ -31,7 +31,7 @@ explain in interviews.
 ## Done
 
 - Collect, filter, download, chunk and ingest 102 papers (4,585 passages)
-- Search: glossary expansion, per-paper cap (spreads the 30 passages across more papers), reranker, up to 5 papers with a few passages each
+- Search: glossary expansion, per-paper cap (spreads the 30 passages across more papers), reranker, up to 3 papers (was 5) with a few passages each
 - Search quality: share of related papers reaching the top 5 went from 69% to 82% on clean questions (62% on casual wording); the free eval gives right paper in the top 5 for 100% of `questions.csv` and 80% of the held-out set
 - Answers: fixed format, short answer with one overall range, superscript citations,
   referral for pain and drug questions

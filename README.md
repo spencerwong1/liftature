@@ -65,7 +65,7 @@ downloaded when the image is built, and the server runs as a non-root user.
 
     Build:  Europe PMC -> papers.csv -> XML -> passages -> embeddings -> Postgres (pgvector)
     Ask:    question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
-            -> reranker -> up to 5 papers (abstract + best passages) -> Claude -> fixed-format summary
+            -> reranker -> up to 3 papers (abstract + best passages) -> Claude -> fixed-format summary
 
 - **Sources:** 102 papers (4,585 passages), mostly reviews, systematic reviews and meta-analyses,
   hand-filtered for healthy adults.
@@ -81,23 +81,26 @@ downloaded when the image is built, and the server runs as a non-root user.
 
 ## Search scores
 
-Measured on 10 December 2026 over 102 papers. The held-out questions were not the ones the search was
+Measured on 11 December 2026 over 102 papers, sending up to 3 papers. The held-out questions were not the ones the search was
 first tuned on.
 
 | | Main set (27 questions) | | Held-out set (35 questions) | |
 |---|---|---|---|---|
 | | Vector only | With reranker | Vector only | With reranker |
 | Right paper first | 70% | 78% | 46% | 49% |
-| Right paper in top 5 | 100% | 100% | 71% | 80% |
-| Mean reciprocal rank | 0.83 | 0.88 | 0.59 | 0.62 |
+| Right paper in top 3 | 93% | 100% | 71% | 74% |
+| Mean reciprocal rank | 0.81 | 0.88 | 0.59 | 0.60 |
 
 The reranker adds about half a second per search on a laptop. Labels were judged from paper titles,
 so treat the scores as a guide. They measure finding the right paper, not whether the answer is
 correct.
 
+The app used to send 5 papers, which found a right one for 80% of the held-out set against 74% now. It
+was cut to 3 so Claude has less to read and write.
+
 ### Agentic search: tried and left out
 
-In this experiment Claude read the first search results and could search again, up to twice, before
+In this experiment, run when the app sent 5 papers, Claude read the first search results and could search again, up to twice, before
 the summary was written. It is not part of the app: on the 35 held-out questions "right paper in top
 5" stayed at 80%, and a search took about 5 seconds instead of 2, plus one or two extra Claude calls
 a question. On 10 two-part or loosely worded questions, covering every part rose from 70% to 80%, but
@@ -148,7 +151,7 @@ Postgres with pgvector. They delete data, so they refuse any other host. CI star
     docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
     TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
 
-With those four, 271 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
+With those four, 272 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
 storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:

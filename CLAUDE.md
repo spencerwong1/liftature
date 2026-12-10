@@ -21,3 +21,33 @@ Free to run without asking: `python src/evaluate.py` (without `--rewrite`), sear
 ## Branches
 
 Work on feature branches only. `main` deploys the live app, so merge into it only when asked.
+
+## New features get their own worktree
+
+When the user asks for a new feature, set this up before editing any file, without being asked.
+Other sessions may be working in this repository at the same time.
+
+1. From the main checkout, create a worktree and a `feature/<name>` branch from the latest `main`:
+
+       git fetch origin
+       git worktree add --no-track -b feature/<name> .claude/worktrees/<name> origin/main
+
+2. Switch the session into it (`EnterWorktree` with `path`) and do all the work there.
+
+Follow-up work on a feature that already has a branch stays on that branch.
+
+A new worktree has none of the ignored files. Run Python with the main checkout's `.venv`, and copy
+`.env.local`, `.neon` or `.streamlit/secrets.toml` across only if the task needs them.
+
+### Cleaning up
+
+Once the feature has been merged into `main` and pushed, remove its worktree and keep the branch:
+
+    git fetch origin
+    git merge-base --is-ancestor feature/<name> origin/main   # must succeed before removing
+    git worktree remove .claude/worktrees/<name>
+
+- Never delete the feature branch, locally or on GitHub.
+- Remove only the worktree for your own feature.
+- Removing a worktree also deletes its ignored files, so first copy out anything worth keeping, such
+  as `eval/reports/`. If `git worktree remove` refuses, do not force it: tell the user why.

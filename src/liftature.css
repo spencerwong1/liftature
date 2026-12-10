@@ -29,7 +29,6 @@
   --lf-edge:  color-mix(in srgb, currentColor 60%, transparent);  /* popover edge, >= 4.4:1 both themes */
 
   --lf-font-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --lf-font-sans:  system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif;
   --lf-measure: 32em;
 }
 /* LF-0b: neutral fallback for a browser without light-dark(). Only currentColor, color-mix() on it, and nothing
@@ -59,7 +58,7 @@
 
 /* LF-2: label roles (not links, never underlined). The accent label above the short answer, and the quiet field
    labels inside an opened source block (use a dl: dt label, dd value; escape the dd text in code). */
-.lf-label { font-family: var(--lf-font-sans); font-size: 12px; font-weight: 700; line-height: 1.4;
+.lf-label { font-family: var(--lf-font-serif); font-size: 12px; font-weight: 700; line-height: 1.4;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--lf-accent); margin: 0; }
 .lf-fields { margin: 0; }
 [data-testid="stHtml"] dl.lf-fields { padding: 0; }   /* Streamlit pads dl by 32px (outranks a bare class), which pushed the fields right of the Read link */
@@ -127,7 +126,7 @@
 /* LF-10: citation marks. Raised numeral, sans 600, accent, underlined at rest, size max(0.6em, 12px),
    a 24px+ hit area that does not change line height. Selector is the href so it survives HTML sanitising.
    Markup: <sup><a href="#source-N"><span class="lf-sr">Source </span>N</a></sup>; the accessible name is "Source N" (LF-22). */
-a[href^="#source-"] { font-family: var(--lf-font-sans); font-weight: 600; font-variant-numeric: tabular-nums;
+a[href^="#source-"] { font-family: var(--lf-font-serif); font-weight: 700; font-variant-numeric: tabular-nums;
   font-size: max(0.6em, 12px); vertical-align: super; line-height: 0; position: relative; }
 a[href^="#source-"]::after { content: ""; position: absolute; inset: -9px -7px; }   /* Phase 6: -7px so a one-digit mark is 25.2px wide (was 23.2px at -6px) */
 /* Phase 6 additions to LF-10: the browser makes sup 0.83em, which would shrink the specced size; and adjacent marks need a gap. */
@@ -307,15 +306,15 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 .st-key-tagline [data-testid="stCaptionContainer"] { font-family: var(--lf-font-serif); font-size: 16px; max-width: none; }
 
 /* LF-31: popover panels (My details, Report a problem) share one format (owner request): a serif title, a one-line quiet
-   note, then the content; My details lists its values as label-and-value rows with hairlines. The panels are 380px wide at
+   note, then the content; My details lists its values like a book's contents page, with dotted leaders. The panels are 380px wide at
    most and never scroll: nothing is clipped (max-height off), and the report form is replaced by its confirmation. */
 .lf-pop-title { margin: 0; font-family: var(--lf-font-serif); font-size: 22px; font-weight: 700; line-height: 1.25; }
 .lf-pop-note { margin: 6px 0 4px; font-size: 14px; line-height: 1.5; color: var(--lf-quiet); }
-.lf-rows { margin: 8px 0 4px; border-top: 1px solid var(--lf-hair); }
-.lf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0;
-  border-bottom: 1px solid var(--lf-hair); font-size: 15px; line-height: 1.4; }
-.lf-k { color: var(--lf-quiet); }
-.lf-v { font-weight: 600; text-align: right; }
+.lf-rows { margin: 8px 0 4px; padding: 8px 0; border-top: 1px solid var(--lf-hair); border-bottom: 1px solid var(--lf-hair); }
+.lf-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 17px; line-height: 1.4; }
+.lf-row::before { content: ""; order: 1; flex: 1; min-width: 16px; border-bottom: 2px dotted var(--lf-hair); }
+.lf-k { color: var(--lf-quiet); font-style: italic; }
+.lf-v { order: 2; text-align: right; }
 [data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { width: min(380px, calc(100vw - 32px)); max-height: none !important; overflow: visible; padding: 20px; }
 /* Streamlit's positioning code writes a height cap and a y offset inline; on a phone the panel is pinned under the header
    instead, so its whole height is on screen at once (the cap would otherwise clip it or push it off the bottom). */

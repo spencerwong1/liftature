@@ -15,7 +15,7 @@ gatherUsageStats = false                # no Streamlit telemetry
 
 [theme]
 # type: stacks as strings (Streamlit passes any string other than exactly sans-serif / serif / monospace through)
-font = 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif'                                   # --font-sans
+font = 'Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'         # --font-serif
 headingFont = 'Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'  # --font-serif
 baseFontSize = 18                       # --t-body 18px; Streamlit writes html { font-size: 18px }
 baseFontWeight = 400

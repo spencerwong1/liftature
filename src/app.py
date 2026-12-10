@@ -554,7 +554,9 @@ caption_fix += (
     " border: 2px solid var(--lf-hair); border-top-color: var(--lf-accent); animation: lf-spin 0.9s linear infinite; }"
     # the seconds counter beside the current step. "\3C " is "<": written plainly, the sanitiser drops the whole block
     " @property --lf-s { syntax: '\\3C integer>'; initial-value: 0; inherits: false; }"
-    " .lf-timer { margin-left: auto; color: var(--lf-quiet); font-variant-numeric: tabular-nums;"
+    # one line always: a long step (a paper title) is cut off with an ellipsis, and the counter never shrinks
+    " .lf-current .lf-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    " .lf-timer { flex: none; white-space: nowrap; color: var(--lf-quiet); font-variant-numeric: tabular-nums;"
     " counter-reset: lf-s var(--lf-s); animation: lf-count 600s steps(600) both; }"
     ' .lf-timer::after { content: counter(lf-s) " s"; }'
     " @keyframes lf-count { from { --lf-s: 0; } to { --lf-s: 600; } }"

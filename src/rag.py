@@ -439,7 +439,8 @@ def summarise(
             model="claude-haiku-5-5",
             max_tokens=6000,  # caps what one question can cost
             output_config={
-                "effort": "medium",
+                # low: about half the wait of medium on the test answers, with fewer details
+                "effort": "low",
                 "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
             },
             system=SUMMARY_RULES,

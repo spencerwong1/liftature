@@ -73,7 +73,7 @@ downloaded when the image is built, and the server runs as a non-root user.
   are embedded with each passage.
 - **Search:** gym slang gets research terms added (`src/glossary.py`), then `BAAI/bge-small-en-v1.5`
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
-- **Answers:** Claude Haiku 5.5, returning JSON in a fixed shape. Titles, study types and links come
+- **Answers:** Claude Haiku 5.5 at low effort, returning JSON in a fixed shape. Titles, study types and links come
   from the database, so the model can't invent a URL.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
   suggestions are left out of the log.

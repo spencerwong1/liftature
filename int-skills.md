@@ -31,8 +31,12 @@ Each is a problem, what was done and why.
   73% to 82% on clean questions (59% to 62% on casual wording), and searches got about 0.2 s faster.
 - **Trading recall for speed.** The answer hit its output token limit and felt slow, so I cut the papers
   sent to Claude from 5 to 4. The search scores showed the cost first: a right paper was still found
-  for 100% of the main questions, and for 77% of the held-out ones instead of 80%. A few single test
-  questions were too variable to show how much faster real answers are.
+  for 100% of the main questions, and for 77% of the held-out ones instead of 80%.
+- **Measuring speed against quality.** I ran 11 marked questions at 3, 4 and 5 papers and at medium
+  and low effort (66 calls, one run each). Effort mattered far more than paper count: at 4 papers, low
+  averaged 8.1 s on the 9 research questions against 16.3 s at medium, and both passed all 11
+  checklists. Low gave less detail and broke the 60-word limit on 3 of 9 short answers, against none
+  at medium. I chose 4 papers at low.
 - **No vector index, on purpose to mention.** With 4,585 passages Postgres compares every vector,
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.

@@ -265,7 +265,7 @@ Postgres with pgvector. They delete data, so they refuse any other host. CI star
     docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
     TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
 
-With those four, 305 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
+With those four, 305 tests cover 98% of the Python in `src/`. The JavaScript for citations and browser
 storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
@@ -299,7 +299,6 @@ The browser test asks one real question, so it costs a little and counts towards
     DESIGN.md           design system
     JOURNEY.md          page-by-page behaviour
     plan.md             roadmap
-    int-skills.md       interview notes
 
 ## Credits
 

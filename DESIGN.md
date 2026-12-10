@@ -455,7 +455,7 @@ Why balanced chroma: vivid gives a dark solid of #00d1d1 (neon cyan, a catalogue
 - Shadows: none of our own. **Phase 4 result:** the popover shadow cannot be themed (no option). Light keeps Streamlit's built-in shadow plus a 1px neutral edge (LF-14); dark gets the edge only, as this rule wanted.
 
 ## Motion
-**Owner review (feature/ui-fixes) widens this budget and overrides the rows and rules below where they differ:** every button grows 3% on hover and focus and dips when pressed (LF-32, LF-33), the question box grows 1.5% while focused (LF-34), a new live step eases open over 450ms and each step stays up at least 0.45s, and a new answer appears one word at a time (0.02s apart, 300ms fade), once. Reduced motion still turns the animations off.
+**Owner review (feature/ui-fixes) widens this budget and overrides the rows and rules below where they differ:** every button grows 3% on hover and focus and dips when pressed (LF-32, LF-33), the question box grows 1.5% while focused (LF-34), a new live step eases open over 450ms with no minimum time on screen, and a new answer appears one word at a time (0.02s apart, 300ms fade), once. Reduced motion still turns the animations off.
 
 Original budget: three uses, nothing else moves (apart from Streamlit's built-in status spinner, which is inherited).
 

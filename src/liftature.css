@@ -53,8 +53,10 @@
 .lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
   line-height: 1.45; letter-spacing: -0.005em; text-wrap: pretty; }   /* owner review: 1.45 (was 1.32) so citation marks clear the line above */
 /* Owner review: in the 30px short answer the mark was raised twice (the sup and the link inside it) and reached into the
-   line above. Raise it once there. The smaller body text is unchanged. */
-.lf-short-answer sup:has(> a[href^="#source-"]) { vertical-align: baseline; }
+   line above. Raise it once there, and in "for you", where the marks floated between the lines. */
+:is(.lf-short-answer, .st-key-for-you) sup:has(> a[href^="#source-"]) { vertical-align: baseline; }
+/* Owner review: the "Might not fit you" caveat was hard to read at the 14px caption size (LF-4). */
+.st-key-for-you [data-testid="stCaptionContainer"] { font-size: 16px; }
 
 /* LF-2: label roles (not links, never underlined). The accent label above the short answer, and the quiet field
    labels inside an opened source block (use a dl: dt label, dd value; escape the dd text in code). */
@@ -155,8 +157,10 @@ sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: .
    border in dark. One neutral 1px edge in both themes keeps the Phase 3 popover-edge contrast. */
 [data-testid="stPopoverBody"] { border-color: var(--lf-edge); }
 
-/* LF-15: the 2px accent rule over "What this could mean for you". */
-.st-key-for-you { border-top: 2px solid var(--lf-accent); padding-top: 24px; }
+/* LF-15: the 2px accent rule over "What this could mean for you", and a hairline under it that separates it from
+   Sources (owner request). */
+.st-key-for-you { border-top: 2px solid var(--lf-accent); padding-top: 24px;
+  border-bottom: 1px solid var(--lf-hair); padding-bottom: 24px; }
 
 /* LF-16: reduced motion. Stops CSS transitions and animations; the landing wash then stays on, static, until
    the next click. Streamlit's 500ms expander height animation is scripted and cannot be stopped from CSS. */

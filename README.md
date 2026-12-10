@@ -10,7 +10,8 @@ from open-access research, with a link to every paper so you can check it yourse
 - **First visit:** asks for weight, height, age, sex, activity level, lifting experience, training
   goal and diet goal. These are saved in your browser, not in the database, and can be edited or
   forgotten under **My details**.
-- **Ask a question:** type your own or tap an example. Live progress shows each step.
+- **Ask a question:** type your own or tap an example. Live progress shows each step, and the new
+  answer then writes itself out word by word.
 - **Short answer:** two or three plain-English sentences with numbered citations. Clicking a number
   jumps to that paper.
 - **Evidence line:** how many papers the answer used and what kind they are (meta-analysis, review,

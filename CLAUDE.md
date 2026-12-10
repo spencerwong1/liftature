@@ -10,12 +10,12 @@ This includes:
 
 - `python src/rag.py ask ...`
 - `python src/test_answers.py`
-- `python src/evaluate.py --rewrite`
+- `python src/evaluate.py --rewrite` or `--agent`
 - `python tests/ui_check.py`, or any browser script that submits a question
 - asking a question in the running app, locally or live
-- any script that calls `rag.summarise`, `rag.rewrite` or the Anthropic client
+- any script that calls `rag.summarise`, `rag.rewrite`, `agent.research` or the Anthropic client
 
-Free to run without asking: `python src/evaluate.py` (without `--rewrite`), search-only code such as
+Free to run without asking: `python src/evaluate.py` (without `--rewrite` or `--agent`), search-only code such as
 `rag.find_papers`, ingesting and downloading papers, and browser checks that never submit a question.
 
 ## Branches

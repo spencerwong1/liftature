@@ -1,0 +1,11 @@
+topic,question,expected_paper
+two-part,How much creatine should I take and how long should I rest between sets?,PMC11547435 PMC12777911 PMC12702719 PMC13120166 | PMC11349676 PMC13608641 PMC13803328 PMC13399479
+two-part,Is caffeine worth it before training and do ice baths afterwards hurt muscle growth?,PMC11054210 PMC13278887 PMC7777221 | PMC11235606
+two-part,Does poor sleep or drinking alcohol set back my recovery more?,PMC12263768 PMC10354314 PMC12610528 | PMC7739274
+two-part,Should I stretch before lifting and do I need a deload week?,PMC6895680 PMC10123604 PMC12521117 PMC11438763 | PMC10809978
+two-part,Are supersets and drop sets worth doing if I'm short on time?,PMC12011898 PMC13608641 | PMC10390395 PMC13043944
+two-part,Will creatine make my hair fall out and can it damage my kidneys?,PMC12020143 PMC12702719 | PMC13768353 PMC12702719
+two-part,Are machines as good as free weights and does the order of my exercises matter?,PMC10426227 | PMC9302196 PMC13457492
+two-part,Is keto or intermittent fasting a problem for building muscle?,PMC9564904 | PMC7468742 PMC12095083 PMC13644690 PMC13814755
+worded differently,my legs are wrecked two days after squats what actually helps,PMC13745678 PMC5623674 PMC5852797
+worded differently,i only have 30 minutes to get in the gym is that enough,PMC8449772 PMC11127831

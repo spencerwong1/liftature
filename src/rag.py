@@ -19,7 +19,6 @@ from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 from pgvector.psycopg import register_vector
 
-from glossary import expand
 from tracing import observe
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -540,8 +539,12 @@ def evidence_line(summary: dict, papers: list[dict]) -> str:
 
 
 def ask(question: str) -> None:
-    # only the search sees the added research terms; Claude gets the question as typed
-    papers = find_papers(expand(question))
+    from agent import research  # imported here because agent imports this module
+
+    found = research(question)
+    for query in found.queries:
+        print("Searched again for:", query)
+    papers = found.papers
     summary = summarise(question, papers)
     print(summary["short_answer"])
     if summary["papers"]:

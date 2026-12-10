@@ -33,6 +33,13 @@ Each is a problem, what was done and why.
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.
 
+- **Agentic search, built and measured.** Claude gets a search tool and decides whether the first
+  results cover the question; code caps the searches and calls, and falls back if the check fails.
+  The first version searched again on 14 of 27 easy questions yet missed clear gaps. Making it list
+  each part of the question and the paper covering it first cut that to 4 of 27, and full coverage on
+  10 hard questions rose from 70% to 80% (one question). The 35 held-out questions did not improve
+  (top 5 stayed at 80%), and a search took about 5 s instead of 2 (one run each).
+
 ### Using an LLM reliably
 
 - **Structured output.** Claude returns JSON matching a schema, so the page layout never depends on
@@ -96,7 +103,7 @@ Saying these first usually goes well.
 |---|---|---|
 | Python | dataclasses, type hints, generators, context managers, caching | `src/` |
 | RAG | XML parsing, chunking, embeddings, vector search, reranking, query expansion | `rag.py`, `glossary.py` |
-| LLM engineering | Claude API, prompt design, JSON schema output, streaming, cost limits | `rag.py` |
+| LLM engineering | Claude API, prompt design, JSON schema output, streaming, tool use, agent loop, cost limits | `rag.py`, `agent.py` |
 | Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, A/B comparisons | `evaluate.py`, `eval/` |
 | Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
 | Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |

@@ -1,15 +1,15 @@
 """Ask a fixed list of questions and save the answers to read and mark: python src/test_answers.py
 
 eval/answers.csv holds each question with what the answer must and must not say.
-Each run makes one paid Claude call per question.
+Each run makes two or three paid Claude calls per question.
 """
 
 import csv
 from datetime import datetime
 from pathlib import Path
 
+import agent
 import rag
-from glossary import expand
 from reader import Profile
 
 READER = Profile(70, 175, 21, "Male", "Moderately active", "Under 1 year", "Hypertrophy", "Maintain")
@@ -23,7 +23,7 @@ def main() -> None:
     report = [f"# Answers, {datetime.now():%d %b %Y %H:%M}\n"]
     for n, case in enumerate(cases, 1):
         print(f"{n}/{len(cases)} {case['question']}")
-        papers = rag.find_papers(expand(case["question"]))
+        papers = agent.research(case["question"]).papers
         summary = rag.summarise(case["question"], papers, profile=READER.describe())
         answer = summary["short_answer"]
         for item in summary["for_you"]:

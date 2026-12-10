@@ -33,7 +33,8 @@ from open-access research, with a link to every paper so you can check it yourse
 
     Build:  Europe PMC -> papers.csv -> XML -> passages -> embeddings -> Postgres (pgvector)
     Ask:    question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
-            -> reranker -> up to 5 papers (abstract + best passages) -> Claude -> fixed-format summary
+            -> reranker -> up to 5 papers -> Claude checks them, and may search again
+            -> up to 5 papers (abstract + best passages) -> Claude -> fixed-format summary
 
 - **Sources:** 102 papers (4,585 passages), mostly reviews, systematic reviews and meta-analyses,
   hand-filtered for healthy adults.
@@ -41,6 +42,9 @@ from open-access research, with a link to every paper so you can check it yourse
   are embedded with each passage.
 - **Search:** gym slang gets research terms added (`src/glossary.py`), then `BAAI/bge-small-en-v1.5`
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
+- **Agentic search:** Claude Haiku 5.5 reads the titles and abstracts from the first search and
+  decides whether to search again, and for what (`src/agent.py`). Code caps it at two extra searches
+  and two calls. If the check fails, the first search is used.
 - **Answers:** Claude Haiku 5.5, returning JSON in a fixed shape. Titles, study types and links come
   from the database, so the model can't invent a URL.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
@@ -62,6 +66,23 @@ first tuned on.
 The reranker adds about half a second per search on a laptop. Labels were judged from paper titles,
 so treat the scores as a guide. They measure finding the right paper, not whether the answer is
 correct.
+
+### With the agent
+
+One run each on 10 December 2026, as "without → with". The hard set is 10 two-part or loosely worded
+questions; the agent's prompt was revised after seeing it fail on them, so it is not a clean test.
+
+| | Main set (27) | Held-out set (35) | Hard set (10) |
+|---|---|---|---|
+| Right paper in top 5 | 100% → 100% | 80% → 80% | 90% → 100% |
+| Mean reciprocal rank | 0.88 → 0.89 | 0.62 → 0.63 | 0.68 → 0.72 |
+| Relevant papers found | 88% → 90% | 80% → 80% | 57% → 64% |
+| Every part covered | 100% → 100% | 80% → 80% | 70% → 80% |
+| Questions searched again | 4 | 4 | 2 |
+| Seconds per search | 2.2 → 5.7 | 2.6 → 5.1 | 2.2 → 5.4 |
+
+No measurable gain on the held-out set. A small gain on two-part questions, for a few seconds and one
+or two extra Claude calls a question.
 
 ## Setup
 
@@ -85,7 +106,8 @@ Optional settings:
     python src/rag.py ingest # parse, embed and store them (replaces what's there)
     python src/rag.py ask "How long should I rest between sets?"   # paid: calls Claude
     streamlit run src/app.py # web page
-    python src/evaluate.py   # score the search (--no-rerank, --no-glossary to compare)
+    python src/evaluate.py   # score the search (--no-rerank, --no-glossary, --hard, --holdout)
+    python src/evaluate.py --agent   # paid: score the search with the agent
     python src/feedback.py   # read the latest problem reports
 
 To add papers, run `python src/collect.py`, mark new rows `y` or `n` in `data/papers.csv`,
@@ -111,6 +133,7 @@ The browser test asks one real question, so it costs a little and counts towards
     src/download.py     fetch full text
     src/rag.py          parse, chunk, store, search, answer
     src/glossary.py     gym phrases -> research terms
+    src/agent.py        Claude checks the search and may search again
     src/app.py          web page
     src/liftature.css   styling
     src/reader.py       onboarding details and safety limits

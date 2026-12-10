@@ -10,9 +10,9 @@ from pathlib import Path
 import streamlit as st
 
 import feedback
+import agent
 import rag
 import storage
-from glossary import expand
 from reader import ACTIVITY, DIET_GOALS, EXPERIENCE, SEXES, TRAINING_GOALS, Profile
 from tracing import observe
 
@@ -418,9 +418,7 @@ def run_question(question: str, profile: Profile, progress) -> dict:
 
         show(fresh=True)
         with observe("question", input=question) as trace:
-            step("Appending research terms to your query")
-            query = expand(question)
-            papers = rag.find_papers(query, report=step)
+            papers = agent.research(question, report=step).papers
             step(f"Screening {len(papers)} paper{'s' * (len(papers) != 1)}")
             # this step and its paper titles are shown together, titles under the line
             done.append((waiting.pop(), [f"{paper['title']} ({paper['year']})" for paper in papers]))

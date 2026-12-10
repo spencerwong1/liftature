@@ -1,0 +1,6 @@
+# send nothing to the build except what is listed, so secrets can't get into the image
+*
+!requirements.txt
+!requirements-api.txt
+!src
+**/__pycache__

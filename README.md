@@ -29,6 +29,37 @@ from open-access research, with a link to every paper so you can check it yourse
 - Readers who are underweight by BMI get no weight-loss or calorie-deficit suggestions.
 - 300 characters a question, 10 questions a session and 100 a day across all visitors, to cap costs.
 
+## API
+
+The same search and answers are available to other programs through a FastAPI service. It runs
+beside the web page and is not deployed.
+
+| Endpoint | What it does | Cost |
+|---|---|---|
+| `GET /health` | says the server is running | free |
+| `POST /search` | the best papers and passages for a question | free |
+| `POST /ask` | a cited answer with its sources | one Claude call |
+
+    pip install -r requirements-api.txt
+    export API_KEY=...   # make one up; callers must send it
+    uvicorn api:app --app-dir src
+
+    curl -X POST http://127.0.0.1:8000/search -H "X-API-Key: $API_KEY" \
+      -H "Content-Type: application/json" -d '{"question": "How long should I rest between sets?"}'
+
+Interactive docs are at http://127.0.0.1:8000/docs. `/search` and `/ask` need the key and are closed
+if none is set. Questions are limited to 300 characters. `/ask` shares the web page's limit of 100
+questions a day. Answers are not personalised.
+
+### In Docker
+
+    export API_KEY=...
+    docker compose up --build
+
+This reads `.env.local` for the database. For real answers from `/ask`, also set `ANTHROPIC_API_KEY`:
+an `ant auth login` on your computer doesn't carry into the container. The search models are
+downloaded when the image is built, and the server runs as a non-root user.
+
 ## How it works
 
     Build:  Europe PMC -> papers.csv -> XML -> passages -> embeddings -> Postgres (pgvector)
@@ -96,7 +127,8 @@ then download and ingest again.
 GitHub Actions runs these on every push. They need no database or API key.
 
     pip install -r requirements-dev.txt
-    pytest tests/test_core.py
+    pip install -r requirements-api.txt
+    pytest tests/test_core.py tests/test_api.py
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
 
@@ -112,6 +144,7 @@ The browser test asks one real question, so it costs a little and counts towards
     src/rag.py          parse, chunk, store, search, answer
     src/glossary.py     gym phrases -> research terms
     src/app.py          web page
+    src/api.py          HTTP API
     src/liftature.css   styling
     src/reader.py       onboarding details and safety limits
     src/storage.py      remember details in the visitor's browser
@@ -119,6 +152,7 @@ The browser test asks one real question, so it costs a little and counts towards
     src/tracing.py      log questions to Langfuse
     src/evaluate.py     score the search
     src/test_answers.py save answers to test questions for marking
+    Dockerfile          container for the API (run with compose.yaml)
     schema.sql          database tables
     data/papers.csv     candidate papers; keep=y rows are used
     eval/               test questions and expected papers

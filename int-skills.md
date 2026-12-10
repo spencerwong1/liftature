@@ -79,8 +79,11 @@ Each is a problem, what was done and why.
 - **Privacy by design.** Details stay in the browser; they and the personalised suggestions are kept
   out of logs. Visit counting stores only a number per day.
 - **Failures that don't matter stay quiet.** Logging and visit counting never block an answer.
-- **Tests without secrets.** CI runs the pure logic with no database or API key, with read-only
-  repository permissions.
+- **Tests without secrets.** 264 tests cover 99% of the Python in `src/`, with no API key and
+  read-only repository permissions. Claude, the models and the network are blocked by default, so a
+  test that forgets a fake fails instead of spending money. The web page is driven with Streamlit's
+  `AppTest`, and the SQL runs against a throwaway Postgres in CI, including 20 simultaneous requests
+  against a daily limit of 5. Line coverage does not measure answer quality: that is the evaluation.
 
 ### Serving it as an API
 
@@ -145,7 +148,7 @@ Saying these first usually goes well.
 | Web | Streamlit, CSS, a little JavaScript, localStorage, responsive layout | `app.py`, `storage.py` |
 | Design | user journey, design tokens, mockups, WCAG contrast | `DESIGN.md`, `JOURNEY.md`, `mocks/` |
 | Observability | Langfuse tracing, token and cost tracking, error logging | `tracing.py` |
-| Testing and CI | pytest, Playwright, GitHub Actions | `tests/`, `.github/` |
+| Testing and CI | pytest, coverage, Streamlit AppTest, Playwright, GitHub Actions | `tests/`, `.github/` |
 | Delivery | Git feature branches and worktrees, Streamlit Community Cloud | |
 | AI-assisted development | Claude Code, with written project rules | `CLAUDE.md` |
 

@@ -52,6 +52,13 @@ Put `DATABASE_URL=...` in `.env.local`, then run `schema.sql` once (for example 
 To add papers, run `python src/collect.py`, mark new rows `y` or `n` in `data/papers.csv`,
 then download and ingest again.
 
+## Tests
+
+GitHub Actions runs these on every push. They need no database or API key.
+
+    pip install -r requirements-dev.txt
+    pytest tests/test_core.py
+
 ## Browser test
 
     pip install -r requirements-dev.txt

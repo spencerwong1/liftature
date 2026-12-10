@@ -233,7 +233,7 @@ Saying these first usually goes well.
 - With 198 papers, only 46% of the 5 papers returned are on a question's label list (45% on the new
   experienced-lifter questions). Eight of the 69 new questions have no paper in the set at all
   (tendon load, peaking, abs and calves, unilateral work and four safety referrals).
-- Answer quality was checked by Claude (not a person): 146 questions, 145 answered, all 7 safety
+- Answer quality was checked by Claude (not a person), at medium effort before the move to low: 146 questions, 145 answered, all 7 safety
   questions referred correctly, no invented citations. Found and fixed: suggestions with no citation,
   suggestions shown when the papers didn't cover the question, and a medical refusal on a general
   tendon-and-joint question. Still open: one `max_tokens` failure (being fixed on another branch),

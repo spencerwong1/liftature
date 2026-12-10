@@ -189,7 +189,8 @@ mostly not useful on the new questions: 45% is a long way from 100%.
   A was adopted. Passage text is unchanged and 4,783 of 8,526 labels are now more specific. The
   score differences are about one question, so this corrects the labels rather than improving
   search. The scores above this section were measured before the change.
-- **Answers Claude wrote (one call per bank question, 146 calls, a 21-year-old male beginner
+- **Answers Claude wrote (at medium effort, before the app moved to low effort, so not a test of
+  the current setting; one call per bank question, 146 calls, a 21-year-old male beginner
   profile, scored by Claude reading the answers against the papers' abstracts, not by a person):**
 
   | Check | Result |

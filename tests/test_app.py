@@ -69,8 +69,6 @@ def world(monkeypatch):
     monkeypatch.setattr(rag, "find_papers", find)
     monkeypatch.setattr(rag, "summarise", summarise)
     monkeypatch.setattr(feedback, "save", lambda *fields: state["reports"].append(fields) or 1)
-    real_sleep = time.sleep
-    monkeypatch.setattr(time, "sleep", lambda s: real_sleep(min(s, 0.001)))  # no animation waits
     return state
 
 
@@ -436,3 +434,23 @@ def test_the_live_steps_escape_paper_titles(app, world):
     assert "Tempo &lt;b&gt;trial&lt;/b&gt; (2024)" in shown[-1]
     assert "Screening 2 papers" in shown[-1]
     assert "Extracting findings from: Rest..." not in shown[-1]  # a counter is never listed
+
+
+def test_each_step_is_drawn_as_soon_as_it_happens_with_no_waiting(app, monkeypatch):
+    drawn, shown_when_reported = [], []
+
+    class Screen:
+        def html(self, markup):
+            drawn.append(markup)
+
+    def find(query, report):
+        for n in range(20):
+            report(f"Step number {n}")
+            shown_when_reported.append(f"Step number {n}..." in drawn[-1])
+        return papers()
+
+    monkeypatch.setattr(rag, "find_papers", find)
+    started = time.monotonic()
+    assert app.run_question(QUESTION, READER, Screen())["kind"] == "answer"
+    assert shown_when_reported == [True] * 20
+    assert time.monotonic() - started < 1  # 20 steps used to be held for 0.45 s each

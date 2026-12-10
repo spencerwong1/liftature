@@ -67,7 +67,8 @@ hits the cap shows the reader an error and is still paid for. None of the test c
 
 - [ ] Check Langfuse for `summarise` entries at 6,000 output tokens, to see if visitors have hit it
 - [ ] Raise the limit, e.g. to 10,000: normal answers cost the same; the worst-case output cost goes from 0.3 to 0.5 cents a question
-- [ ] Try a lower effort level (now `medium`): fewer tokens and likely quicker, but answers may get worse
+- [x] Lower effort: now `low`, still 5 papers (compared on 11 questions, 2026-12-11)
+- [ ] At `low`, some short answers run past 60 words: tighten the instruction
 - [ ] Try another model (now Claude Haiku 5.5); Sonnet 5.5 costs 20 times as much per token, and the logged cost in `rag.py` would need its prices
 - Before changing effort or model, compare answers with `src/test_answers.py` (costs Claude calls)
 

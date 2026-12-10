@@ -119,6 +119,11 @@ def test_find_papers_uses_the_reranked_order(monkeypatch, db):
     assert [p["id"] for p in rag.find_papers("q")] == ["b", "a"]
 
 
+def test_only_five_papers_are_sent_to_claude_by_default(monkeypatch, db):
+    monkeypatch.setattr(rag, "retrieve_spread", lambda query: [passage(p) for p in "abcdefg"])
+    assert [p["id"] for p in rag.find_papers("q", use_reranker=False)] == ["a", "b", "c", "d", "e"]
+
+
 # --- ingest ---
 
 CSV_HEAD = "keep,topic,id,year,study_type,title,authors,license,url\n"

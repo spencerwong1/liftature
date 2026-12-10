@@ -13,7 +13,7 @@ explain in interviews.
 
     QUERY (on the web app)
     question + glossary terms -> embedding -> closest 60 passages, at most 3 per paper (keep 30)
-    -> reranker -> up to 4 papers + abstracts -> Claude -> short answer, one block per paper
+    -> reranker -> up to 5 papers + abstracts -> Claude -> short answer, one block per paper
 
 ## Tech stack
 
@@ -31,7 +31,7 @@ explain in interviews.
 ## Done
 
 - Collect, filter, download, chunk and ingest 102 papers (4,585 passages)
-- Search: glossary expansion, per-paper cap (spreads the 30 passages across more papers), reranker, up to 4 papers (was 5) with a few passages each
+- Search: glossary expansion, per-paper cap (spreads the 30 passages across more papers), reranker, up to 5 papers with a few passages each
 - Search quality: share of related papers reaching the top 5 went from 69% to 82% on clean questions (62% on casual wording); the free eval gives right paper in the top 5 for 100% of `questions.csv` and 80% of the held-out set
 - Answers: fixed format, short answer with one overall range, superscript citations,
   referral for pain and drug questions
@@ -67,7 +67,7 @@ hits the cap shows the reader an error and is still paid for. None of the test c
 
 - [ ] Check Langfuse for `summarise` entries at 6,000 output tokens, to see if visitors have hit it
 - [ ] Raise the limit, e.g. to 10,000: normal answers cost the same; the worst-case output cost goes from 0.3 to 0.5 cents a question
-- [x] Lower effort: now `low` with 4 papers (compared on 11 questions, 2026-12-11)
+- [x] Lower effort: now `low`, still 5 papers (compared on 11 questions, 2026-12-11)
 - [ ] At `low`, some short answers run past 60 words: tighten the instruction
 - [ ] Try another model (now Claude Haiku 5.5); Sonnet 5.5 costs 20 times as much per token, and the logged cost in `rag.py` would need its prices
 - Before changing effort or model, compare answers with `src/test_answers.py` (costs Claude calls)

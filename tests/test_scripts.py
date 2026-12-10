@@ -161,10 +161,10 @@ def test_evaluate_scores_ranks_precision_and_recall(questions, capsys):
     out = capsys.readouterr().out
     assert "Questions scored: 3  (with reranker)" in out
     assert "Right paper first:        33%" in out
-    assert "Right paper in top 4:     67%" in out
+    assert "Right paper in top 5:     67%" in out
     assert "MRR:                      0.50" in out
     assert "Relevant papers found:    50%" in out  # 1/2, 1/1 and 0/1
-    assert "Share of 4 that's useful: 33%" in out
+    assert "Share of 5 that's useful: 33%" in out
     assert "not first: rest? (rank 2)" in out and "not first: nothing? (rank None)" in out
     assert questions[1] == ("cardio? (aerobic exercise, concurrent training)", True)
 

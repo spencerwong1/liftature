@@ -25,25 +25,15 @@ Each is a problem, what was done and why.
   into questions about sleep, cardio and diet.
 - **Two-stage search.** Vector search is fast but rough; a cross-encoder reads the question and
   passage together and reorders the shortlist. On the held-out set it lifted "right paper in top 5"
-  from 71% to 80% when 5 papers were sent (71% to 77% at 4), for about half a second.
+  from 71% to 80%, for about half a second.
 - **Big reviews crowded out other papers.** They filled all 30 places sent to the reranker. Taking
   the closest 60 with at most 3 per paper raised the share of related papers reaching the top 5 from
   73% to 82% on clean questions (59% to 62% on casual wording), and searches got about 0.2 s faster.
-- **Trading recall for speed.** The answer hit its output token limit and felt slow, so I cut the papers
-  sent to Claude from 5 to 4. The search scores showed the cost first: a right paper was still found
-  for 100% of the main questions, and for 77% of the held-out ones instead of 80%.
-- **Measuring speed against quality.** I ran 11 marked questions at 3, 4 and 5 papers and at medium
-  and low effort (66 calls, one run each). Effort mattered far more than paper count: at 4 papers, low
-  averaged 8.1 s on the 9 research questions against 16.3 s at medium, and both passed all 11
-  checklists. Low gave less detail and broke the 60-word limit on 3 of 9 short answers, against none
-  at medium. I chose 4 papers at low.
 - **No vector index, on purpose to mention.** With 4,585 passages Postgres compares every vector,
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.
 
 ### An agentic workflow I tried and left out
-
-(Run when the app sent 5 papers.)
 
 - **The idea.** The app runs one fixed search. I tried letting Claude read the results, decide whether
   they covered the question, and search again with its own query. Code capped it at two extra searches
@@ -93,6 +83,11 @@ Each is a problem, what was done and why.
   in the thread doing the work, so quick steps delayed the Claude call. I first moved the work to a
   background thread, then dropped the minimum altogether, which made the thread unnecessary: each
   step is now drawn as it happens.
+- **Measuring speed against quality.** I ran 11 marked questions at 3, 4 and 5 papers and at medium
+  and low effort (66 calls, one run each). Effort mattered far more than paper count: at 5 papers, low
+  averaged 9.9 s on the 9 research questions against 15.1 s at medium, and both passed all 11
+  checklists. Low broke the 60-word limit on 2 of 9 short answers, against 1 at medium, and gave
+  fewer personal suggestions. I kept 5 papers, for the better search recall, and moved to low.
 - **99% test coverage with pytest.** 272 tests, measured with `pytest-cov` over the lines and
   branches of the Python in `src/`, run in CI on every push with no API key and read-only repository
   permissions. Claude, the models and the network are blocked by default, so a

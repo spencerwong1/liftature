@@ -103,6 +103,9 @@ Each is a problem, what was done and why.
 ### Product and design
 
 - **Live progress** instead of a blank spinner, so a slow answer feels understandable.
+- **Motion inside Streamlit.** The finished answer is revealed word by word with CSS delays (it is not
+  token streaming), only the first time it is shown, and each live step stays up long enough to be seen,
+  at the cost of a little extra wait.
 - **Accessibility.** Colour contrast checked against WCAG by script, screen-reader labels on
   citations, status messages that don't rely on colour, and reduced-motion support.
 - **Phone layout** checked at 360 to 430 px wide.

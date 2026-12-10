@@ -25,14 +25,14 @@ Each is a problem, what was done and why.
   into questions about sleep, cardio and diet.
 - **Two-stage search.** Vector search is fast but rough; a cross-encoder reads the question and
   passage together and reorders the shortlist. On the held-out set it lifted "right paper in top 5"
-  from 71% to 80% when 5 papers were sent (71% to 74% at 3), for about half a second.
+  from 71% to 80% when 5 papers were sent (71% to 77% at 4), for about half a second.
 - **Big reviews crowded out other papers.** They filled all 30 places sent to the reranker. Taking
   the closest 60 with at most 3 per paper raised the share of related papers reaching the top 5 from
   73% to 82% on clean questions (59% to 62% on casual wording), and searches got about 0.2 s faster.
 - **Trading recall for speed.** The answer hit its output token limit and felt slow, so I cut the papers
-  sent to Claude from 5 to 3. The search scores showed the cost first: a right paper was still found
-  for 100% of the main questions, and for 74% of the held-out ones instead of 80%. The speed gain on
-  real answers has not been measured.
+  sent to Claude from 5 to 4. The search scores showed the cost first: a right paper was still found
+  for 100% of the main questions, and for 77% of the held-out ones instead of 80%. A few single test
+  questions were too variable to show how much faster real answers are.
 - **No vector index, on purpose to mention.** With 4,585 passages Postgres compares every vector,
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.

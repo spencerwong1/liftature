@@ -264,7 +264,7 @@ def retrieve_spread(query: str, pool: int = 60, per_paper: int = 3, keep: int = 
 
 
 # papers sent to Claude. Fewer means less to read and write, so a quicker, cheaper answer
-MAX_PAPERS = 3
+MAX_PAPERS = 4
 
 
 def find_papers(

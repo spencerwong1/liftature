@@ -135,11 +135,21 @@ then download and ingest again.
 
 ## Tests
 
-GitHub Actions runs these on every push. They need no database or API key.
+GitHub Actions runs these on every push. Claude, the models and the network are faked, so they need
+no API key and cost nothing.
 
     pip install -r requirements-dev.txt
     pip install -r requirements-api.txt
-    pytest tests/test_core.py tests/test_api.py
+    pytest                                  # add --cov --cov-report=term-missing for coverage
+
+Four tests run the real SQL and are skipped unless `TEST_DATABASE_URL` points at a local, throwaway
+Postgres with pgvector. They delete data, so they refuse any other host. CI starts one for them.
+
+    docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
+    TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
+
+With those four, 264 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
+storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
 
@@ -167,7 +177,7 @@ The browser test asks one real question, so it costs a little and counts towards
     schema.sql          database tables
     data/papers.csv     candidate papers; keep=y rows are used
     eval/               test questions and expected papers
-    tests/              unit tests and browser test
+    tests/              unit, page and database tests, and a browser test
     DESIGN.md           design system
     JOURNEY.md          page-by-page behaviour
     plan.md             roadmap

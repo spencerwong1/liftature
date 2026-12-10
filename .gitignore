@@ -21,3 +21,6 @@ tests/*.png
 
 # saved test answers
 eval/reports/
+
+# coverage data
+.coverage

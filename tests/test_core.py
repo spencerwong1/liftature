@@ -75,6 +75,36 @@ def test_expand_leaves_other_questions_alone():
     assert expand("How much protein do I need?") == "How much protein do I need?"
 
 
+def _summary(papers, suggestions):
+    return {
+        "papers": [{"number": n} for n in papers],
+        "for_you": [{"suggestion": s, "may_not_fit": ""} for s in suggestions],
+    }
+
+
+def test_suggestions_without_a_citation_are_dropped():
+    summary = _summary([1, 2], ["Eat 1.6-2.2 g/kg [1].", "Lift heavy.", "Rest 2 minutes [2][1]."])
+    rag.keep_cited_suggestions(summary)
+    assert [i["suggestion"] for i in summary["for_you"]] == ["Eat 1.6-2.2 g/kg [1].", "Rest 2 minutes [2][1]."]
+
+
+def test_suggestions_citing_a_paper_that_is_not_shown_are_dropped():
+    summary = _summary([1], ["Rest longer [3]."])
+    rag.keep_cited_suggestions(summary)
+    assert summary["for_you"] == []
+
+
+def test_no_papers_means_no_suggestions():
+    summary = _summary([], ["The papers don't cover it.", "Try fewer sets [1]."])
+    rag.keep_cited_suggestions(summary)
+    assert summary["for_you"] == []
+
+
+def test_prompt_allows_general_joint_questions_and_bars_suggestions_without_papers():
+    assert "General training questions that only mention joints" in rag.SUMMARY_RULES
+    assert "never advise from your own knowledge" in rag.SUMMARY_RULES
+
+
 @pytest.mark.parametrize("weight_kg, underweight", [(50, True), (70, False)])
 def test_underweight_readers_get_the_safety_limit(weight_kg, underweight):
     reader = Profile(weight_kg, 175, 21, "Female", "Very active", "Under 1 year", "Strength", "Cut")

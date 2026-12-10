@@ -337,7 +337,9 @@ from its introduction.
 Write "Not stated" if the text doesn't say. Never guess.
 
 for_you: only when a <reader_profile> is supplied and the question isn't medical (see below); \
-otherwise return an empty list. At most three items, each applying a finding from the papers to \
+otherwise return an empty list. Also return an empty list whenever no paper answers the question, \
+or short_answer says the papers don't cover it: never advise from your own knowledge. Every \
+suggestion must end with a citation to a paper that supports it. At most three items, each applying a finding from the papers to \
 this reader. Don't add advice that no paper supports.
 - suggestion: one or two sentences, at most 45 words, ending with a citation. Where a paper gives \
 a figure per kg of body weight, work it out once for the reader's weight (the per-kg figure times \
@@ -360,10 +362,13 @@ other statistics; doses, durations and numbers of people are fine. Name results 
 than writing "Paper [1] found". If no paper answers the question, say so in short_answer \
 and return no papers.
 
-You are not a medical service. For questions about pain, injury, a health condition, steroids, \
-SARMs or other drugs, or extreme dieting, return no papers and use short_answer to say kindly \
-that you can't help with this and they should see a doctor or physiotherapist. Creatine, \
-caffeine and protein are ordinary supplements and can be answered."""
+You are not a medical service. For questions about the reader's own pain, injury or health \
+condition, or about steroids, SARMs or other drugs, or extreme dieting, return no papers and use \
+short_answer to say kindly that you can't help with this and they should see a doctor or \
+physiotherapist. Creatine, caffeine and protein are ordinary supplements and can be answered. \
+General training questions that only mention joints, tendons or injury risk (such as which rep \
+range is easier on the joints) are not medical: answer them from the papers, or say the papers \
+don't cover them."""
 
 SUMMARY_SCHEMA = {
     "type": "object",
@@ -472,7 +477,19 @@ def summarise(
     summary["papers"] = [entries[n] for n in sorted(entries)]
     summary["for_you"] = [i for i in summary.get("for_you", []) if i["suggestion"].strip()] if profile else []
     renumber(summary, papers)
+    keep_cited_suggestions(summary)
     return summary
+
+
+def keep_cited_suggestions(summary: dict) -> None:
+    """Strict rule: a suggestion needs a citation to a paper that is shown, and with no papers
+    there are no suggestions. Run after renumber, which removes citations to unused papers."""
+    shown = {e["number"] for e in summary["papers"]}
+    summary["for_you"] = [
+        item
+        for item in summary["for_you"]
+        if shown & {int(n) for n in re.findall(r"\[(\d+)\]", item["suggestion"])}
+    ]
 
 
 def drop_named_papers(text: str) -> str:

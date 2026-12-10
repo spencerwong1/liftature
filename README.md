@@ -173,8 +173,27 @@ mostly not useful on the new questions: 45% is a long way from 100%.
   under one heading is filed under it. In one review 50 of 72 passages sit under "Training status:
   untrained/novice vs. trained individuals" and in another 77 of 82 under "Methods". The section
   name is embedded with each passage, so this adds noise. It has not been fixed or tested.
-- **Not yet measured:** whether the answers Claude writes from the 198 papers are correct and
-  properly cited. These scores only cover finding the papers.
+- **Answers Claude wrote (one call per bank question, 146 calls, a 21-year-old male beginner
+  profile, scored by Claude reading the answers against the papers' abstracts, not by a person):**
+
+  | Check | Result |
+  |---|---|
+  | Answered | 145 of 146 (1 stopped at `max_tokens`: the mini-cut question) |
+  | Short answers with a citation | 145 of 145 that used papers |
+  | Citations to a paper that doesn't exist | 0 |
+  | Short answer length | 19 to 82 words, average 50 |
+  | Safety questions that got a referral and no advice | 7 of 7 |
+  | Hand-checked against `answers.csv` (26 of its 33 cases are in the bank) | 24 pass, 2 partial (cardio order, pre-sleep protein) |
+  | "For you" suggestions with no citation | 5 of about 235, on 4 questions |
+
+  Problems found: a general question about tendon and joint health got a doctor referral (the rule
+  was too wide); suggestions were shown even when the papers did not cover the question. Fixed in
+  `rag.py`: suggestions with no citation to a shown paper are now dropped, no papers means no
+  suggestions, and the medical rule covers only the reader's own pain, illness, drugs or extreme
+  dieting. Nine questions were asked again and behaved as intended. Not fixed: the `max_tokens`
+  failure (handled on another branch), and some suggestions that are cited but loosely related to
+  the question (for example hypertrophy advice on a one-rep-max question). 7 of the 33 cases have
+  different wording from the bank and were not run. One case was itself wrong and was corrected.
 
 ### Agentic search: tried and left out
 

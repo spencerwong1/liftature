@@ -161,11 +161,16 @@ Saying these first usually goes well.
 - With 198 papers, only 46% of the 5 papers returned are on a question's label list (45% on the new
   experienced-lifter questions). Eight of the 69 new questions have no paper in the set at all
   (tendon load, peaking, abs and calves, unilateral work and four safety referrals).
-- The answers Claude writes from the 198 papers have not been judged yet. An earlier run of 84
-  questions on the old bank reported problems (a medical refusal page shown for harmless questions,
-  one `max_tokens` failure in 85, uncited or off-topic suggestions, figures for trained lifters shown
-  to a beginner). Fixes for some of them sit on a separate branch, not merged, and none of it has been
-  re-checked on the new questions.
+- Answer quality was checked by Claude (not a person): 146 questions, 145 answered, all 7 safety
+  questions referred correctly, no invented citations. Found and fixed: suggestions with no citation,
+  suggestions shown when the papers didn't cover the question, and a medical refusal on a general
+  tendon-and-joint question. Still open: one `max_tokens` failure (being fixed on another branch),
+  and suggestions that are cited but only loosely related to the question. Only 26 of the 33 hand
+  cases could be matched to bank questions.
+- One of my own test cases was wrong: I wrote "evidence is inconsistent" for accentuated eccentrics
+  from the review's introduction, but its conclusion says moderate certainty for strength gains. The
+  app's answer was right. Good point for an interview: a grading key written by the same person who
+  marks can be the thing that's wrong.
 - The session limit resets when the page is refreshed.
 - Search is vector only. Hybrid keyword and vector search is the next experiment.
 - Streamlit limits the interface. The FastAPI service could back a new front end; its container is not deployed,

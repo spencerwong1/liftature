@@ -343,8 +343,8 @@ def onboarding(current: Profile | None) -> None:
             )
 
         left, right = st.columns(2)
-        weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg", "Between 30 and 250 kg.")
-        height = number(right, "Height (cm)", 120.0, 230.0, "height_cm", "Between 120 and 230 cm.")
+        weight = number(left, "Weight (kg)", 30, 250, "weight_kg", "Between 30 and 250 kg.", step=1)
+        height = number(right, "Height (cm)", 120, 230, "height_cm", "Between 120 and 230 cm.", step=1)
         left, right = st.columns(2)
         age = number(left, "Age (years)", 1, 120, "age", "Between 1 and 120.", step=1)
         sex = choice(right, "Sex", SEXES, "sex", default="Prefer not to say")
@@ -372,7 +372,7 @@ def onboarding(current: Profile | None) -> None:
             notice(f"Heads up: add your {names} to continue.", "orange")
         else:
             st.session_state.profile = Profile(
-                weight, height, int(age), sex, activity, experience, training, diet
+                int(weight), int(height), int(age), sex, activity, experience, training, diet
             )
             st.session_state.editing = st.session_state.forget = False
             st.rerun()

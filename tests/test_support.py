@@ -80,7 +80,7 @@ def test_describe_includes_every_detail():
     )
 
 
-@pytest.mark.parametrize("weight, underweight", [(73.9, True), (74.0, False)])
+@pytest.mark.parametrize("weight, underweight", [(73, True), (74, False)])
 def test_the_underweight_limit_is_a_bmi_of_18_point_5(weight, underweight):
     reader = Profile(weight, 200, 30, "Male", "Very active", "Never lifted", "Strength", "Cut")
     assert ("UNDERWEIGHT" in reader.describe()) is underweight
@@ -103,6 +103,8 @@ def test_a_saved_profile_survives_the_round_trip():
         ("age", 0),
         ("age", 121),
         ("age", "21"),
+        ("age", 21.5),
+        ("age", 0.5),
         ("sex", "x"),
         ("activity", "<script>"),
         ("experience", None),
@@ -112,6 +114,14 @@ def test_a_saved_profile_survives_the_round_trip():
 )
 def test_a_tampered_profile_is_ignored(field, value):
     assert storage.parse(json.dumps({**asdict(READER), field: value})) is None
+
+
+def test_saved_numbers_come_back_in_the_types_the_form_needs():
+    saved = {**asdict(READER), "weight_kg": 70.4, "height_cm": 174.6, "age": 21.0}
+    profile = storage.parse(json.dumps(saved))
+    numbers = (profile.weight_kg, profile.height_cm, profile.age)
+    assert numbers == (70, 175, 21)
+    assert all(type(n) is int for n in numbers)
 
 
 @pytest.mark.parametrize("text", ["", "not json", "[]", "null", "{}", '{"weight_kg": 70}'])

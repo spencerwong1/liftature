@@ -1,5 +1,6 @@
 """The web page, run by Streamlit's own test harness with search, Claude and storage faked."""
 
+import json
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -13,8 +14,7 @@ import storage
 from reader import Profile
 
 APP = str(Path(__file__).resolve().parent.parent / "src" / "app.py")
-# decimals, as the onboarding form saves them
-READER = Profile(70.0, 175.0, 21, "Male", "Moderately active", "Under 1 year", "Hypertrophy", "Maintain")
+READER = Profile(70, 175, 21, "Male", "Moderately active", "Under 1 year", "Hypertrophy", "Maintain")
 QUESTION = "How long should I rest between sets?"
 
 
@@ -151,7 +151,7 @@ def test_onboarding_names_what_is_missing(world, filled, message):
 
 def test_onboarding_saves_the_details(world):
     at = start()
-    for field, value in zip(at.number_input, (70.0, 175.0, 21)):
+    for field, value in zip(at.number_input, (70, 175, 21)):
         field.set_value(value)
     at = button(at, "Continue").click().run()
     profile = at.session_state.profile
@@ -171,15 +171,23 @@ def test_editing_details_starts_from_the_saved_ones(world):
     at = button(returning(world), "Edit").click().run()
     assert "Edit your details" in page(at)
     assert [f.value for f in at.number_input] == [70, 175, 21]
-    at.number_input[0].set_value(80.0)
+    at.number_input[0].set_value(80)
     at = button(at, "Save changes").click().run()
     assert at.session_state.profile.weight_kg == 80
     assert asdict(at.session_state.profile)["sex"] == "Male"
 
 
+@pytest.mark.parametrize("changes", [{"weight_kg": 70.0, "height_cm": 175.0}, {"weight_kg": 70.4, "height_cm": 174.6}, {"age": 21.0}])
+def test_editing_works_whatever_number_types_were_saved(world, changes):
+    world["saved"] = storage.parse(json.dumps({**asdict(READER), **changes}))
+    at = button(start(), "Edit").click().run()
+    assert not at.exception
+    assert [f.value for f in at.number_input] == [70, 175, 21]
+
+
 def test_cancelling_an_edit_changes_nothing(world):
     at = button(returning(world), "Edit").click().run()
-    at.number_input[0].set_value(80.0)
+    at.number_input[0].set_value(80)
     at = button(at, "Cancel").click().run()
     assert at.session_state.profile == READER
     assert "Ask" in labels(at)

@@ -11,8 +11,8 @@ DIET_GOALS = ["Bulk", "Cut", "Maintain"]
 
 @dataclass
 class Profile:
-    weight_kg: float
-    height_cm: float
+    weight_kg: int
+    height_cm: int
     age: int
     sex: str
     activity: str

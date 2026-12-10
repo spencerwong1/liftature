@@ -10,7 +10,8 @@ from open-access research, with a link to every paper so you can check it yourse
 - **First visit:** asks for weight, height, age, sex, activity level, lifting experience, training
   goal and diet goal. These are saved in your browser, not in the database, and can be edited or
   forgotten under **My details**.
-- **Ask a question:** type your own or tap an example. Live progress shows each step.
+- **Ask a question:** type your own or tap an example. Live progress shows each step, and the new
+  answer then writes itself out word by word.
 - **Short answer:** two or three plain-English sentences with numbered citations. Clicking a number
   jumps to that paper.
 - **Evidence line:** how many papers the answer used and what kind they are (meta-analysis, review,
@@ -74,7 +75,7 @@ downloaded when the image is built, and the server runs as a non-root user.
   with it.
 - **Search:** gym slang gets research terms added (`src/glossary.py`), then `BAAI/bge-small-en-v1.5`
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
-- **Answers:** Claude Haiku 5.5, returning JSON in a fixed shape. Titles, study types and links come
+- **Answers:** Claude Haiku 5.5 at low effort, returning JSON in a fixed shape. Titles, study types and links come
   from the database, so the model can't invent a URL.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
   suggestions are left out of the log.
@@ -250,11 +251,21 @@ then download and ingest again.
 
 ## Tests
 
-GitHub Actions runs these on every push. They need no database or API key.
+GitHub Actions runs these on every push. Claude, the models and the network are faked, so they need
+no API key and cost nothing.
 
     pip install -r requirements-dev.txt
     pip install -r requirements-api.txt
-    pytest tests/test_core.py tests/test_api.py
+    pytest                                  # add --cov --cov-report=term-missing for coverage
+
+Four tests run the real SQL and are skipped unless `TEST_DATABASE_URL` points at a local, throwaway
+Postgres with pgvector. They delete data, so they refuse any other host. CI starts one for them.
+
+    docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
+    TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
+
+With those four, 272 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
+storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
 
@@ -283,7 +294,7 @@ The browser test asks one real question, so it costs a little and counts towards
     schema.sql          database tables
     data/papers.csv     candidate papers; keep=y rows are used
     eval/               test questions and expected papers
-    tests/              unit tests and browser test
+    tests/              unit, page and database tests, and a browser test
     DESIGN.md           design system
     JOURNEY.md          page-by-page behaviour
     plan.md             roadmap

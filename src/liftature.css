@@ -29,7 +29,6 @@
   --lf-edge:  color-mix(in srgb, currentColor 60%, transparent);  /* popover edge, >= 4.4:1 both themes */
 
   --lf-font-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --lf-font-sans:  system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif;
   --lf-measure: 32em;
 }
 /* LF-0b: neutral fallback for a browser without light-dark(). Only currentColor, color-mix() on it, and nothing
@@ -54,12 +53,14 @@
 .lf-short-answer { margin: 0; font-family: var(--lf-font-serif); font-size: 30px; font-weight: 400;
   line-height: 1.45; letter-spacing: -0.005em; text-wrap: pretty; }   /* owner review: 1.45 (was 1.32) so citation marks clear the line above */
 /* Owner review: in the 30px short answer the mark was raised twice (the sup and the link inside it) and reached into the
-   line above. Raise it once there. The smaller body text is unchanged. */
-.lf-short-answer sup:has(> a[href^="#source-"]) { vertical-align: baseline; }
+   line above. Raise it once there, and in "for you", where the marks floated between the lines. */
+:is(.lf-short-answer, .st-key-for-you) sup:has(> a[href^="#source-"]) { vertical-align: baseline; }
+/* Owner review: the "Might not fit you" caveat was hard to read at the 14px caption size (LF-4). */
+.st-key-for-you [data-testid="stCaptionContainer"] { font-size: 16px; }
 
 /* LF-2: label roles (not links, never underlined). The accent label above the short answer, and the quiet field
    labels inside an opened source block (use a dl: dt label, dd value; escape the dd text in code). */
-.lf-label { font-family: var(--lf-font-sans); font-size: 12px; font-weight: 700; line-height: 1.4;
+.lf-label { font-family: var(--lf-font-serif); font-size: 12px; font-weight: 700; line-height: 1.4;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--lf-accent); margin: 0; }
 .lf-fields { margin: 0; }
 [data-testid="stHtml"] dl.lf-fields { padding: 0; }   /* Streamlit pads dl by 32px (outranks a bare class), which pushed the fields right of the Read link */
@@ -127,7 +128,7 @@
 /* LF-10: citation marks. Raised numeral, sans 600, accent, underlined at rest, size max(0.6em, 12px),
    a 24px+ hit area that does not change line height. Selector is the href so it survives HTML sanitising.
    Markup: <sup><a href="#source-N"><span class="lf-sr">Source </span>N</a></sup>; the accessible name is "Source N" (LF-22). */
-a[href^="#source-"] { font-family: var(--lf-font-sans); font-weight: 600; font-variant-numeric: tabular-nums;
+a[href^="#source-"] { font-family: var(--lf-font-serif); font-weight: 700; font-variant-numeric: tabular-nums;
   font-size: max(0.6em, 12px); vertical-align: super; line-height: 0; position: relative; }
 a[href^="#source-"]::after { content: ""; position: absolute; inset: -9px -7px; }   /* Phase 6: -7px so a one-digit mark is 25.2px wide (was 23.2px at -6px) */
 /* Phase 6 additions to LF-10: the browser makes sup 0.83em, which would shrink the specced size; and adjacent marks need a gap. */
@@ -156,8 +157,10 @@ sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: .
    border in dark. One neutral 1px edge in both themes keeps the Phase 3 popover-edge contrast. */
 [data-testid="stPopoverBody"] { border-color: var(--lf-edge); }
 
-/* LF-15: the 2px accent rule over "What this could mean for you". */
-.st-key-for-you { border-top: 2px solid var(--lf-accent); padding-top: 24px; }
+/* LF-15: the 2px accent rule over "What this could mean for you", and a hairline under it that separates it from
+   Sources (owner request). */
+.st-key-for-you { border-top: 2px solid var(--lf-accent); padding-top: 24px;
+  border-bottom: 1px solid var(--lf-hair); padding-bottom: 24px; }
 
 /* LF-16: reduced motion. Stops CSS transitions and animations; the landing wash then stays on, static, until
    the next click. Streamlit's 500ms expander height animation is scripted and cannot be stopped from CSS. */
@@ -166,14 +169,32 @@ sup:has(> a[href^="#source-"]) + sup:has(> a[href^="#source-"]) { margin-left: .
     transition-duration: 0s !important; animation: none !important; }
 }
 
-/* LF-17: form-input focus ring (text, number, select). Streamlit 1.68 shows focus only as a border colour change
-   (stTextInputRootElement / stNumberInputContainer and the select box's data-focus-within element); its default
-   edge-to-primary change measured 2.30:1 on light paper in this design's earlier computation (below 3:1). This
-   adds the same 2px ring as LF-7 outside the field: currentColor is the page text colour, so it is >= 15:1 on the
-   page ground in both themes and needs no theme selector. :has(:focus-visible) keeps it keyboard and text-entry only. */
+/* LF-17: form fields (text, number, text area, select), owner review: a clean focus state in place of the heavy text-colour
+   ring. The 1px edge turns accent and a soft 3px accent halo sits around it. The solid accent edge is what carries the
+   state (it is the link colour in both themes); the halo is decoration. Hover tints the edge, so a field reads as clickable.
+   Popover panels render outside the app container, where light-dark() always picks the light value, so inside them
+   Streamlit's own accent edge stays and the hover tint and halo are made from the text colour. */
 [data-testid="stApp"] :is([data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"],
-    [data-testid="stSelectbox"] [data-focus-within]):has(:focus-visible) {
-  outline: 2px solid currentColor; outline-offset: 2px; }
+    [data-testid="stSelectbox"] [data-focus-within]):hover:not(:focus-within):not(:has(:disabled)) {
+  border-color: color-mix(in srgb, var(--lf-accent) 60%, transparent); }
+[data-testid="stApp"] :is([data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"],
+    [data-testid="stSelectbox"] [data-focus-within]):focus-within {
+  border-color: var(--lf-accent); outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-accent) 22%, transparent); }
+[data-testid="stPopoverBody"] :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+    [data-testid="stSelectbox"] [data-focus-within]):hover:not(:focus-within):not(:has(:disabled)) {
+  border-color: color-mix(in srgb, currentColor 75%, transparent); }
+[data-testid="stPopoverBody"] :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+    [data-testid="stSelectbox"] [data-focus-within]):focus-within {
+  outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 16%, transparent); }
+[data-testid="stSelectbox"] [data-focus-within], [data-testid="stSelectbox"] [data-focus-within] input,
+[data-testid="stCheckbox"] label { cursor: pointer; }
+[data-testid="stCheckbox"] label:hover p { text-decoration: underline; text-underline-offset: 3px; }
+
+/* LF-34: the question box lifts a little while in use (owner request). On focus only, and 1.5% because it is wide: hover
+   would make it jump whenever the pointer crossed it. The growth is instant under reduced motion. */
+.st-key-question [data-testid="stTextInputRootElement"]:focus-within { transform: scale(1.015); }
+@media (prefers-reduced-motion: no-preference) {
+  .st-key-question [data-testid="stTextInputRootElement"] { transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out; } }
 
 /* LF-18: chevron colour on row hover and focus (--chevron-hover). The icon is a span (data-testid="stIconMaterial");
    the status icons (spinner, tick, error) have their own test ids and are not touched. Accent on the LF-19 hover and
@@ -204,21 +225,35 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
    never rests on colour alone. Outside a browser with light-dark() the colour falls back to the text colour. */
 .lf-calc { color: var(--lf-calc, currentColor); font-weight: 600; white-space: nowrap; }
 
-/* LF-23: example pills at a 44px touch target (Phase 6 revision 1). Streamlit's pill is about 35px tall at the 18px
-   base; the interaction doctrine asks for 44px. st.pills renders its options as buttons in a stButtonGroup (verified in the
-   installed 1.68 bundle). Only min-height changes; the pill is otherwise not restyled. Live check 18 confirms the hook. */
-[data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; }
-/* Owner review: the example questions are suggestions, so they are light: round pills that sit slightly above the page
-   (soft shadow, rise 1px on hover), a see-through fill and a softer edge, accent edge and wash on hover and focus. They
-   wrap naturally, so a long one never leaves a gap. The label is a small eyebrow. The rise is off under reduced motion. */
-[data-testid="stApp"] [data-testid="stButtonGroup"] > div:has(> button) { gap: 12px; }
-[data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; padding: 8px 20px; border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: color-mix(in srgb, currentColor 2%, transparent);
-  box-shadow: 0 2px 8px color-mix(in srgb, currentColor 10%, transparent); }
-@media (prefers-reduced-motion: no-preference) { [data-testid="stApp"] [data-testid="stButtonGroup"] button { transition: transform 150ms ease-out, box-shadow 150ms ease-out; } }
-[data-testid="stApp"] [data-testid="stButtonGroup"] button:hover, [data-testid="stApp"] [data-testid="stButtonGroup"] button:focus-visible {
-  border-color: var(--lf-accent); background: var(--lf-wash); transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, currentColor 14%, transparent); }
+/* LF-23: example pills. st.pills renders its options as buttons in a stButtonGroup (verified in the installed 1.68
+   bundle). Live check 18 confirms the hook.
+   Owner review: the example questions are suggestions, so they are small and light: round pills with grey text, a
+   see-through fill, a soft edge and no shadow. On hover or keyboard focus the text goes to full strength and the pill
+   grows a little. Touch screens keep a 44px target. The growth is instant under reduced motion. They wrap naturally, so
+   a long one never leaves a gap. The label is a small eyebrow. */
+[data-testid="stApp"] [data-testid="stButtonGroup"] > div:has(> button) { gap: 10px; }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 34px; padding: 4px 14px; border-radius: 999px; box-shadow: none; }
+@media (pointer: coarse) { [data-testid="stApp"] [data-testid="stButtonGroup"] button { min-height: 44px; } }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button:is(*, :hover, :active, :focus) { color: var(--lf-quiet);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); background: color-mix(in srgb, currentColor 3%, transparent); }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button:is(:hover, :focus-visible) { color: inherit; transform: scale(1.03); }
+@media (prefers-reduced-motion: no-preference) { [data-testid="stApp"] [data-testid="stButtonGroup"] button { transition: transform 150ms ease-out, color 150ms ease-out; } }
+[data-testid="stApp"] [data-testid="stButtonGroup"] button p { color: inherit; font-size: 15px; }
 [data-testid="stApp"] [data-testid="stButtonGroup"] label p { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lf-quiet); }
+
+/* LF-32: every button grows a little on hover and keyboard focus, like the example pills (owner request). No stApp
+   prefix: popover panels render outside it. Disabled buttons stay still. The growth is instant under reduced motion. */
+:is([data-testid^="stBaseButton"], [data-testid^="stBaseLinkButton"], [data-testid="stPopoverButton"]):not(:disabled):is(:hover, :focus-visible) {
+  transform: scale(1.03); }
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-testid^="stBaseButton"], [data-testid^="stBaseLinkButton"], [data-testid="stPopoverButton"]):not(:disabled) {
+    transition: transform 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; } }
+
+/* LF-33: press feedback (owner request: everything clickable answers). Buttons and pills dip when pressed; links dim.
+   Written after the hover growth so the press wins. */
+[data-testid] :is([data-testid^="stBaseButton"], [data-testid^="stBaseLinkButton"], [data-testid="stPopoverButton"]):not(:disabled):active,
+[data-testid="stApp"] [data-testid="stButtonGroup"] button:active { transform: scale(0.97); }
+:is([data-testid="stMarkdownContainer"], [data-testid="stHtml"]) a:active { opacity: 0.6; }
 
 /* LF-22: visually hidden text for the citation mark's accessible name ("Source " before the digit). It stays in
    the accessibility tree and in copied text, takes no space, and does not change the mark's underline or hit area. */
@@ -275,15 +310,15 @@ body [data-testid="stApp"] :is(input, textarea)::placeholder { color: var(--lf-q
 .st-key-tagline [data-testid="stCaptionContainer"] { font-family: var(--lf-font-serif); font-size: 16px; max-width: none; }
 
 /* LF-31: popover panels (My details, Report a problem) share one format (owner request): a serif title, a one-line quiet
-   note, then the content; My details lists its values as label-and-value rows with hairlines. The panels are 380px wide at
+   note, then the content; My details lists its values like a book's contents page, with dotted leaders. The panels are 380px wide at
    most and never scroll: nothing is clipped (max-height off), and the report form is replaced by its confirmation. */
 .lf-pop-title { margin: 0; font-family: var(--lf-font-serif); font-size: 22px; font-weight: 700; line-height: 1.25; }
 .lf-pop-note { margin: 6px 0 4px; font-size: 14px; line-height: 1.5; color: var(--lf-quiet); }
-.lf-rows { margin: 8px 0 4px; border-top: 1px solid var(--lf-hair); }
-.lf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0;
-  border-bottom: 1px solid var(--lf-hair); font-size: 15px; line-height: 1.4; }
-.lf-k { color: var(--lf-quiet); }
-.lf-v { font-weight: 600; text-align: right; }
+.lf-rows { margin: 8px 0 4px; padding: 8px 0; border-top: 1px solid var(--lf-hair); border-bottom: 1px solid var(--lf-hair); }
+.lf-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 17px; line-height: 1.4; }
+.lf-row::before { content: ""; order: 1; flex: 1; min-width: 16px; border-bottom: 2px dotted var(--lf-hair); }
+.lf-k { color: var(--lf-quiet); font-style: italic; }
+.lf-v { order: 2; text-align: right; }
 [data-testid="stPopoverBody"]:has(.lf-pop-title, .lf-sent) { width: min(380px, calc(100vw - 32px)); max-height: none !important; overflow: visible; padding: 20px; }
 /* Streamlit's positioning code writes a height cap and a y offset inline; on a phone the panel is pinned under the header
    instead, so its whole height is on screen at once (the cap would otherwise clip it or push it off the bottom). */

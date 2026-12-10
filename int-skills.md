@@ -103,6 +103,51 @@ Each is a problem, what was done and why.
   questions it wasn't tuned on. The code is on the `feature/agentic-search` branch (one run per
   result, small question sets).
 
+### Making answers faster: how I chose 5 papers at low effort
+
+- **The problem.** On the live app, "How much protein do I need?" failed several times: Claude hit the
+  6,000 output token limit before finishing. Answers also felt slow, and wait time mattered more to me
+  than token cost.
+- **Finding the cause.** The traces in Langfuse showed the failures. The wait was mostly Claude
+  thinking and writing, with a few seconds of search before it.
+- **First idea: send fewer papers.** Less to read should mean less thinking, so I tried 3 and then 4
+  instead of 5. Single tries didn't settle it: protein took 18.1 s with 3 papers and 24.9 s with 4, and
+  the 4-paper answer came within 41 tokens of the limit.
+- **Why single tries misled me.** The same protein request, sent again and again, used anywhere from
+  4,886 to over 6,000 output tokens.
+- **Raising the limit** was ruled out: it caps what one question can cost, and a longer answer would
+  not be a faster one.
+- **A controlled comparison.** 11 questions with written checklists, at 3, 4 and 5 papers and at medium
+  and low effort: 66 calls. Medium and low got the same papers, took turns going first and had no
+  automatic retries.
+
+| Papers, effort | Average Claude time | Checklists passed | Short answers over 60 words |
+|---|---|---|---|
+| 3, medium | 13.9 s | 11 of 11 | 3 of 9 |
+| 3, low | 6.8 s | 10 of 11 | 6 of 9 |
+| 4, medium | 16.3 s | 11 of 11 | 0 of 9 |
+| 4, low | 8.1 s | 11 of 11 | 3 of 9 |
+| 5, medium (before) | 15.1 s | 11 of 11 | 1 of 9 |
+| **5, low (chosen)** | **9.9 s** | **11 of 11** | **2 of 9** |
+
+Times and word counts are for the 9 research questions; the other 2 should be refused.
+
+- **What it showed.** Effort mattered far more than paper count. Low was faster at every paper count,
+  and its largest answer was 3,484 tokens against 5,314 on medium. My first idea, fewer papers, was the
+  smaller lever.
+- **Checking quality, not just time.** Short answers and personal suggestions were read for all 66, and
+  the figures checked against the paper text. At 5 papers low was a bit thinner: 1.0 personal
+  suggestions per answer against 1.4, and source summaries of 293 words against 316.
+- **Why 5 papers and not 4.** At low, 4 was 1.8 s faster, but search finds the right paper in the top 5
+  for 80% of the held-out questions, against 77% in the top 4 and 74% in the top 3.
+- **Limits of the test.** One run per question and setting, checklists that test only one or two facts,
+  and not every sentence was checked against its source. It supports "much faster, with no clear loss
+  of quality", not "just as good".
+
+*(Note to you: the answers were marked with Claude Code's help. Read a few medium and low pairs in
+`eval/reports/20261211-papers-effort.md` so you can say what you noticed, and check that the reason
+given for 5 papers is yours.)*
+
 ### Using an LLM reliably
 
 - **Structured output.** Claude returns JSON matching a schema, so the page layout never depends on
@@ -132,8 +177,17 @@ Each is a problem, what was done and why.
 - **Privacy by design.** Details stay in the browser; they and the personalised suggestions are kept
   out of logs. Visit counting stores only a number per day.
 - **Failures that don't matter stay quiet.** Logging and visit counting never block an answer.
-- **Tests without secrets.** CI runs the pure logic with no database or API key, with read-only
-  repository permissions.
+- **An animation that was slowing the answer.** Each progress step was held for 0.45 s with a `sleep`
+  in the thread doing the work, so quick steps delayed the Claude call. I first moved the work to a
+  background thread, then dropped the minimum altogether, which made the thread unnecessary: each
+  step is now drawn as it happens. In a browser test with a faked Claude, the answer appeared 10.3 s
+  after the click instead of 14.0 s.
+- **99% test coverage with pytest.** 272 tests, measured with `pytest-cov` over the lines and
+  branches of the Python in `src/`, run in CI on every push with no API key and read-only repository
+  permissions. Claude, the models and the network are blocked by default, so a
+  test that forgets a fake fails instead of spending money. The web page is driven with Streamlit's
+  `AppTest`, and the SQL runs against a throwaway Postgres in CI, including 20 simultaneous requests
+  against a daily limit of 5. Coverage does not measure answer quality: that is the evaluation.
 
 ### Serving it as an API
 
@@ -156,6 +210,9 @@ Each is a problem, what was done and why.
 ### Product and design
 
 - **Live progress** instead of a blank spinner, so a slow answer feels understandable.
+- **Motion inside Streamlit.** The finished answer is revealed word by word with CSS delays (it is not
+  token streaming), only the first time it is shown. Live steps are drawn as they happen, never held
+  back to be seen.
 - **Accessibility.** Colour contrast checked against WCAG by script, screen-reader labels on
   citations, status messages that don't rely on colour, and reduced-motion support.
 - **Phone layout** checked at 360 to 430 px wide.
@@ -208,7 +265,7 @@ Saying these first usually goes well.
 | Web | Streamlit, CSS, a little JavaScript, localStorage, responsive layout | `app.py`, `storage.py` |
 | Design | user journey, design tokens, mockups, WCAG contrast | `DESIGN.md`, `JOURNEY.md`, `mocks/` |
 | Observability | Langfuse tracing, token and cost tracking, error logging | `tracing.py` |
-| Testing and CI | pytest, Playwright, GitHub Actions | `tests/`, `.github/` |
+| Testing and CI | pytest, coverage, Streamlit AppTest, Playwright, GitHub Actions | `tests/`, `.github/` |
 | Delivery | Git feature branches and worktrees, Streamlit Community Cloud | |
 | AI-assisted development | Claude Code, with written project rules | `CLAUDE.md` |
 

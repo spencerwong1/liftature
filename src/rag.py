@@ -301,8 +301,12 @@ def retrieve_spread(query: str, pool: int = 60, per_paper: int = 3, keep: int = 
     return spread
 
 
+# papers sent to Claude. Fewer is quicker and cheaper, but finds the right paper less often
+MAX_PAPERS = 5
+
+
 def find_papers(
-    query: str, limit: int = 5, use_reranker: bool = True, report=lambda step, line=True: None
+    query: str, limit: int = MAX_PAPERS, use_reranker: bool = True, report=lambda step, line=True: None
 ) -> list[dict]:
     """The best papers for a query, recorded as one step."""
     with observe("search", as_type="retriever", input=query) as step:
@@ -478,7 +482,8 @@ def summarise(
             model="claude-haiku-5-5",
             max_tokens=6000,  # caps what one question can cost
             output_config={
-                "effort": "medium",
+                # low: about half the wait of medium on the test answers, with fewer details
+                "effort": "low",
                 "format": {"type": "json_schema", "schema": SUMMARY_SCHEMA},
             },
             system=SUMMARY_RULES,

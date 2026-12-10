@@ -36,17 +36,17 @@ def main(flags: list[str]) -> None:
         ranks.append(rank)
         hits = len(expected & set(found))
         precision.append(hits / len(found))
-        recall.append(hits / min(len(expected), 5))
+        recall.append(hits / min(len(expected), rag.MAX_PAPERS))
         if rank != 1:
             misses.append((row["question"], rank, found[:3], expected))
 
     total = len(ranks)
     print(f"Questions scored: {total}  ({'with' if use_reranker else 'without'} reranker)")
     print(f"Right paper first:        {sum(r == 1 for r in ranks) / total:.0%}")
-    print(f"Right paper in top 5:     {sum(r is not None for r in ranks) / total:.0%}")
+    print(f"Right paper in top {rag.MAX_PAPERS}:     {sum(r is not None for r in ranks) / total:.0%}")
     print(f"MRR:                      {sum(1 / r for r in ranks if r) / total:.2f}")
     print(f"Relevant papers found:    {sum(recall) / total:.0%}")
-    print(f"Share of 5 that's useful: {sum(precision) / total:.0%}")
+    print(f"Share of {rag.MAX_PAPERS} that's useful: {sum(precision) / total:.0%}")
     print(f"Seconds per search:       {(time.perf_counter() - started) / total:.2f}")
     for question, rank, found, expected in misses:
         print(f"  not first: {question} (rank {rank}) got {' '.join(found)}")

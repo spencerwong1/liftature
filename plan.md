@@ -60,6 +60,18 @@ explain in interviews.
 - [ ] README: architecture diagram and live link
 - [ ] Add Liftature to my website
 
+### Answer token limit, effort and model
+`summarise()` caps thinking and answer together at 6,000 output tokens. In test calls (2026-12-10) a
+protein question used 4,400-5,000, frequency 3,000-3,800 and creatine 1,800-2,700. A question that
+hits the cap shows the reader an error and is still paid for. None of the test calls did.
+
+- [ ] Check Langfuse for `summarise` entries at 6,000 output tokens, to see if visitors have hit it
+- [ ] Raise the limit, e.g. to 10,000: normal answers cost the same; the worst-case output cost goes from 0.3 to 0.5 cents a question
+- [x] Lower effort: now `low`, still 5 papers (compared on 11 questions, 2026-12-11)
+- [ ] At `low`, some short answers run past 60 words: tighten the instruction
+- [ ] Try another model (now Claude Haiku 5.5); Sonnet 5.5 costs 20 times as much per token, and the logged cost in `rag.py` would need its prices
+- Before changing effort or model, compare answers with `src/test_answers.py` (costs Claude calls)
+
 ### Open product decisions
 - [ ] The visit limit resets when the page is refreshed
 - [ ] The daily limit message has no clock time

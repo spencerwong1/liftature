@@ -19,6 +19,7 @@ from tracing import observe
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
+WORD_SECONDS = 0.02  # gap between one word of a new answer appearing and the next
 
 EXAMPLES = [
     "How much protein do I need?",
@@ -124,6 +125,20 @@ def mark_calculations(text: str) -> str:
     """Wrap the result of a worked-out figure ("1.6-2.2 g/kg x 82 kg = 131-180 g") so it can be coloured.
     Works on text that is already HTML-escaped; only digits, a range and one unit are ever wrapped."""
     return CALC.sub(r'\1<span class="lf-calc">\2</span>', text)
+
+
+def reveal(markup: str, start: float) -> tuple[str, float]:
+    """Make a new answer appear one word at a time: each word gets its own fade, starting `start` seconds in.
+    Takes HTML that is already safe; tags pass through and a citation mark counts as one word. Returns the
+    markup and when the next word would start."""
+    parts = []
+    for token in re.findall(r"(?:<sup>.*?</sup>)+|<[^>]+>|\s+|[^<\s]+|<", markup):
+        if token.isspace() or (token.startswith("<") and len(token) > 1 and not token.startswith("<sup>")):
+            parts.append(token)
+        else:
+            parts.append(f'<span class="lf-w" style="animation-delay:{start:.2f}s">{token}</span>')
+            start += WORD_SECONDS
+    return "".join(parts), start
 
 
 def notice(text: str, colour: str) -> None:
@@ -327,8 +342,8 @@ def onboarding(current: Profile | None) -> None:
             )
 
         left, right = st.columns(2)
-        weight = number(left, "Weight (kg)", 30.0, 250.0, "weight_kg", "Between 30 and 250 kg.")
-        height = number(right, "Height (cm)", 120.0, 230.0, "height_cm", "Between 120 and 230 cm.")
+        weight = number(left, "Weight (kg)", 30, 250, "weight_kg", "Between 30 and 250 kg.", step=1)
+        height = number(right, "Height (cm)", 120, 230, "height_cm", "Between 120 and 230 cm.", step=1)
         left, right = st.columns(2)
         age = number(left, "Age (years)", 1, 120, "age", "Between 1 and 120.", step=1)
         sex = choice(right, "Sex", SEXES, "sex", default="Prefer not to say")
@@ -356,7 +371,7 @@ def onboarding(current: Profile | None) -> None:
             notice(f"Heads up: add your {names} to continue.", "orange")
         else:
             st.session_state.profile = Profile(
-                weight, height, int(age), sex, activity, experience, training, diet
+                int(weight), int(height), int(age), sex, activity, experience, training, diet
             )
             st.session_state.editing = st.session_state.forget = False
             st.rerun()
@@ -383,8 +398,11 @@ def run_question(question: str, profile: Profile, progress) -> dict:
         waiting = []  # the step under way, listed below only once the next one replaces it
         done = []  # finished steps, oldest first; shown newest first so the page never has to scroll
         started = time.monotonic()
+        listed = [0]  # lines on screen
 
         def show(fresh: bool = False) -> None:
+            added = len(done) > listed[0]  # an older line must not slide in a second time
+            listed[0] = len(done)
             items = []
             for item in reversed(done):
                 if isinstance(item, str):
@@ -396,7 +414,7 @@ def run_question(question: str, profile: Profile, progress) -> dict:
             # began) to keep turning instead of restarting; only a new step (fresh) fades in, a counter does not
             phase = -((time.monotonic() - started) % 0.9)
             progress.html(
-                f'<div class="lf-progress{" lf-fresh" if fresh else ""}" role="status">'
+                f'<div class="lf-progress{" lf-fresh" if fresh else ""}{" lf-added" if added else ""}" role="status">'
                 f'<p class="lf-current"><span class="lf-spin" style="animation-delay:{phase:.2f}s" aria-hidden="true"></span>'
                 f'<span class="lf-text">{html.escape(current[0])}</span></p>'
                 f'<ul class="lf-steps">{"".join(items)}</ul></div>'
@@ -453,12 +471,24 @@ def no_papers() -> None:
     )
 
 
-def show_answer(summary: dict, papers: list[dict]) -> None:
+def show_answer(summary: dict, papers: list[dict], fresh: bool = False) -> None:
+    """`fresh` is True the first time an answer is shown, when its words appear one by one."""
     entries = summary["papers"]
     numbers = {e["number"] for e in entries}
+    delay = 0.0
+
+    def words(markup: str) -> str:
+        nonlocal delay
+        if not fresh:
+            return markup
+        markup, delay = reveal(markup, delay)
+        return markup
+
+    short = words(link_citations(summary["short_answer"], numbers))
+    after_short = delay
     st.html(
         '<section aria-labelledby="sa"><p class="lf-label" id="sa">Short answer</p>'
-        f'<p class="lf-short-answer" style="margin-top: 8px">{link_citations(summary["short_answer"], numbers)}</p></section>'
+        f'<p class="lf-short-answer" style="margin-top: 8px">{short}</p></section>'
     )
     count = len(entries)
     # the answer may use fewer papers than were checked (the model leaves out any that don't help)
@@ -474,10 +504,15 @@ def show_answer(summary: dict, papers: list[dict]) -> None:
         with st.container(key="for-you"):
             st.subheader("What this could mean for you")
             for item in summary["for_you"]:
-                st.markdown(mark_calculations(link_citations(item["suggestion"], numbers)), unsafe_allow_html=True)
+                st.markdown(words(mark_calculations(link_citations(item["suggestion"], numbers))), unsafe_allow_html=True)
                 if item["may_not_fit"].strip():
                     st.caption(f"**Might not fit you:** {item['may_not_fit']}")
 
+    if fresh:  # the blocks below the words fade in as the writing reaches them
+        st.html(
+            f"<style>.st-key-for-you {{ animation: lf-fade 500ms ease-out {after_short:.2f}s both; }}"
+            f" .st-key-sources {{ animation: lf-fade 500ms ease-out {delay:.2f}s both; }}</style>"
+        )
     st.subheader("Sources")
     with st.container(key="sources"):
         for i, e in enumerate(entries):
@@ -514,12 +549,15 @@ caption_fix += (
     " border: 2px solid var(--lf-hair); border-top-color: var(--lf-accent); animation: lf-spin 0.9s linear infinite; }"
     " .lf-steps, .lf-titles { list-style: none; margin: 0; padding: 0 0 0 28px; }"
     " .lf-steps > li { margin: 0 0 12px; line-height: 1.5; }"
-    " .lf-fresh .lf-steps > li:first-child { animation: lf-step-in 300ms ease-out; }"
-    " .lf-fresh .lf-text { animation: lf-text-in 300ms ease-out; }"
+    " .lf-added .lf-steps > li:first-child { overflow: hidden; animation: lf-step-in 450ms cubic-bezier(0.22, 1, 0.36, 1); }"
+    " .lf-fresh .lf-text { animation: lf-text-in 450ms cubic-bezier(0.22, 1, 0.36, 1); }"
     " .lf-titles { margin-top: 6px; padding-left: 0; }"
     " .lf-titles li { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--lf-quiet); }"
-    " @keyframes lf-step-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }"
-    " @keyframes lf-text-in { from { opacity: 0; } to { opacity: 1; } }"
+    # the new line opens from no height, so the lines under it slide down instead of jumping
+    " @keyframes lf-step-in { from { opacity: 0; max-height: 0; margin-bottom: 0; } to { opacity: 1; max-height: 24em; } }"
+    " @keyframes lf-text-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }"
+    " .lf-w { animation: lf-fade 300ms ease-out both; }"
+    " @keyframes lf-fade { from { opacity: 0; } to { opacity: 1; } }"
     " @keyframes lf-spin { to { transform: rotate(360deg); } }"
 )
 st.html(f"<style>{css}{caption_fix}</style>")
@@ -603,6 +641,7 @@ if busy:
     progress = st.empty()  # holds the live steps, cleared once the answer is ready
     footer()
     st.session_state.result = run_question(st.session_state.running, profile, progress)
+    st.session_state.result["fresh"] = True
     st.session_state.running = None
     st.rerun()
 elif result is None:
@@ -617,7 +656,7 @@ elif result["kind"] == "error":
 elif result["kind"] == "nopapers":
     no_papers()
 elif result["kind"] == "answer":
-    show_answer(result["summary"], result["papers"])
+    show_answer(result["summary"], result["papers"], fresh=result.pop("fresh", False))
 
 footer()
 st.html(CITATION_SCRIPT, unsafe_allow_javascript=True)

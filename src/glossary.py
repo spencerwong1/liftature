@@ -41,6 +41,17 @@ GLOSSARY = {
     r"doms|sore(ness)?": "delayed onset muscle soreness",
     r"(poor|bad|lack of) sleep": "sleep deprivation, sleep restriction",
     r"ice baths?": "cold water immersion",
+    # warm-up, stretching and plateaus
+    r"warm[ -]?ups?": "warm-up, acute effects of warm-up on strength and performance",
+    r"stretch(ing)?": "static stretching, acute effects on muscle strength",
+    r"plateau(ed)?|stall(ed)?|stop(ped)? (getting stronger|progressing|growing)": "training plateau, periodization, progression",
+    r"add (more )?weight|increase the weight|add reps": "progressive overload, load progression, repetition progression",
+    # experienced lifters, dieting and time off
+    r"dieting|on a diet|calorie deficit": "caloric restriction, energy deficit, lean mass retention",
+    r"women|woman|female|men and women": "sex differences, female",
+    r"experienced|advanced|trained lifters?|years of training": "resistance-trained individuals",
+    r"calculators?": "resting metabolic rate prediction equations, energy requirements",
+    r"stop(ped)? (lifting|training)|time off|break from|few weeks off": "detraining, training cessation, retention of muscle mass",
 }
 
 

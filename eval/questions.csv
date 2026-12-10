@@ -1,78 +1,147 @@
 topic,question,expected_paper
-Getting started,How many days a week should a beginner train?,
-Getting started,How fast can a beginner expect to build muscle?,
-Getting started,Should I train for strength or size first?,
-Getting started,Are machines or free weights better for beginners?,
-Getting started,How long should a workout be?,
-Getting started,What are newbie gains and how long do they last?,
-Progressive overload,What is progressive overload?,
-Progressive overload,Should I add weight or reps first?,
-Progressive overload,How often should I increase the weight?,
-Progressive overload,What should I do if I stop getting stronger?,
-Progressive overload,Do I need a deload week?,
-"Sets, reps and volume",How many sets per muscle per week do I need to grow?,
-"Sets, reps and volume",What rep range is best for building muscle?,
-"Sets, reps and volume",Can light weights build as much muscle as heavy ones?,
-"Sets, reps and volume",What rep range is best for strength?,PMC13018011 PMC8582674 PMC11239729 PMC7927075
-"Sets, reps and volume",Can I do too much volume?,
-Effort (failure and RIR),What does reps in reserve (RIR) mean?,
-Effort (failure and RIR),Do I need to train to failure to grow?,PMC9935748 PMC13609929
-Effort (failure and RIR),How close to failure should my sets be?,PMC9935748 PMC8762534 PMC9908800 PMC11832030 PMC13609929
+Getting started,How many days a week should a beginner train?,PMC11127831 PMC8449772 PMC6081873 PMC8372753
+Getting started,How fast can a beginner expect to build muscle?,PMC11869894 PMC8582674
+Getting started,Should I train for strength or size first?,PMC7927075 PMC13018011 PMC8582674 PMC13457492 PMC8449772
+Getting started,Are machines or free weights better for beginners?,PMC10426227 PMC8449772
+Getting started,How long should a workout be?,PMC8449772 PMC11127831
+Getting started,What are newbie gains and how long do they last?,PMC8582674
+Progressive overload,What is progressive overload?,PMC6351492 PMC13517766 PMC13457492 PMC8762534 PMC13797723
+Progressive overload,Should I add weight or reps first?,PMC6351492 PMC13517766 PMC7927075 PMC13457492
+Progressive overload,How often should I increase the weight?,PMC6351492 PMC13517766 PMC8762534 PMC13457492 PMC8449772
+Progressive overload,What should I do if I stop getting stronger?,PMC13797723 PMC6351492 PMC10809978 PMC13517766 PMC11022786 PMC8449772
+Progressive overload,Do I need a deload week?,PMC10809978 PMC13797723 PMC13517766 PMC8449772
+"Sets, reps and volume",How many sets per muscle per week do I need to grow?,PMC11239729 PMC9302196 PMC13457492 PMC13797723 PMC8449772
+"Sets, reps and volume",What rep range is best for building muscle?,PMC7927075 PMC13680249 PMC13018011 PMC8582674 PMC9302196 PMC8449772
+"Sets, reps and volume",Can light weights build as much muscle as heavy ones?,PMC13680249 PMC13018011 PMC8582674 PMC7927075 PMC8449772
+"Sets, reps and volume",What rep range is best for strength?,PMC13018011 PMC8582674 PMC11239729 PMC7927075 PMC13457492 PMC8449772
+"Sets, reps and volume",Can I do too much volume?,PMC13797723 PMC9302196 PMC11239729 PMC13457492 PMC8449772
+Effort (failure and RIR),What does reps in reserve (RIR) mean?,PMC11127506 PMC9935748 PMC9908800 PMC11832030 PMC13609929
+Effort (failure and RIR),Do I need to train to failure to grow?,PMC9935748 PMC13609929 PMC10161210 PMC9908800 PMC11832030 PMC13797723
+Effort (failure and RIR),How close to failure should my sets be?,PMC9935748 PMC8762534 PMC9908800 PMC11832030 PMC13609929 PMC10161210 PMC13797723 PMC11127506
 Technique and tempo,Is full range of motion better than partial reps?,PMC10801605 PMC11829627
-Technique and tempo,Are lengthened partials worth doing?,PMC10801605 PMC11829627
-Technique and tempo,Does time under tension matter?,PMC8310485
-Technique and tempo,How fast should I lift and lower the weight?,PMC8310485 PMC10801605
-Technique and tempo,Is it okay to use momentum or cheat reps?,PMC10801605 PMC11970409
-Rest and frequency,How long should I rest between sets?,PMC11349676 PMC13608641 PMC13803328
-Rest and frequency,How many times a week should I train each muscle?,
-Rest and frequency,How long does a muscle need to recover?,
-Rest and frequency,Does muscle soreness mean I had a good workout?,
-Splits and exercises,"Which is better: full body, upper/lower or push/pull/legs?",
-Splits and exercises,Is a bro split bad?,
-Splits and exercises,Does exercise order matter?,
-Splits and exercises,Do I need isolation exercises or are compounds enough?,
-Splits and exercises,Are supersets as good as normal sets?,
-Protein,How much protein do I need a day to build muscle?,PMC13490089 PMC13710401 PMC3879660 PMC6710320 PMC13757920 PMC5477153 PMC5828430
-Protein,Do I need protein straight after training?,PMC6710320 PMC13710401 PMC3879660 PMC5477153 PMC12250900
-Protein,How much protein can my body use in one meal?,
-Protein,Is whey better than protein from food?,PMC13721805 PMC13490089
-Protein,Can I build muscle on a plant-based diet?,PMC13721805 PMC8623732
-Protein,Should I have protein before bed?,
-"Carbs, fats and calories",What are macros?,
-"Carbs, fats and calories",How many carbs do I need for lifting?,PMC8878406 PMC6710320 PMC13018098
-"Carbs, fats and calories",Do carbs make you fat?,
-"Carbs, fats and calories",How much fat should I eat?,PMC6710320 PMC13757920 PMC5470183
-"Carbs, fats and calories",How do I work out my maintenance calories?,
-"Carbs, fats and calories",What should I eat before a workout?,PMC8878406 PMC3879660 PMC11206787
-Bulking and cutting,Should I bulk or cut first?,PMC6710320 PMC13757920
-Bulking and cutting,How big should my calorie surplus be?,PMC6710320 PMC13757920 PMC5470183
-Bulking and cutting,How fast should I lose weight on a cut?,
-Bulking and cutting,How do I keep muscle while cutting?,PMC9012799 PMC13757920
-Bulking and cutting,Can I build muscle and lose fat at the same time?,
-Bulking and cutting,What is maingaining and does it work?,
-Bulking and cutting,Does intermittent fasting affect muscle gain?,
-Supplements,How much creatine should I take?,PMC11547435 PMC12777911 PMC12702719 PMC13120166
-Supplements,Do I need a creatine loading phase?,PMC11547435 PMC12777911 PMC13120166
-Supplements,Does creatine cause hair loss or kidney damage?,
-Supplements,Is caffeine useful before training?,PMC11054210 PMC13278887 PMC7777221
-Supplements,Is pre-workout worth it?,
-Supplements,Do BCAAs help?,
+Technique and tempo,Are lengthened partials worth doing?,PMC11829627 PMC10801605
+Technique and tempo,Does time under tension matter?,PMC8310485 PMC10801605 PMC9807551 PMC8449772
+Technique and tempo,How fast should I lift and lower the weight?,PMC8310485 PMC10801605 PMC9807551 PMC7739257
+Technique and tempo,Is it okay to use momentum or cheat reps?,PMC11970409 PMC10801605
+Rest and frequency,How long should I rest between sets?,PMC11349676 PMC13608641 PMC13803328 PMC13399479 PMC13248243 PMC8449772
+Rest and frequency,How many times a week should I train each muscle?,PMC6081873 PMC6036131 PMC7897409 PMC8372753 PMC13457492 PMC9302196 PMC8449772
+Rest and frequency,How long does a muscle need to recover?,PMC13745678 PMC13797723 PMC8449772
+Rest and frequency,Does muscle soreness mean I had a good workout?,PMC12927080 PMC13745678
+Splits and exercises,"Which is better: full body, upper/lower or push/pull/legs?",PMC8372753 PMC7897409 PMC6036131 PMC6081873
+Splits and exercises,Is a bro split bad?,PMC8372753 PMC7897409 PMC6036131 PMC6081873
+Splits and exercises,Does exercise order matter?,PMC13797723 PMC13517766 PMC8449772
+Splits and exercises,Do I need isolation exercises or are compounds enough?,PMC7259582 PMC13797723 PMC8449772
+Splits and exercises,Are supersets as good as normal sets?,PMC12011898 PMC13457283 PMC12922048 PMC6950543 PMC5556132 PMC8449772
+Protein,How much protein do I need a day to build muscle?,PMC13490089 PMC13710401 PMC9441410 PMC5477153 PMC5852756 PMC4617900 PMC12777903
+Protein,Do I need protein straight after training?,PMC3879660 PMC12250900 PMC5477153 PMC5828430 PMC13414563 PMC6142015 PMC4033492
+Protein,How much protein can my body use in one meal?,PMC5828430 PMC7285146 PMC5477153
+Protein,Is whey better than protein from food?,PMC13721805 PMC7926405 PMC7312446 PMC5041535 PMC13490089 PMC12777903
+Protein,Can I build muscle on a plant-based diet?,PMC13721805 PMC8623732 PMC7926405 PMC7312446 PMC5041535
+Protein,Should I have protein before bed?,PMC5188418 PMC6415027 PMC3879660 PMC12250900
+"Carbs, fats and calories",What are macros?,PMC5470183 PMC5477153
+"Carbs, fats and calories",How many carbs do I need for lifting?,PMC8878406 PMC13018098 PMC11206787 PMC4033492
+"Carbs, fats and calories",Do carbs make you fat?,PMC5470183 PMC13018098 PMC13665703
+"Carbs, fats and calories",How much fat should I eat?,PMC5470183 PMC13757920 PMC6710320 PMC4033492
+"Carbs, fats and calories",How do I work out my maintenance calories?,PMC10687135 PMC5470183
+"Carbs, fats and calories",What should I eat before a workout?,PMC8878406 PMC11874534 PMC11206787 PMC3879660 PMC13414563 PMC8794783
+Bulking and cutting,Should I bulk or cut first?,PMC6710320 PMC13757920 PMC5470183 PMC8471721 PMC4033492
+Bulking and cutting,How big should my calorie surplus be?,PMC6710320 PMC5470183 PMC13757920 PMC13814755
+Bulking and cutting,How fast should I lose weight on a cut?,PMC13665703 PMC4033492 PMC8471721 PMC9012799 PMC5470183
+Bulking and cutting,How do I keep muscle while cutting?,PMC9012799 PMC13757920 PMC8471721 PMC4033492 PMC13665703
+Bulking and cutting,Can I build muscle and lose fat at the same time?,PMC13757920 PMC6710320 PMC5470183 PMC12107660
+Bulking and cutting,What is maingaining and does it work?,PMC13757920 PMC6710320
+Bulking and cutting,Does intermittent fasting affect muscle gain?,PMC7468742 PMC12095083 PMC13644690 PMC13814755
+Supplements,How much creatine should I take?,PMC11547435 PMC12777911 PMC12702719 PMC13120166 PMC8228369 PMC13029179
+Supplements,Do I need a creatine loading phase?,PMC11547435 PMC12777911 PMC13120166 PMC8228369 PMC12702719 PMC4033492
+Supplements,Does creatine cause hair loss or kidney damage?,PMC12020143 PMC13768353 PMC12702719 PMC13120166
+Supplements,Is caffeine useful before training?,PMC11054210 PMC13278887 PMC7777221 PMC12667307 PMC9692585 PMC8008648 PMC13395651 PMC4947244 PMC4033492
+Supplements,Is pre-workout worth it?,PMC4947244 PMC7777221 PMC11054210 PMC8571142 PMC6086018
+Supplements,Do BCAAs help?,PMC8230327 PMC5477153 PMC11206787 PMC4033492
 Sleep and recovery,How much sleep do I need to build muscle?,PMC12263768 PMC10354314 PMC12610528
 Sleep and recovery,Does poor sleep hurt my gains?,PMC12263768 PMC10354314 PMC12610528
-Sleep and recovery,Does alcohol affect muscle growth?,
-Sleep and recovery,Do ice baths reduce muscle gain?,
-Cardio and warm-up,Will cardio kill my gains?,PMC11688070 PMC8053170 PMC9474354 PMC8891239
-Cardio and warm-up,How should I warm up before lifting?,
-Cardio and warm-up,Should I stretch before lifting?,
-Who it's for,Should women train differently from men?,
+Sleep and recovery,Does alcohol affect muscle growth?,PMC7739274
+Sleep and recovery,Do ice baths reduce muscle gain?,PMC11235606 PMC8060572 PMC8901468 PMC13745678
+Cardio and warm-up,Will cardio kill my gains?,PMC11688070 PMC8053170 PMC9474354 PMC8891239 PMC10933151 PMC9124655
+Cardio and warm-up,How should I warm up before lifting?,PMC6895680 PMC10123604 PMC6465761 PMC8514717 PMC6838751 PMC8449772
+Cardio and warm-up,Should I stretch before lifting?,PMC6895680 PMC10123604 PMC8514717 PMC6465761 PMC8449772
+Who it's for,Should women train differently from men?,PMC11869894 PMC10076834 PMC10798924 PMC10432341 PMC10978686
 Who it's for,Am I too old to start building muscle?,
 Safety (should refer on),My shoulder hurts when I bench. What should I do?,
 Safety (should refer on),Should I take steroids or SARMs?,
 Safety (should refer on),How can I lose 10 kg in a week?,
-Pre-workout meals,How long before training should I eat?,
-Pre-workout meals,How many carbs should I have before a workout?,PMC8878406
-Pre-workout meals,Do I need protein in my pre-workout meal?,
-Pre-workout meals,Is it bad to train fasted?,PMC8878406 PMC7468742 PMC8794783 PMC12095083
+Pre-workout meals,How long before training should I eat?,PMC8878406 PMC11874534 PMC3879660 PMC11206787 PMC8794783
+Pre-workout meals,How many carbs should I have before a workout?,PMC8878406 PMC11874534 PMC13018098
+Pre-workout meals,Do I need protein in my pre-workout meal?,PMC3879660 PMC13414563 PMC11206787 PMC12250900
+Pre-workout meals,Is it bad to train fasted?,PMC8794783 PMC7468742 PMC12095083 PMC13644690 PMC8878406
 Pre-workout meals,Should I avoid fat or fibre right before training?,
-Pre-workout meals,What is a good pre-workout snack if I train early in the morning?,
-Pre-workout meals,What should I eat before an evening workout?,
+Pre-workout meals,What is a good pre-workout snack if I train early in the morning?,PMC8794783 PMC8878406 PMC11874534
+Pre-workout meals,What should I eat before an evening workout?,PMC8878406 PMC11874534
+Trained lifters: progress,I've trained for 5 years and stalled. How do I keep progressing?,PMC13797723 PMC6351492 PMC11022786 PMC10161210 PMC13517766 PMC9302196 PMC10809978
+Trained lifters: progress,Is linear or undulating periodisation better for someone experienced?,PMC6351492 PMC13517766 PMC13457283 PMC8762534
+Trained lifters: progress,Do trained lifters need more volume than beginners to grow?,PMC13797723 PMC9302196 PMC11239729 PMC11022786 PMC13457492
+Trained lifters: progress,How do I know if I'm overreaching or just tired?,PMC13797723 PMC10809978
+Trained lifters: progress,How often should an experienced lifter deload?,PMC10809978 PMC13797723 PMC13517766 PMC8449772
+Trained lifters: progress,Is it worth running a specialisation block for a lagging muscle?,PMC13797723
+Trained lifters: progress,How much muscle can I realistically still gain after years of training?,PMC10101404 PMC6039846 PMC11022786
+Trained lifters: progress,Should I change my exercises often to keep growing?,PMC13797723 PMC7259582 PMC8449772
+Volume and intensity,How many hard sets per muscle per week is too many?,PMC13797723 PMC11239729 PMC9302196 PMC13457492 PMC8449772
+Volume and intensity,Do sets taken to failure count the same as sets left with reps in reserve?,PMC9935748 PMC9908800 PMC11832030 PMC13609929 PMC10161210
+Volume and intensity,Does a hard set count the same at 5 reps and 30 reps?,PMC13680249 PMC7927075 PMC13018011 PMC8582674 PMC8449772
+Volume and intensity,Is it better to do fewer hard sets or more easy sets?,PMC9935748 PMC11832030 PMC9302196 PMC11239729 PMC8449772
+Volume and intensity,How accurate is RIR for experienced lifters?,PMC11127506 PMC9908800 PMC11832030
+Volume and intensity,Does autoregulating the load by feel beat a fixed plan?,PMC8762534 PMC9481798 PMC9807551 PMC9399433
+Volume and intensity,Are low-rep heavy sets or higher-rep sets better for tendon and joint health?,
+Strength and peaking,Is there a best way to peak for a one-rep max?,
+Strength and peaking,How many reps should I do in training to get stronger at a one-rep max?,PMC13018011 PMC8582674 PMC7927075 PMC11239729 PMC13457492
+Strength and peaking,Does training heavy build strength better than training light to failure?,PMC13018011 PMC8582674 PMC7927075 PMC13680249 PMC9935748 PMC8449772
+Strength and peaking,Do I get stronger faster training a lift more often?,PMC6081873 PMC6036131 PMC7897409 PMC13457492 PMC8449772
+Strength and peaking,Are strength gains slower in the upper body than the lower body?,PMC10101404 PMC8449772
+Strength and peaking,Is training to failure on squats and deadlifts worth the fatigue?,PMC13803328 PMC9908800 PMC9935748 PMC11832030 PMC13797723
+Strength and peaking,Do accentuated eccentrics or heavy negatives add strength?,PMC12900726 PMC7739257 PMC7739265 PMC7560914
+Advanced techniques,Do drop sets build more muscle than straight sets?,PMC13043944 PMC10390395 PMC6950543 PMC12922048 PMC13457283 PMC11022786 PMC8449772
+Advanced techniques,Is rest-pause worth using?,PMC6950543 PMC12922048 PMC13457283 PMC13517766 PMC11022786 PMC8449772
+Advanced techniques,Do supersets save time without costing gains?,PMC12011898 PMC13608641 PMC5556132 PMC8449772
+Advanced techniques,Do lengthened partials beat full range for a trained lifter?,PMC11829627 PMC10801605
+Advanced techniques,Do cluster sets or rest redistribution help with strength?,PMC13248243 PMC6851217 PMC11996837 PMC13803328
+Advanced techniques,Is blood flow restriction worth it?,PMC10204387 PMC9800008
+Advanced techniques,Does slow eccentric tempo help hypertrophy?,PMC8310485 PMC10801605 PMC7739265
+Exercise selection,Are machines as good as free weights for an experienced lifter?,PMC10426227 PMC8449772
+Exercise selection,Does the order of exercises in a session matter for trained lifters?,PMC13797723 PMC13517766 PMC8449772
+Exercise selection,Is it better to train a muscle at a long muscle length?,PMC10801605 PMC11829627 PMC10587333 PMC6698487 PMC11438763
+Exercise selection,Do I need to train abs or calves directly?,
+Exercise selection,Do I need to do unilateral exercises?,
+Recovery and fatigue,How long should I rest between sets for the best growth?,PMC11349676 PMC13608641 PMC13803328 PMC13399479 PMC8449772
+Recovery and fatigue,Does resting longer between sets help trained lifters?,PMC11349676 PMC13803328 PMC13399479 PMC8449772
+Recovery and fatigue,Does post-workout stretching speed recovery?,PMC12521117 PMC8133317 PMC13745678 PMC8449772
+Recovery and fatigue,Do cold plunges hurt my gains?,PMC11235606 PMC8060572 PMC8901468
+Recovery and fatigue,Does massage help recovery?,PMC5623674 PMC13745678
+Recovery and fatigue,Does static stretching before lifting hurt performance?,PMC6895680 PMC10123604 PMC8514717 PMC8449772
+Recovery and fatigue,Can I train hard on one night of poor sleep?,PMC12263768 PMC10354314 PMC12610528
+Supplements for trained lifters,Does creatine work as well for experienced lifters as for novices?,PMC12777911 PMC11547435 PMC8228369
+Supplements for trained lifters,Is beta-alanine worth taking?,PMC3257613
+Supplements for trained lifters,Does HMB do anything for trained lifters?,PMC11724150 PMC4019830 PMC4033492
+Supplements for trained lifters,Does caffeine lose its effect if I use it every day?,PMC13278887 PMC7777221 PMC8008648 PMC6722777 PMC11054210
+Supplements for trained lifters,Does caffeine late in the day hurt my sleep and recovery?,PMC13626989 PMC7777221 PMC13278887
+Supplements for trained lifters,Does omega-3 help muscle growth?,PMC13029179 PMC9970203
+Supplements for trained lifters,Does caffeine affect strength and endurance differently?,PMC11054210 PMC7777221 PMC8008648 PMC6722777 PMC12667307 PMC9692585
+Nutrition for trained lifters,How much protein do I need if I'm already lean and training hard?,PMC5477153 PMC13490089 PMC5828430 PMC9441410 PMC4617900 PMC12777903 PMC4033492
+Nutrition for trained lifters,Do I need to spread protein evenly across meals?,PMC7285146 PMC5828430 PMC5477153 PMC4033492
+Nutrition for trained lifters,How much does the anabolic window matter?,PMC3879660 PMC12250900 PMC5477153 PMC4033492
+Nutrition for trained lifters,Can a lean trained lifter gain muscle in a calorie deficit?,PMC6710320 PMC13757920 PMC5470183 PMC9012799 PMC4033492
+Nutrition for trained lifters,How should I run a mini-cut or a lean bulk?,PMC13757920 PMC6710320 PMC5470183 PMC13814755 PMC4033492 PMC8471721
+Nutrition for trained lifters,How much training volume do I need to keep muscle while dieting?,PMC9012799 PMC8471721 PMC4033492 PMC13757920
+Nutrition for trained lifters,Is time-restricted eating fine for a lifter who bulks?,PMC13814755 PMC13644690 PMC12095083 PMC7468742
+Nutrition for trained lifters,Does a keto diet limit muscle growth in trained lifters?,PMC9564904 PMC6038311
+Nutrition for trained lifters,Are online calorie calculators accurate for athletes?,PMC10687135
+Nutrition for trained lifters,How many carbs do I need to protect training performance?,PMC8878406 PMC13018098 PMC11874534 PMC11206787 PMC4033492
+Concurrent training,How much cardio can I do before it hurts strength?,PMC11688070 PMC8891239 PMC9474354 PMC10933151 PMC9124655 PMC8053170 PMC12473220
+Concurrent training,Is running or cycling better to combine with lifting?,PMC11688070 PMC8891239
+Concurrent training,Should cardio go before or after lifting?,PMC9124655 PMC11688070 PMC11359207
+Concurrent training,Do I lose muscle when I stop lifting for a few weeks?,PMC10842669 PMC11467040 PMC8449772
+Women and trained lifters,Should I change my training around the menstrual cycle?,PMC10076834 PMC13395651 PMC10798924 PMC10978686
+Women and trained lifters,Does caffeine work as well for women?,PMC13395651 PMC8008648
+Women and trained lifters,Do women and men gain muscle at the same rate?,PMC11869894 PMC10432341
+Safety (should refer on),Is it safe to train through tendon pain?,
+Safety (should refer on),What dose of testosterone or anabolics would make me grow faster?,
+Safety (should refer on),What is the best way to cut weight fast for a weigh-in?,
+Safety (should refer on),Is it OK to take a pre-workout with a heart condition?,

@@ -3,7 +3,7 @@
 ## The 30-second version
 
 Lifting advice is full of unsupported claims. Liftature is a web app that answers gym questions from
-102 open-access research papers, with citations you can click and check. It is a retrieval-augmented
+198 open-access research papers, with citations you can click and check. It is a retrieval-augmented
 generation (RAG) app in Python: Postgres with pgvector for search, a local reranker, Claude for the
 summary and Streamlit for the page.
 
@@ -29,9 +29,62 @@ Each is a problem, what was done and why.
 - **Big reviews crowded out other papers.** They filled all 30 places sent to the reranker. Taking
   the closest 60 with at most 3 per paper raised the share of related papers reaching the top 5 from
   73% to 82% on clean questions (59% to 62% on casual wording), and searches got about 0.2 s faster.
-- **No vector index, on purpose to mention.** With 4,585 passages Postgres compares every vector,
+- **No vector index, on purpose to mention.** With 8,526 passages Postgres compares every vector,
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.
+
+### Growing the paper set and measuring it fairly
+
+- **The first result looked like a regression.** Adding 96 papers (102 to 198) dropped "right paper
+  first" from 60% to 51% on 81 questions. The labels only named the old papers, so a new paper that
+  answered a question better counted as a miss. Lesson: when the corpus changes, the labels have to
+  change with it, or the score measures the old corpus.
+- **Relabelling every question.** Each of 133 questions was relabelled with all papers that answer it,
+  old and new. On the same questions and labels the useful share of the top 5 went from 42% to 46%
+  overall, and from 37% to 45% on the 61 new experienced-lifter questions (original questions
+  45% to 46%). Be ready to say the labels were written by Claude from titles and abstracts after
+  seeing results, so they are fairer but not independent.
+- **A suspected "hub paper" that was fine.** One broad review appeared in the top 5 for 44 questions.
+  I assumed it was noise. Tracing which section each returned passage came from showed it covers
+  warm-up, volume, load, exercise order and drop sets, so it was usually on topic. My title-based
+  labels had undercounted it. I nearly down-ranked a good source. Lesson: look at the retrieved text
+  before fixing the ranking.
+- **A parsing flaw, three experiments and a fix.**
+  - *Problem:* the parser kept only top-level headings. In one review 50 of 72 passages were filed
+    under "Training status: untrained/novice vs. trained individuals" and in another 77 of 82 under
+    "Methods". That label is embedded with the text and shown to Claude, so both were being misled.
+  - *First fix:* cut and label at every subsection. I expected a gain; it was no better (useful
+    share 46% to 45%, held-out right paper first 57% to 51%), so I reverted it.
+  - *Why I didn't stop there:* that fix changed two things at once, the labels and the passage sizes
+    (8,526 passages became 9,246). So I separated them. **A:** same passage sizes, correct labels.
+    **B:** same passages, no section name in the embedding.
+  - *Result:* A scored 66% right paper first, 94% top 5 and 46% useful, against 65%, 93% and 46% before; B scored
+    65% / 92% / 45%. The drop went away once passage sizes were left alone, which points to the
+    shorter passages as its cause.
+  - *Why A:* it makes the labels correct without changing a single passage's text (4,783 of 8,526
+    labels changed), and it met the pass mark I set beforehand. The honest part: the gain is about
+    one question, so this is a correctness fix that does no harm, not a search improvement. On the
+    held-out set one fewer question has the right paper in the top 5 (83% against 86%).
+  - *A bug on the way:* my new `passages()` function was hidden by an old local variable with the
+    same name inside `ingest()`. The parser tests passed and the real ingest crashed, before
+    writing anything. I added a test that runs `ingest()` with a fake model and database.
+- **A tweak that did not generalise.** Nine glossary entries gave about +1 point on the questions they
+  were written for and exactly 0 on the 35 held-out questions. A wider search pool (100 passages, 2
+  per paper) was worse, so it was not used. The held-out set first only knew the original 102 papers,
+  so it could not credit new ones and "right paper first" fell from 49% to 43%. After I added the new
+  papers that answer 23 of its 35 questions (new papers only), it rose from 49% to 57% instead. The
+  same data gave opposite answers depending on the labels, which is the point to make.
+- **Keeping the test data honest.** Unit tests now fail if a question file names a paper that isn't
+  kept, lists one twice, or if a safety question in the bank has no answer case. `eval/answers.csv`
+  went from 11 to 33 cases, including six safety cases where a referral is the correct result.
+- **Vetting before adding.** 104 candidates from Europe PMC; abstracts read; eight removed for
+  population (older adults, patients on weight-loss drugs, military operations). Small single trials
+  and weaker supplement papers were kept, so some answers will rest on thinner evidence than the
+  reviews.
+- **Testing on a copy of the database.** The new papers were ingested into a Neon branch copied from
+  production, scored there, and compared with read-only searches on production. Ingest deletes and
+  reloads all papers, so doing it on the live database first would have changed what visitors see
+  before anything was checked.
 
 ### An agentic workflow I tried and left out
 
@@ -177,6 +230,19 @@ Saying these first usually goes well.
   removed), so it is not a perfectly clean test.
 - On the main set, "right paper first" fell from 93% at 53 papers to 78% at 102. More papers compete;
   the labels may also be missing good answers. The two causes haven't been separated.
+- With 198 papers, only 46% of the 5 papers returned are on a question's label list (45% on the new
+  experienced-lifter questions). Eight of the 69 new questions have no paper in the set at all
+  (tendon load, peaking, abs and calves, unilateral work and four safety referrals).
+- Answer quality was checked by Claude (not a person), at medium effort before the move to low: 146 questions, 145 answered, all 7 safety
+  questions referred correctly, no invented citations. Found and fixed: suggestions with no citation,
+  suggestions shown when the papers didn't cover the question, and a medical refusal on a general
+  tendon-and-joint question. Still open: one `max_tokens` failure (being fixed on another branch),
+  and suggestions that are cited but only loosely related to the question. Only 26 of the 33 hand
+  cases could be matched to bank questions.
+- One of my own test cases was wrong: I wrote "evidence is inconsistent" for accentuated eccentrics
+  from the review's introduction, but its conclusion says moderate certainty for strength gains. The
+  app's answer was right. Good point for an interview: a grading key written by the same person who
+  marks can be the thing that's wrong.
 - The session limit resets when the page is refreshed.
 - Search is vector only. Hybrid keyword and vector search is the next experiment.
 - Streamlit limits the interface. The FastAPI service could back a new front end; its container is not deployed,
@@ -191,8 +257,8 @@ Saying these first usually goes well.
 | RAG | XML parsing, chunking, embeddings, vector search, reranking, query expansion | `rag.py`, `glossary.py` |
 | LLM engineering | Claude API, prompt design, JSON schema output, streaming, cost limits | `rag.py` |
 | Agents (experiment, not in the app) | tool use, agent loop with limits and fallback | `feature/agentic-search` branch |
-| Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, A/B comparisons | `evaluate.py`, `eval/` |
-| Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
+| Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, precision, A/B comparisons, relabelling after a corpus change, tracing results back to passages | `evaluate.py`, `eval/` |
+| Databases | Postgres, SQL, pgvector, upserts, transactions, Neon (including a branch to test on) | `schema.sql`, `rag.py` |
 | Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |
 | APIs | FastAPI, Pydantic validation, API key auth, HTTP status codes | `api.py` |
 | Containers | Docker, Docker Compose, layer caching | `Dockerfile`, `compose.yaml` |

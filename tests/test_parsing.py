@@ -51,7 +51,7 @@ def article(tmp_path, front: str = "", body: str | None = ""):
     return path
 
 
-def test_sections_yields_the_abstract_then_each_section(tmp_path):
+def test_passages_yields_the_abstract_then_each_section(tmp_path):
     path = article(
         tmp_path,
         front="<abstract><p>A.</p><p>B.</p></abstract>",
@@ -59,7 +59,7 @@ def test_sections_yields_the_abstract_then_each_section(tmp_path):
         "<sec><p>Untitled.</p></sec><sec><title>Conflicts of Interest</title><p>None.</p></sec>"
         "<fig><p>ignored</p></fig>",
     )
-    assert list(rag.sections(path)) == [
+    assert list(rag.passages(path)) == [
         ("Abstract", "A.\n\nB."),
         ("Main text", "Loose."),
         ("Results", "R."),
@@ -67,8 +67,8 @@ def test_sections_yields_the_abstract_then_each_section(tmp_path):
     ]
 
 
-def test_sections_copes_with_no_abstract_and_no_body(tmp_path):
-    assert list(rag.sections(article(tmp_path, body=None))) == []
+def test_passages_copes_with_no_abstract_and_no_body(tmp_path):
+    assert list(rag.passages(article(tmp_path, body=None))) == []
 
 
 @pytest.mark.parametrize(

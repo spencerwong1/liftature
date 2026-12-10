@@ -629,7 +629,7 @@ Each is a rule in `liftature-extra.css.draft`. "Neutral" = only `currentColor`, 
 | LF-1 | serif on wordmark text and short answer | `headingFont` only reaches h1 to h6; the short answer is not a heading | neutral |
 | LF-2 | label roles: "Short answer" label, field-list labels. Phase 6 addition: the first `dt` of a field list has `margin-top: 0` | no option for a small uppercase label style. The addition: the 16px `dt` margin put a second gap above the first field, on top of the row padding. Owner review change: field labels are 14px bold (were 12px), with a hairline and 20px of space above each field after the first, because 12px labels beside 18px text read as one dense block | token and neutral |
 | LF-3 | 32em measure on prose and captions | no max-width option for text | none |
-| LF-4 | caption full opacity, 14px, quiet colour | captions are dimmed by opacity 0.6 (4.49:1 in light) and sized in rem (15.75px); neither is an option | neutral |
+| LF-4 | caption full opacity, 14px, quiet colour (16px for the "Might not fit you" caveat, owner review) | captions are dimmed by opacity 0.6 (4.49:1 in light) and sized in rem (15.75px); neither is an option | neutral |
 | LF-5 | flat hairline rows for expanders and status. Owner review: an opened source body gets 18px of space above and a 2px quiet rule down its left edge, so the title reads apart from its contents | Streamlit draws a full border, radius and tinted open fill; no option removes them, and none separates an open body from its title | neutral |
 | LF-6 | underline on row-title hover | Streamlit's only hover cue on a row is the derived fill (a faint tint), and the Phase 3 rule is that hover never relies on a faint tint alone; the theme has no option for a title style on hover | none |
 | LF-7 | one 2px focus ring in the text colour | ring is `primaryColor` at 50%, fixed | neutral |
@@ -640,7 +640,7 @@ Each is a rule in `liftature-extra.css.draft`. "Neutral" = only `currentColor`, 
 | LF-12 | block-level zero-height anchor, `scroll-margin-top` and smooth scroll | no option; must clear the 3.75rem fixed header | none |
 | LF-13 | citation landing wash on the targeted source row | no option; `:target` plus `:has()` | token |
 | LF-14 | popover edge in both themes | light popover border is the page colour (invisible); not an option | neutral |
-| LF-15 | 2px accent rule over "What this could mean for you" | no option for a section rule | token |
+| LF-15 | 2px accent rule over "What this could mean for you", and a 1px hairline under it, before Sources (owner request) | no option for a section rule | token |
 | LF-16 | reduced-motion: stop CSS transitions and animations | no option; the scripted expander height animation is not covered | none |
 | LF-17 | form-field hover tint, and focus as an accent edge with a soft halo (text, number, text area, select) | Streamlit's focus is only an edge colour change to the primary (2.30:1 on light paper); no option adds a ring | neutral |
 | LF-18 | chevron colour on row hover and focus (`--chevron-hover`) | no theme option for icon colour; the rule sits on the same expander hook as LF-5 to LF-7 | token |

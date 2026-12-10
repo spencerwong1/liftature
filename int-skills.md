@@ -1,0 +1,118 @@
+# Liftature: interview notes and skills
+
+## The 30-second version
+
+Lifting advice is full of unsupported claims. Liftature is a web app that answers gym questions from
+102 open-access research papers, with citations you can click and check. It is a retrieval-augmented
+generation (RAG) app in Python: Postgres with pgvector for search, a local reranker, Claude for the
+summary and Streamlit for the page.
+
+## Talking points
+
+Each is a problem, what was done and why.
+
+### Retrieval
+
+- **Chunking by structure.** Papers arrive as XML, so passages follow sections and whole paragraphs
+  (about 1,200 characters). Citation markers, tables, figures and sections like funding are removed.
+  The title and section are embedded with each passage to keep its context. Semantic chunking was
+  considered and not used.
+- **Gym slang vs research language.** "Ice baths" is "cold water immersion" in papers. A small
+  dictionary appends research terms to the query. It is free, predictable and testable.
+- **Query rewriting was tried and rejected.** Having Claude reword the question showed no clear gain
+  (hit@4 went from 81% to 78%, one run) and added a paid call. The glossary did better.
+- **Removing glossary entries helped too.** Expanding "build muscle" pulled general training papers
+  into questions about sleep, cardio and diet.
+- **Two-stage search.** Vector search is fast but rough; a cross-encoder reads the question and
+  passage together and reorders the shortlist. On the held-out set it lifted "right paper in top 5"
+  from 71% to 80%, for about half a second.
+- **Big reviews crowded out other papers.** They filled all 30 places sent to the reranker. Taking
+  the closest 60 with at most 3 per paper raised the share of related papers reaching the top 5 from
+  73% to 82% on clean questions (59% to 62% on casual wording), and searches got about 0.2 s faster.
+- **No vector index, on purpose to mention.** With 4,585 passages Postgres compares every vector,
+  which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
+  results.
+
+### Using an LLM reliably
+
+- **Structured output.** Claude returns JSON matching a schema, so the page layout never depends on
+  how it phrased things.
+- **Code owns the facts it can.** Titles, links, study types and the evidence count come from the
+  database and code. The model can't invent a URL.
+- **Don't trust the output.** Code drops paper numbers that don't exist, renumbers citations so there
+  are no gaps, and rewrites "Paper 3 says" if the model ignores that instruction.
+- **Safety rules in code where possible.** The underweight check is calculated in Python. Medical and
+  drug refusals are in the prompt, which is weaker; be ready to say so.
+- **Prompt lessons.** Models tend to average figures, or turn "more than 60 seconds was better" into
+  a recommended range. The prompt forbids both, and `eval/answers.csv` records what each answer must
+  and must not say.
+- **Cost control.** A small model, a cap on output tokens, character, session and daily limits, and
+  token cost recorded per call.
+
+### Engineering
+
+- **Race-free daily limit.** One `INSERT ... ON CONFLICT DO UPDATE ... WHERE ... RETURNING`
+  statement, so visitors arriving together can't both take the last question.
+- **Safe re-ingest.** Delete and reload happen in one transaction; a failure leaves the old data.
+- **Memory limits.** Embedding in batches of 256 used about 1.5 GB, so ingest uses 16. Reranking all
+  passages at once more than doubled the app's memory, so it uses 4.
+- **Neon pooled connections** share sessions, so prepared statements are turned off.
+- **Untrusted text.** Model text is HTML-escaped before display. Saved browser data is validated
+  before use. Errors are logged on the server, not shown to visitors.
+- **Privacy by design.** Details stay in the browser; they and the personalised suggestions are kept
+  out of logs. Visit counting stores only a number per day.
+- **Failures that don't matter stay quiet.** Logging and visit counting never block an answer.
+- **Tests without secrets.** CI runs the pure logic with no database or API key, with read-only
+  repository permissions.
+
+### Product and design
+
+- **Live progress** instead of a blank spinner, so a slow answer feels understandable.
+- **Accessibility.** Colour contrast checked against WCAG by script, screen-reader labels on
+  citations, status messages that don't rely on colour, and reduced-motion support.
+- **Phone layout** checked at 360 to 430 px wide.
+- **Working around the framework.** Streamlit has limits: the logo is drawn with spans because SVG is
+  stripped, and one fixed script opens a source when its citation is clicked.
+- **Cutting features.** A "papers disagree" flag was built and then removed. *(Add your reason.)*
+
+## Weak spots and what's next
+
+Saying these first usually goes well.
+
+- The scores measure whether the right paper is found, **not whether the answer is true**. Answers
+  are marked by hand. Next: automated checks that each claim is supported by its source.
+- Labels were judged from titles, and the held-out set has been edited (seven slang questions were
+  removed), so it is not a perfectly clean test.
+- On the main set, "right paper first" fell from 93% at 53 papers to 78% at 102. More papers compete;
+  the labels may also be missing good answers. The two causes haven't been separated.
+- The session limit resets when the page is refreshed.
+- Search is vector only. Hybrid keyword and vector search is the next experiment.
+- Streamlit limits the interface. A FastAPI service with its own front end would be the next step.
+- No user accounts, and no evidence yet of real usage. *(Update when you have visit numbers.)*
+
+## Skills used
+
+| Area | Skills | Where |
+|---|---|---|
+| Python | dataclasses, type hints, generators, context managers, caching | `src/` |
+| RAG | XML parsing, chunking, embeddings, vector search, reranking, query expansion | `rag.py`, `glossary.py` |
+| LLM engineering | Claude API, prompt design, JSON schema output, streaming, cost limits | `rag.py` |
+| Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, A/B comparisons | `evaluate.py`, `eval/` |
+| Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
+| Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |
+| Web | Streamlit, CSS, a little JavaScript, localStorage, responsive layout | `app.py`, `storage.py` |
+| Design | user journey, design tokens, mockups, WCAG contrast | `DESIGN.md`, `JOURNEY.md`, `mocks/` |
+| Observability | Langfuse tracing, token and cost tracking, error logging | `tracing.py` |
+| Testing and CI | pytest, Playwright, GitHub Actions | `tests/`, `.github/` |
+| Delivery | Git feature branches and worktrees, Streamlit Community Cloud | |
+| AI-assisted development | Claude Code, with written project rules | `CLAUDE.md` |
+
+## Questions to practise
+
+- Why RAG instead of asking Claude directly, or fine-tuning?
+- What is the difference between the embedding model and the reranker?
+- How do you know the search is good? How do you know the answers are?
+- What stops it making things up, and where can it still?
+- What happens with 100 times more papers, or 100 times more users?
+- Which parts did you build yourself, and how did you use AI tools? Answer this honestly: much of the
+  code was written with Claude Code, so be ready to explain the decisions and walk through `rag.py`.

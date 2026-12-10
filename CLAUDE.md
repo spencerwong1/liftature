@@ -36,6 +36,18 @@ Other sessions may be working in this repository at the same time.
 
 Follow-up work on a feature that already has a branch stays on that branch.
 
+## Keep the docs current
+
+When a feature is finished, and before it is merged, check these two files and update them on the same
+branch if the feature affects them:
+
+- `README.md`: what the app does, how it works, setup, commands, file layout and scores.
+- `int-skills.md`: interview talking points and skills used, such as a new technique or tool, a hard
+  problem solved, an experiment and its result, or a limitation added or fixed.
+
+Only write what the code does and numbers that were actually measured. If neither file needs a
+change, say so. Keep any *(note to the user)* in `int-skills.md` until the user fills it in.
+
 A new worktree has none of the ignored files. Run Python with the main checkout's `.venv`, and copy
 `.env.local`, `.neon` or `.streamlit/secrets.toml` across only if the task needs them.
 

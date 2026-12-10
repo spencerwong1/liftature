@@ -65,6 +65,17 @@ Each is a problem, what was done and why.
 - **Tests without secrets.** CI runs the pure logic with no database or API key, with read-only
   repository permissions.
 
+### Serving it as an API
+
+- **One pipeline, two front ends.** The web page and a FastAPI service both call `rag.py`, so the API
+  is a thin layer with no copy of the RAG logic.
+- **Protecting a paid endpoint.** An API key compared in constant time, closed if no key is set, input
+  length checked before any work, and a daily cap shared with the web page.
+- **Honest status codes.** 401 wrong key, 422 bad input, 429 daily limit, 503 database unavailable.
+  Internal error details go to the log, not the caller.
+- **Blocking work.** The endpoints are plain `def`, so FastAPI runs them in threads instead of
+  stalling the event loop. It has not been load tested.
+
 ### Product and design
 
 - **Live progress** instead of a blank spinner, so a slow answer feels understandable.
@@ -87,7 +98,8 @@ Saying these first usually goes well.
   the labels may also be missing good answers. The two causes haven't been separated.
 - The session limit resets when the page is refreshed.
 - Search is vector only. Hybrid keyword and vector search is the next experiment.
-- Streamlit limits the interface. A FastAPI service with its own front end would be the next step.
+- Streamlit limits the interface. The FastAPI service could back a new front end; it is not deployed,
+  and has one shared key with no per-user limits.
 - No user accounts, and no evidence yet of real usage. *(Update when you have visit numbers.)*
 
 ## Skills used
@@ -100,6 +112,7 @@ Saying these first usually goes well.
 | Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, A/B comparisons | `evaluate.py`, `eval/` |
 | Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
 | Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |
+| APIs | FastAPI, Pydantic validation, API key auth, HTTP status codes | `api.py` |
 | Web | Streamlit, CSS, a little JavaScript, localStorage, responsive layout | `app.py`, `storage.py` |
 | Design | user journey, design tokens, mockups, WCAG contrast | `DESIGN.md`, `JOURNEY.md`, `mocks/` |
 | Observability | Langfuse tracing, token and cost tracking, error logging | `tracing.py` |

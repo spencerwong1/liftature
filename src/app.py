@@ -19,7 +19,6 @@ from tracing import observe
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
-STEP_SECONDS = 0.45  # the shortest a live step stays up, matching its transition
 WORD_SECONDS = 0.02  # gap between one word of a new answer appearing and the next
 
 EXAMPLES = [
@@ -399,15 +398,11 @@ def run_question(question: str, profile: Profile, progress) -> dict:
         waiting = []  # the step under way, listed below only once the next one replaces it
         done = []  # finished steps, oldest first; shown newest first so the page never has to scroll
         started = time.monotonic()
-        listed, changed = [0], [0.0]  # lines on screen, and when the last new step appeared
+        listed = [0]  # lines on screen
 
         def show(fresh: bool = False) -> None:
-            # a step stays up long enough for its transition to finish before anything redraws the block
-            time.sleep(max(0.0, changed[0] + STEP_SECONDS - time.monotonic()))
             added = len(done) > listed[0]  # an older line must not slide in a second time
             listed[0] = len(done)
-            if fresh:
-                changed[0] = time.monotonic()
             items = []
             for item in reversed(done):
                 if isinstance(item, str):

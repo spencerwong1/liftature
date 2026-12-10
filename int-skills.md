@@ -79,7 +79,11 @@ Each is a problem, what was done and why.
 - **Privacy by design.** Details stay in the browser; they and the personalised suggestions are kept
   out of logs. Visit counting stores only a number per day.
 - **Failures that don't matter stay quiet.** Logging and visit counting never block an answer.
-- **99% test coverage with pytest.** 270 tests, measured with `pytest-cov` over the lines and
+- **An animation that was slowing the answer.** Each progress step was held for 0.45 s with a `sleep`
+  in the thread doing the work, so quick steps delayed the Claude call. I first moved the work to a
+  background thread, then dropped the minimum altogether, which made the thread unnecessary: each
+  step is now drawn as it happens.
+- **99% test coverage with pytest.** 271 tests, measured with `pytest-cov` over the lines and
   branches of the Python in `src/`, run in CI on every push with no API key and read-only repository
   permissions. Claude, the models and the network are blocked by default, so a
   test that forgets a fake fails instead of spending money. The web page is driven with Streamlit's

@@ -33,6 +33,23 @@ Each is a problem, what was done and why.
   which is exact and fast enough. At much larger sizes, add an HNSW index and accept approximate
   results.
 
+### An agentic workflow I tried and left out
+
+- **The idea.** The app runs one fixed search. I tried letting Claude read the results, decide whether
+  they covered the question, and search again with its own query. Code capped it at two extra searches
+  and two calls, and fell back to the first search if the check failed.
+- **The first version judged badly.** It searched again on 14 of 27 straightforward questions, where
+  relevant papers found fell from 88% to 84%, yet accepted results with clear gaps.
+- **One fix.** Making it list each part of the question and the paper covering it, before deciding,
+  cut the repeat searches to 4 of 27 and removed that drop.
+- **The decision: leave it out.** On the 35 held-out questions "right paper in top 5" stayed at 80%.
+  A search took about 5 seconds instead of 2, and each question needed one or two more paid calls.
+  The only gain was one more of 10 hard questions fully covered, and I had revised the prompt after
+  seeing those questions fail, so it was not a fair test.
+- **What it shows.** Agentic is not automatically better. Measure it against the simple pipeline on
+  questions it wasn't tuned on. The code is on the `feature/agentic-search` branch (one run per
+  result, small question sets).
+
 ### Using an LLM reliably
 
 - **Structured output.** Claude returns JSON matching a schema, so the page layout never depends on
@@ -116,6 +133,7 @@ Saying these first usually goes well.
 | Python | dataclasses, type hints, generators, context managers, caching | `src/` |
 | RAG | XML parsing, chunking, embeddings, vector search, reranking, query expansion | `rag.py`, `glossary.py` |
 | LLM engineering | Claude API, prompt design, JSON schema output, streaming, cost limits | `rag.py` |
+| Agents (experiment, not in the app) | tool use, agent loop with limits and fallback | `feature/agentic-search` branch |
 | Evaluation | labelled test sets, held-out set, hit rate, MRR, recall, A/B comparisons | `evaluate.py`, `eval/` |
 | Databases | Postgres, SQL, pgvector, upserts, transactions, Neon | `schema.sql`, `rag.py` |
 | Data collection | REST API, search queries, retries with backoff, licence tracking | `collect.py`, `download.py` |
@@ -134,6 +152,7 @@ Saying these first usually goes well.
 - What is the difference between the embedding model and the reranker?
 - How do you know the search is good? How do you know the answers are?
 - What stops it making things up, and where can it still?
+- Is it agentic? What did you try, and why did you leave it out?
 - What happens with 100 times more papers, or 100 times more users?
 - Which parts did you build yourself, and how did you use AI tools? Answer this honestly: much of the
   code was written with Claude Code, so be ready to explain the decisions and walk through `rag.py`.

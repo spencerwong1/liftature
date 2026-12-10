@@ -94,6 +94,16 @@ The reranker adds about half a second per search on a laptop. Labels were judged
 so treat the scores as a guide. They measure finding the right paper, not whether the answer is
 correct.
 
+### Agentic search: tried and left out
+
+In this experiment Claude read the first search results and could search again, up to twice, before
+the summary was written. It is not part of the app: on the 35 held-out questions "right paper in top
+5" stayed at 80%, and a search took about 5 seconds instead of 2, plus one or two extra Claude calls
+a question. On 10 two-part or loosely worded questions, covering every part rose from 70% to 80%, but
+the prompt had been revised after seeing failures on them. One run each. The code is on the
+[`feature/agentic-search`](https://github.com/spencerwong1/liftature/tree/feature/agentic-search)
+branch.
+
 ## Setup
 
 Needs Python 3.12, a Postgres database with pgvector (this uses Neon) and Claude API access.

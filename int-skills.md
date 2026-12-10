@@ -182,7 +182,7 @@ given for 5 papers is yours.)*
   background thread, then dropped the minimum altogether, which made the thread unnecessary: each
   step is now drawn as it happens. In a browser test with a faked Claude, the answer appeared 10.3 s
   after the click instead of 14.0 s.
-- **99% test coverage with pytest.** 272 tests, measured with `pytest-cov` over the lines and
+- **99% test coverage with pytest.** 305 tests, measured with `pytest-cov` over the lines and
   branches of the Python in `src/`, run in CI on every push with no API key and read-only repository
   permissions. Claude, the models and the network are blocked by default, so a
   test that forgets a fake fails instead of spending money. The web page is driven with Streamlit's
@@ -210,6 +210,10 @@ given for 5 papers is yours.)*
 ### Product and design
 
 - **Live progress** instead of a blank spinner, so a slow answer feels understandable.
+- **A timer that ticks while Python is busy.** The script is blocked while Claude thinks, so it can't
+  redraw a clock. The count is a CSS animation of an integer property, restarted part-way through on
+  each redraw. Streamlit's sanitiser would have dropped the whole style block over the `<` in
+  `<integer>`, so it is written as a CSS escape.
 - **Motion inside Streamlit.** The finished answer is revealed word by word with CSS delays (it is not
   token streaming), only the first time it is shown. Live steps are drawn as they happen, never held
   back to be seen.

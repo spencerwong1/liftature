@@ -57,6 +57,12 @@ def start_background() -> None:
 
     threading.Thread(target=work, daemon=True).start()
 
+# shown to a new visitor under the form's heading, so they know what the details are for before giving them
+WHY_WE_ASK = (
+    "Why we ask: so answers can be worked out for you, such as protein per kg of your body weight, "
+    "and so you can see whether a study's participants look like you. Weight, height and age are needed; "
+    "the rest start with a default."
+)
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
 DAILY_LIMIT = 100  # all visitors together
@@ -369,6 +375,8 @@ def onboarding(current: Profile | None) -> None:
         if current
         else "Saved in this browser and sent to Claude, an AI model made by Anthropic, with each question."
     )
+    if not current:
+        st.caption(WHY_WE_ASK)
     with st.form("about_you", border=False):
         def number(column, label, low, high, name, help, **extra):
             value = column.number_input(

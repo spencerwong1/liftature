@@ -11,6 +11,7 @@ import numpy as np
 import psycopg
 import pytest
 
+import grounding
 import rag
 
 
@@ -381,3 +382,29 @@ def test_running_rag_with_no_command_shows_how_to_use_it(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["rag.py"])
     with pytest.raises(SystemExit, match="python src/rag.py ingest"):
         runpy.run_path(rag.__file__, run_name="__main__")
+
+
+def test_a_sentence_with_a_figure_that_is_not_in_the_papers_is_removed_and_counted(claude, caplog):
+    papers = found()
+    papers[0]["abstract"] = "Trained men did 12 weeks of lifting."
+    claude.answer(
+        short_answer="Lifting for 12 weeks helped [1]. Doses of 99 g were used [1].",
+        papers=[entry(1)],
+        for_you=[],
+    )
+    summary = rag.summarise("q?", papers)
+    assert summary["short_answer"] == "Lifting for 12 weeks helped [1]."
+    assert summary["removed"] == 1
+    assert "1 statement(s) removed" in caplog.text
+    assert "99" not in caplog.text  # a count only, never the text
+
+
+def test_an_answer_with_no_sentence_that_can_be_checked_is_an_error(claude):
+    claude.answer(short_answer="Doses of 99 g were used [1].", papers=[entry(1)], for_you=[])
+    with pytest.raises(grounding.GroundingError):
+        rag.summarise("q?", found())
+
+
+def test_a_clean_answer_has_nothing_removed(claude):
+    claude.answer(short_answer="Yes [1].", papers=[entry(1)], for_you=[])
+    assert rag.summarise("q?", found())["removed"] == 0

@@ -212,6 +212,26 @@ mostly not useful on the new questions: 45% is a long way from 100%.
   the question (for example hypertrophy advice on a one-rep-max question). 7 of the 33 cases have
   different wording from the bank and were not run. One case was itself wrong and was corrected.
 
+### First screen speed
+
+Measured in headless Chromium on a laptop, with the server on the same machine, so there is no
+network delay. It times the first Liftature content and the page ready to use, from the moment the
+browser starts loading. Medians; no question is asked, so it costs nothing to repeat.
+
+| | Before | After |
+|---|---|---|
+| Cold start (first visitor after the server starts), returning visitor, ready to ask (5 fresh starts) | 3,136 ms | 407 ms |
+| Warm, returning visitor, ready to ask (10 loads) | 283 ms | 243 ms |
+| Warm, new visitor, onboarding form shown (10 loads) | 279 ms | 260 ms |
+| A bare Streamlit page that does nothing, for comparison (10 loads) | 136 ms | |
+
+The cold start was waiting for the Claude, embedding and logging libraries to load, which the first
+screen never uses. They now load in the background once the screen is drawn. A test checks that a
+fresh process draws the first screen without loading any of them. The warm load cannot get much
+faster: a page that does nothing takes 136 ms, so a 100 times faster load (about 3 ms) is impossible
+here. On the live site the cold start also includes Streamlit Community Cloud waking the app, and
+the network, which these figures do not include.
+
 ### Agentic search: tried and left out
 
 In this experiment Claude read the first search results and could search again, up to twice, before

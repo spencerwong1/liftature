@@ -484,3 +484,27 @@ def test_the_wait_is_timed_in_whole_seconds_from_sending_to_the_answer(app, worl
     assert app.run_question(QUESTION, READER, Screen())["seconds"] == 14  # 13.6 s, to no decimal places
     assert 'style="--lf-s:0;animation-delay:-0.50s"' in drawn[0]  # the live count starts at 0
     assert 'style="--lf-s:14;animation-delay:-14.10s"' in drawn[-1]  # and carries on through redraws
+
+
+def test_the_first_screen_loads_without_the_ai_libraries():
+    """A fresh process, as on the live server: the blank first screen must not wait for them.
+
+    Importing the Claude, embedding and logging libraries takes about a second. They load in the
+    background once the screen is drawn, so a visitor sees the page about 2.7 s sooner on a cold start.
+    """
+    import subprocess
+    import sys
+
+    script = (
+        "import sys; sys.path.insert(0, 'src')\n"
+        "from streamlit.testing.v1 import AppTest\n"
+        f"at = AppTest.from_file({APP!r}, default_timeout=30).run()\n"
+        "assert not at.exception, at.exception\n"
+        "loaded = [m for m in ('anthropic', 'fastembed', 'langfuse', 'rag', 'tracing') if m in sys.modules]\n"
+        "print('LOADED', loaded)\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, cwd=Path(APP).parent.parent, timeout=120
+    )
+    assert out.returncode == 0, out.stderr[-500:]
+    assert "LOADED []" in out.stdout, out.stdout[-300:]

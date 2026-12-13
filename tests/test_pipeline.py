@@ -408,3 +408,24 @@ def test_an_answer_with_no_sentence_that_can_be_checked_is_an_error(claude):
 def test_a_clean_answer_has_nothing_removed(claude):
     claude.answer(short_answer="Yes [1].", papers=[entry(1)], for_you=[])
     assert rag.summarise("q?", found())["removed"] == 0
+
+
+def test_warm_runs_one_throwaway_search_once(monkeypatch):
+    calls = []
+    monkeypatch.setattr(rag, "_warmed", False)
+    monkeypatch.setattr(rag, "retrieve_spread", lambda q: calls.append(("retrieve", q)) or ["passage"])
+    monkeypatch.setattr(rag, "rerank", lambda q, passages: calls.append(("rerank", passages)))
+    rag.warm()
+    rag.warm()
+    assert [c[0] for c in calls] == ["retrieve", "rerank"]
+
+
+def test_a_failed_warm_up_is_only_logged(monkeypatch, caplog):
+    monkeypatch.setattr(rag, "_warmed", False)
+
+    def down(q):
+        raise RuntimeError("database asleep")
+
+    monkeypatch.setattr(rag, "retrieve_spread", down)
+    rag.warm()
+    assert "could not warm the search" in caplog.text

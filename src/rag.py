@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import sys
+import threading
 import xml.etree.ElementTree as ET
 from collections import Counter
 from functools import lru_cache
@@ -239,6 +240,29 @@ CREATE TABLE IF NOT EXISTS daily_visits (
   visits int NOT NULL
 )
 """
+
+
+_warm_lock = threading.Lock()
+_warmed = False
+
+
+def warm() -> None:
+    """Do one throwaway search so the first real question doesn't pay for starting up.
+
+    The first search after the app has been idle has to load both search models from disk, start their
+    runtime, wake Neon's database and read its index into memory. That took 8 to 15 seconds in the logs, against
+    2 to 4 once warm. This runs the same steps once per process, on a question that is not logged and never
+    reaches Claude. A failure is ignored: the real question then simply does the work itself.
+    """
+    global _warmed
+    with _warm_lock:
+        if _warmed:
+            return
+        _warmed = True
+    try:
+        rerank("How much protein do I need?", retrieve_spread("How much protein do I need?"))
+    except Exception:
+        logging.exception("could not warm the search")
 
 
 def count_visit() -> None:

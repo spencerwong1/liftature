@@ -40,7 +40,7 @@ def observe(*args, **kwargs):
 
 
 def start_background() -> None:
-    """Once per session, after the first screen is drawn: count the visit and load rag and tracing.
+    """Once per session, after the first screen is drawn: count the visit, load rag and tracing, and warm the search.
 
     The page is already on screen, so this costs the visitor nothing, and the libraries are ready by the
     time a question is sent. Started earlier it competed with the page for the processor and made the
@@ -52,6 +52,7 @@ def start_background() -> None:
 
     def work() -> None:
         rag.count_visit()
+        rag.warm()
         tracing.observe  # noqa: B018 (reading it is what imports the module)
 
     threading.Thread(target=work, daemon=True).start()

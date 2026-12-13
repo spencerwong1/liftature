@@ -45,6 +45,7 @@ def world(monkeypatch):
         "asked": [],
         "reports": [],
         "visits": 0,
+        "warms": 0,
     }
 
     def sync(profile, forget):
@@ -65,6 +66,7 @@ def world(monkeypatch):
 
     monkeypatch.setattr(storage, "sync", sync)
     monkeypatch.setattr(rag, "count_visit", visit)
+    monkeypatch.setattr(rag, "warm", lambda: state.__setitem__("warms", state["warms"] + 1))
     monkeypatch.setattr(rag, "claim_question", lambda limit: state["allowed"])
     monkeypatch.setattr(rag, "find_papers", find)
     monkeypatch.setattr(rag, "summarise", summarise)
@@ -122,6 +124,15 @@ def test_a_new_visitor_sees_the_onboarding_form(world):
     assert "not medical advice" in page(at)
     assert "Ask" not in labels(at)
     assert world["visits"] == 1
+
+
+def test_a_visit_warms_the_search_once_per_session(world):
+    start().run().run()
+    for _ in range(100):  # it runs in a background thread
+        if world["warms"]:
+            break
+        time.sleep(0.02)
+    assert world["warms"] == 1
 
 
 def test_a_visit_is_counted_once_per_session(world):

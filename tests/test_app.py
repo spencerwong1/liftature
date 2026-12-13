@@ -126,6 +126,17 @@ def test_a_new_visitor_sees_the_onboarding_form(world):
     assert world["visits"] == 1
 
 
+def test_a_new_visitor_is_told_why_the_details_are_asked_for(world):
+    at = start()
+    assert "Why we ask" in page(at)
+
+
+def test_someone_editing_their_details_is_not_told_again(world):
+    at = start(profile=READER, editing=True)
+    assert "Edit your details" in page(at)
+    assert "Why we ask" not in page(at)
+
+
 def test_a_visit_warms_the_search_once_per_session(world):
     start().run().run()
     for _ in range(100):  # it runs in a background thread

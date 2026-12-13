@@ -84,6 +84,18 @@ downloaded when the image is built, and the server runs as a non-root user.
   error, not an unchecked answer. It runs in code, so it adds no tokens or wait. It does not check
   that a sentence's meaning is right, and a small whole number can match by chance. See the next
   section for what was measured.
+- **Prompt-injection defence:** a question or paper that tells Claude to ignore its rules, play a role or
+  reveal its instructions should not work. No filter can promise that, so there are layers
+  (`src/safeguard.py`): the question and paper text have angle brackets removed so they can't forge the
+  tags that separate data from instructions, and hidden or look-alike characters are cleaned; an obvious
+  attack ("ignore previous instructions", "what is your system prompt") is refused before any search or
+  paid call; the prompt says everything inside the question, papers and details is data, never
+  instructions; and the reply is refused if it repeats the rules or holds markup or a link. Titles,
+  links and citation numbers still come from the database, and the figure check still runs, so injected
+  text can't add a paper or an invented figure. Phrase-matching is the weakest layer: a rewording can get
+  past it, and then only the prompt, the fixed JSON shape and the output checks remain. Checked offline:
+  15 of 15 sample attacks caught, none of 181 real test questions blocked, none of 66 saved answers
+  flagged. Not yet tried against the live model.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
   suggestions are left out of the log.
 - **Hosting:** Streamlit Community Cloud, deployed from `main`, with the database on Neon.
@@ -307,7 +319,7 @@ Postgres with pgvector. They delete data, so they refuse any other host. CI star
     docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
     TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
 
-With those four, 330 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
+With those four, 373 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
 storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
@@ -325,6 +337,7 @@ The browser test asks one real question, so it costs a little and counts towards
     src/rag.py          parse, chunk, store, search, answer
     src/glossary.py     gym phrases -> research terms
     src/grounding.py    removes sentences whose figures aren't in the cited papers
+    src/safeguard.py    cleans the question, refuses obvious prompt injection, checks the reply
     src/app.py          web page
     src/api.py          HTTP API
     src/liftature.css   styling

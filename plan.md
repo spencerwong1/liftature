@@ -26,6 +26,10 @@ checks that run in code, each measured, and a plain statement of what they miss.
   so, and an answer with nothing checkable left is an error. On 66 saved answers it removed 1 invented
   dose in 1,418 sentences; made-up doses, times and percentages were let through 0.5 to 2.2% of the
   time.
+- **Prompt injection (`src/safeguard.py`):** question and paper text can't forge the prompt's tags,
+  obvious attacks are refused before any paid call, the prompt calls all of it data, and a reply that
+  repeats the rules or holds markup or a link is an error. Open: not yet tried against the live model
+  (needs a few Claude calls, with permission); a reworded attack can pass the phrase filter.
 - Medical, drug and extreme-diet questions are referred on. That rule is in the prompt only, which is
   weaker than code.
 

@@ -539,6 +539,8 @@ def show_answer(summary: dict, papers: list[dict], fresh: bool = False) -> None:
     # the answer may use fewer papers than were checked (the model leaves out any that don't help)
     checked = f" of {len(papers)} papers checked" if count < len(papers) else f" paper{'s' * (count != 1)}"
     st.caption(f"Based on {count}{checked}: {rag.evidence_line(summary, papers)}")
+    if summary.get("removed"):  # see grounding.py
+        st.caption("Some statements were left out because their figures could not be found in the papers.")
     # one gloss for each technical label, in the order the labels first appear
     labels = dict.fromkeys(rag.study_label(papers[e["number"] - 1]) for e in entries)
     for label in labels:

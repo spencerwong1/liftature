@@ -20,6 +20,7 @@ from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 from pgvector.psycopg import register_vector
 
+import grounding
 from glossary import expand
 from tracing import observe
 
@@ -519,6 +520,11 @@ def summarise(
     entries = {e["number"]: e for e in summary["papers"] if 1 <= e["number"] <= len(papers)}
     summary["papers"] = [entries[n] for n in sorted(entries)]
     summary["for_you"] = [i for i in summary.get("for_you", []) if i["suggestion"].strip()] if profile else []
+    # evidence first: a sentence whose figures aren't in the papers it cites is removed (before renumber,
+    # while citations still use the numbers Claude saw). Raises if nothing in the short answer survives.
+    summary["removed"] = grounding.enforce(summary, papers, profile)
+    if summary["removed"]:  # a count only: the text may hold the reader's details
+        logging.warning("grounding: %d statement(s) removed for figures not in the papers", summary["removed"])
     renumber(summary, papers)
     keep_cited_suggestions(summary)
     return summary

@@ -77,9 +77,31 @@ downloaded when the image is built, and the server runs as a non-root user.
   embeddings and the `ms-marco-MiniLM-L-6-v2` reranker, both run locally.
 - **Answers:** Claude Haiku 5.5 at low effort, returning JSON in a fixed shape. Titles, study types and links come
   from the database, so the model can't invent a URL.
+- **Evidence check:** after Claude answers, `src/grounding.py` checks every sentence. A sentence stays
+  only if each figure in it is in the text of the paper it cites (or is your own age or weight, or a
+  per-kg figure worked out for your weight); a dose, time or percentage must have the same unit there.
+  Other sentences are removed and the page says so. If nothing in the short answer survives, it is an
+  error, not an unchecked answer. It runs in code, so it adds no tokens or wait. It does not check
+  that a sentence's meaning is right, and a small whole number can match by chance. See the next
+  section for what was measured.
 - **Privacy:** questions and answers are logged to Langfuse. Your details and the personalised
   suggestions are left out of the log.
 - **Hosting:** Streamlit Community Cloud, deployed from `main`, with the database on Neon.
+
+## Evidence check scores
+
+Measured on 13 December 2026 with no new Claude calls, on the 66 answers saved from the speed
+comparison of 11 December (11 questions, 3, 4 and 5 papers, medium and low effort):
+
+- **False alarms.** Of 1,418 sentences, 4 were removed. One was an invented dose ("3-5 g daily" of
+  creatine, in none of its papers). Three were "seven did not finish", which is true (45 randomised, 38
+  completed) but never stated in the paper, so it can't be checked and is removed on purpose.
+- **Missed inventions.** For each of the 55 paper texts, made-up figures were tried against it. A made-up
+  dose in grams was accepted 0.5% of the time, a time in weeks 1.6%, in seconds 1.4%, a percentage 2.2%,
+  and a whole number with no unit (2 to 30) 25.7%, because papers are full of small numbers.
+- **A unit check on counts was dropped.** Requiring "reps", "sets" or "participants" to match removed
+  34 sentences, almost all correct ("1-3 reps" against "1-3 RIR"), so only doses, times and
+  percentages are matched by unit.
 
 ## Search scores
 
@@ -285,7 +307,7 @@ Postgres with pgvector. They delete data, so they refuse any other host. CI star
     docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=test pgvector/pgvector:pg17
     TEST_DATABASE_URL=postgresql://postgres:test@localhost:5433/postgres pytest
 
-With those four, 305 tests cover 98% of the Python in `src/`. The JavaScript for citations and browser
+With those four, 324 tests cover 99% of the Python in `src/`. The JavaScript for citations and browser
 storage is not covered by them. The browser test below checks the citation links.
 
 The browser test asks one real question, so it costs a little and counts towards the daily limit:
@@ -302,6 +324,7 @@ The browser test asks one real question, so it costs a little and counts towards
     src/download.py     fetch full text
     src/rag.py          parse, chunk, store, search, answer
     src/glossary.py     gym phrases -> research terms
+    src/grounding.py    removes sentences whose figures aren't in the cited papers
     src/app.py          web page
     src/api.py          HTTP API
     src/liftature.css   styling

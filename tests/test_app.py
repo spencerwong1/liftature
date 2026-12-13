@@ -238,6 +238,14 @@ def test_when_every_paper_is_used_the_count_is_simple(world):
     assert "What this could mean for you" not in text
 
 
+def test_the_page_says_when_statements_were_left_out_and_is_quiet_otherwise(world):
+    assert "were left out because their figures" not in page(ask(returning(world)))
+    world["summary"] = {**summary(), "removed": 2}
+    assert "Some statements were left out because their figures could not be found in the papers." in page(
+        ask(returning(world))
+    )
+
+
 def test_the_words_animate_only_the_first_time(world):
     at = ask(returning(world))
     assert 'class="lf-w"' not in page(at.run())

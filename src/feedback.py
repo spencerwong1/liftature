@@ -6,8 +6,6 @@ Read them with:  python src/feedback.py        (newest 20)
 
 import sys
 
-import rag
-
 KINDS = [
     "Wrong or confusing answer",
     "Unexpected or missing papers",
@@ -42,6 +40,8 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 def save(kind: str, message: str, contact: str, question: str, answer: str, papers: str, outcome: str) -> int:
     """Store one report and return its id. Empty strings are stored as nothing."""
+    import rag  # here, not at the top: the page reads KINDS on first load and shouldn't wait for rag's libraries
+
     with rag.connect() as db:
         db.execute(TABLE)
         row = db.execute(
@@ -54,6 +54,8 @@ def save(kind: str, message: str, contact: str, question: str, answer: str, pape
 
 
 def latest(count: int = 20) -> list[tuple]:
+    import rag
+
     with rag.connect() as db:
         db.execute(TABLE)
         return db.execute(

@@ -1,6 +1,7 @@
 """Web page for the gym research assistant: streamlit run src/app.py"""
 
 import html
+import importlib
 import logging
 import re
 import threading
@@ -10,11 +11,50 @@ from pathlib import Path
 import streamlit as st
 
 import feedback
-import rag
 import storage
 from glossary import expand
 from reader import ACTIVITY, DIET_GOALS, EXPERIENCE, SEXES, TRAINING_GOALS, Profile
-from tracing import observe
+
+
+class _OnFirstUse:
+    """Stands in for a module and imports it the first time something is read from it.
+
+    rag and tracing pull in the Claude, embedding and logging libraries, about a second of imports that
+    the first screen never uses. Loading them on first use, and in the background from the start of a
+    visit (see below), lets the page appear without waiting for them.
+    """
+
+    def __init__(self, name: str):
+        self._name = name
+
+    def __getattr__(self, attr: str):
+        return getattr(importlib.import_module(self._name), attr)
+
+
+rag = _OnFirstUse("rag")
+tracing = _OnFirstUse("tracing")
+
+
+def observe(*args, **kwargs):
+    return tracing.observe(*args, **kwargs)
+
+
+def start_background() -> None:
+    """Once per session, after the first screen is drawn: count the visit and load rag and tracing.
+
+    The page is already on screen, so this costs the visitor nothing, and the libraries are ready by the
+    time a question is sent. Started earlier it competed with the page for the processor and made the
+    first screen about 150 ms slower.
+    """
+    if st.session_state.get("counted"):
+        return
+    st.session_state.counted = True
+
+    def work() -> None:
+        rag.count_visit()
+        tracing.observe  # noqa: B018 (reading it is what imports the module)
+
+    threading.Thread(target=work, daemon=True).start()
 
 MAX_CHARS = 300  # limits keep one visitor from running up the bill
 MAX_QUESTIONS = 10  # per session: until the page is closed or refreshed
@@ -574,9 +614,6 @@ caption_fix += (
     " @keyframes lf-spin { to { transform: rotate(360deg); } }"
 )
 st.html(f"<style>{css}{caption_fix}</style>")
-if "counted" not in st.session_state:  # once per session, in the background so the page isn't held up
-    st.session_state.counted = True
-    threading.Thread(target=rag.count_visit, daemon=True).start()
 st.session_state.setdefault("asked", 0)
 st.session_state.setdefault("editing", False)
 st.session_state.setdefault("forget", False)
@@ -599,6 +636,7 @@ if profile is None and not loaded:
 if profile is None or st.session_state.editing:
     onboarding(profile)
     footer()
+    start_background()
     st.stop()
 
 busy = st.session_state.running is not None
@@ -675,3 +713,4 @@ elif result["kind"] in ("nopapers", "answer"):
 
 footer()
 st.html(CITATION_SCRIPT, unsafe_allow_javascript=True)
+start_background()

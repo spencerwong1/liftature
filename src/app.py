@@ -11,6 +11,7 @@ from pathlib import Path
 import streamlit as st
 
 import feedback
+import safeguard
 import storage
 from glossary import expand
 from reader import ACTIVITY, DIET_GOALS, EXPERIENCE, SEXES, TRAINING_GOALS, Profile
@@ -441,6 +442,9 @@ def examples() -> None:
 def run_question(question: str, profile: Profile, progress) -> dict:
     """Answer one question, showing the live steps in `progress`. Returns what the page should show."""
     started = time.monotonic()  # when the question was sent, for the timer
+    if safeguard.looks_like_injection(question):  # refused before any search or paid call, and not counted daily
+        logging.warning("question refused: looks like an attempt to change the rules")  # no question text logged
+        return {"kind": "refused", "seconds": round(time.monotonic() - started)}
     try:
         if not rag.claim_question(DAILY_LIMIT):
             return {"kind": "daily"}
@@ -714,6 +718,12 @@ elif result["kind"] == "error":
         "Something went wrong: Liftature could not finish this answer. Please try again in a moment. "
         "Your question is still in the box. This attempt may have counted toward your limit.",
         "red",
+    )
+elif result["kind"] == "refused":
+    notice(
+        "Note: Liftature can only answer questions about training and nutrition from the research. It can't "
+        "change its rules, take on a role or show its instructions. Try asking about lifting instead.",
+        "blue",
     )
 elif result["kind"] in ("nopapers", "answer"):
     st.caption(f"Answered in {result['seconds']} second{'s' * (result['seconds'] != 1)}")

@@ -158,6 +158,19 @@ def test_onboarding_saves_the_details(world):
     assert "Ask" in labels(at)
 
 
+def test_sex_can_be_male_female_other_or_prefer_not_to_say_and_other_is_saved(world):
+    at = start()
+    [sex] = [s for s in at.selectbox if s.label == "Sex"]
+    assert list(sex.options) == ["Male", "Female", "Other", "Prefer not to say"]
+    for field, value in zip(at.number_input, (70, 175, 21)):
+        field.set_value(value)
+    sex.select("Other")
+    at = button(at, "Continue").click().run()
+    assert at.session_state.profile.sex == "Other"
+    assert "Other" in page(at)  # shown under My details
+    assert "sex: Other" in at.session_state.profile.describe()  # and what Claude is told
+
+
 def test_a_returning_visitor_goes_straight_to_the_question(world):
     at = returning(world)
     assert not at.exception

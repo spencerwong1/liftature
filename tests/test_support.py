@@ -93,6 +93,11 @@ def test_a_saved_profile_survives_the_round_trip():
     assert storage.parse(json.dumps(asdict(READER))) == READER
 
 
+@pytest.mark.parametrize("sex", ["Male", "Female", "Other", "Prefer not to say"])
+def test_every_sex_option_is_accepted_when_saved_details_are_read_back(sex):
+    assert storage.parse(json.dumps({**asdict(READER), "sex": sex})).sex == sex
+
+
 @pytest.mark.parametrize(
     "field, value",
     [
